@@ -181,6 +181,7 @@
   if (startIdx < 0) {
     try { startIdx = FB.order.indexOf(localStorage.getItem('flightboard.theme')); } catch (e) { startIdx = -1; }
   }
-  showTheme(startIdx < 0 ? 0 : startIdx, {});
+  /* a theme failing to start must not stop the data loop (nobody is there to reload the page) */
+  try { showTheme(startIdx < 0 ? 0 : startIdx, {}); } catch (e) { if (window.console) console.error(e); }
   if (params.get('demo')) demoLoop(); else pollLoop();
 })();
