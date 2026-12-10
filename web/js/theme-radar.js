@@ -12,7 +12,7 @@
   function r1(v) { return Math.round(v * 10) / 10; }
 
   function niceStep(range) {
-    var steps = [1, 2, 5, 10, 25, 50, 100, 250];
+    var steps = [1, 2, 5, 10, 20, 25, 50, 100, 250];
     for (var i = 0; i < steps.length; i++) if (range / steps[i] <= 5) return steps[i];
     return 500;
   }
@@ -85,7 +85,9 @@
     setText(t1, FB.upper(label)); setText(t2, dtxt);
     if (hi) {
       var right = x < CX + 100;
-      t1.setAttribute('x', right ? 26 : -26); t1.setAttribute('y', -22); t2.setAttribute('x', right ? 26 : -26); t2.setAttribute('y', -5);
+      // below the centre the HOME caption and ring labels live to the right: put the text underneath instead
+      var low = y > CY - 10 && Math.hypot(x - CX, y - CY) < 120, dy = low ? 24 : -22;
+      t1.setAttribute('x', right ? 26 : -26); t1.setAttribute('y', dy); t2.setAttribute('x', right ? 26 : -26); t2.setAttribute('y', dy + 17);
       t1.setAttribute('text-anchor', right ? 'start' : 'end'); t2.setAttribute('text-anchor', right ? 'start' : 'end');
     } else if (side < -60) {
       t1.setAttribute('x', 16); t1.setAttribute('y', 27); t2.setAttribute('x', 16); t2.setAttribute('y', 43);
@@ -96,8 +98,13 @@
       t1.setAttribute('y', below ? 28 : -26); t2.setAttribute('y', below ? 44 : -10);
       t1.setAttribute('text-anchor', 'middle'); t2.setAttribute('text-anchor', 'middle');
     }
+    // approximate label box (scope coordinates) for decluttering
+    var lw = Math.max(label.length * (hi ? 10.2 : 8.4), dtxt.length * 7.3), anchor = t1.getAttribute('text-anchor');
+    var lx = x + parseFloat(t1.getAttribute('x')), ly = y + parseFloat(t1.getAttribute('y'));
+    m.box = { x0: anchor === 'middle' ? lx - lw / 2 : anchor === 'end' ? lx - lw : lx, y0: ly - 14, w: lw, h: 33 };
     if (fresh) { void g.getBoundingClientRect(); g.style.transition = ''; m.rotG.style.transition = ''; }
   }
+  function overlap(a, b) { return a.x0 < b.x0 + b.w && b.x0 < a.x0 + a.w && a.y0 < b.y0 + b.h && b.y0 < a.y0 + a.h; }
 
   T.init = function (r) {
     root = r; root.classList.add('th-rd');
@@ -143,8 +150,22 @@
 
   function enter(el) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
 
-  function updateMarkers(m) {
-    var range = m.rangeMi, all = [];
+  /* The scope shows the smallest "nice" range that holds every plotted aircraft (never more than the
+     configured search range, never less than 3 mi), so a cluster near home is spread out instead of
+     piled up. Grows at once, shrinks only when there is clearly room (no flapping between polls). */
+  var NICE = [3, 5, 8, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200, 250];
+  var curRange = 0;
+  function pickRange(m) {
+    var far = 0;
+    [m.closest].concat(m.others || []).forEach(function (a) { if (a && FB.num(a.distance_mi) !== null && a.distance_mi > far) far = a.distance_mi; });
+    var max = Math.max(3, m.rangeMi), want = max;
+    for (var i = 0; i < NICE.length; i++) if (NICE[i] >= far * 1.1 && NICE[i] <= max) { want = NICE[i]; break; }
+    if (!curRange || want > curRange || want < curRange * 0.7 || curRange > max) curRange = want;
+    return curRange;
+  }
+
+  function updateMarkers(m, range) {
+    var all = [];
     if (m.closest) all.push([m.closest, true]);
     (m.others || []).forEach(function (o) { all.push([o, false]); });
     var seen = {};
@@ -156,16 +177,24 @@
       placeMarker(markers[id], p[0], p[1], range, fresh);
     });
     for (var id in markers) if (!seen[id]) { markers[id].g.remove(); delete markers[id]; }
-    // keep the highlighted aircraft on top
-    all.forEach(function (p) { if (p[1]) els.marks.appendChild(markers[String(p[0].id)].g); });
+    // keep the highlighted aircraft on top; hide the text of other aircraft whose label would collide
+    var placed = [];
+    all.forEach(function (p) {   // the closest comes first, so it always keeps its label
+      var mk = markers[String(p[0].id)], hide = false;
+      for (var i = 0; i < placed.length && !hide; i++) hide = overlap(mk.box, placed[i]);
+      mk.t1.style.display = mk.t2.style.display = hide ? 'none' : '';
+      if (!hide) placed.push(mk.box);
+      if (p[1]) els.marks.appendChild(mk.g);
+    });
   }
 
   T.render = function (m) {
     var aircraft = m.mode === 'aircraft';
     els.rp.hidden = !aircraft; els.ml.hidden = aircraft;
     setText(els.clock, clockStr); els.clock.hidden = !aircraft;   // message screens show the big clock
-    buildScope(m.rangeMi);
-    updateMarkers(m);
+    var range = pickRange(m);
+    buildScope(range);
+    updateMarkers(m, range);
     if (!aircraft) {
       els.ml.classList.toggle('error', m.mode === 'error');
       setText(els.mcap, m.mode === 'idle' ? 'SCANNING' : 'FLIGHT TRACKER');
