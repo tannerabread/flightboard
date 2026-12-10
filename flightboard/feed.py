@@ -1,4 +1,6 @@
 """adsb.lol client: fetch aircraft near a point and normalise them."""
+import math
+
 from . import aircraft_types, geo
 from .httpclient import get_json
 
@@ -6,7 +8,10 @@ BASE_URL = "https://api.adsb.lol/v2/point"
 
 
 def _num(v):
-    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    """Finite number or None (json.loads accepts NaN/Infinity, which would break the page's JSON.parse)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        return None
+    return v
 
 
 def _rounded(v):
@@ -57,7 +62,7 @@ def normalise(raw, home_lat, home_lon, min_altitude_ft):
         "speed_kt": _rounded(_num(raw.get("gs"))),
         "heading_deg": heading,
         "heading_compass": None if heading is None else geo.compass(heading),
-        "vertical": geo.vertical_state(raw.get("baro_rate")),
+        "vertical": geo.vertical_state(_num(raw.get("baro_rate"))),
         "distance_mi": round(distance_mi, 1),
         "bearing_deg": bearing,
         "bearing_compass": geo.compass(bearing),

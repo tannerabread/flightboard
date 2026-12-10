@@ -35,6 +35,7 @@ def make_handler(tracker, web_dir=DEFAULT_WEB_DIR):
     class Handler(BaseHTTPRequestHandler):
         server_version = "flightboard"
         protocol_version = "HTTP/1.1"
+        timeout = 30  # drop idle keep-alive connections instead of holding a thread forever
 
         def log_message(self, fmt, *args):
             pass  # quiet; errors go through log_error
@@ -55,7 +56,7 @@ def make_handler(tracker, web_dir=DEFAULT_WEB_DIR):
             path = urlsplit(self.path).path
             path = strip_prefix(path, self.headers.get("X-Forwarded-Prefix"))
             if path.rstrip("/") == "/api/state":
-                body = json.dumps(tracker.snapshot(), separators=(",", ":")).encode()
+                body = json.dumps(tracker.snapshot(), separators=(",", ":"), allow_nan=False).encode()
                 return self._send(200, body, "application/json", head)
             file = resolve_static(web_dir, path)
             if file is None:

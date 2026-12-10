@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from flightboard.feed import Feed, select_aircraft
@@ -75,6 +76,20 @@ class FeedTests(unittest.TestCase):
         [a] = run([raw])
         self.assertAlmostEqual(a["distance_mi"], 69.1, delta=0.3)
         self.assertEqual(a["bearing_deg"], 0)
+
+    def test_non_finite_numbers_are_dropped(self):
+        nan, inf = float("nan"), float("inf")
+        got = run([
+            ac("nanpos", 1, lat=nan),
+            ac("nanalt", 1, alt_baro=nan),
+            ac("ok", nan, gs=nan, track=inf, true_heading=nan, baro_rate=nan, dir=inf),
+        ])
+        self.assertEqual([a["id"] for a in got], ["ok"])
+        a = got[0]
+        self.assertIsNone(a["speed_kt"])
+        self.assertIsNone(a["heading_deg"])
+        self.assertIsNone(a["vertical"])
+        json.dumps(a, allow_nan=False)  # distance/bearing were recomputed, nothing non-finite left
 
     def test_sorted_closest_first(self):
         got = run([ac("far", 20), ac("near", 1), ac("mid", 5)])
