@@ -25,6 +25,13 @@
 #stage[data-theme="ace"] #reconnect { left: 360px; top: 26px; color: #7a1a12; opacity: 0; }
 #stage[data-theme="ace"].reconnecting #reconnect { opacity: 1; }
 
+/* small independent boxes for the moving bits (stage coordinates minus the panel's 29,93 origin) */
+.th-ace .cloud, .th-ace .ace { position: absolute; overflow: visible; }
+.th-ace .cloud { will-change: transform; }
+.th-ace .cloud.c1 { left: 307px; top: 9px; }
+.th-ace .cloud.c2 { left: 367px; top: 245px; }
+.th-ace .ace { left: 23px; top: 203px; }
+
 /* plane in the panel: soft-white comic silhouette with ink outline and a red tail */
 .th-ace .flyer { position: absolute; left: 0; top: 0; width: 466px; height: 460px; }
 .th-ace .flyer .speed { position: absolute; left: -5px; top: -5px; }
@@ -97,5 +104,5 @@
 @keyframes ace-drift1 { from { transform: translateX(0); } to { transform: translateX(-24px); } }
 @keyframes ace-drift2 { from { transform: translateX(0); } to { transform: translateX(14px); } }
 @media (prefers-reduced-motion: reduce) {
-  .th-ace .flyer.fly, .th-ace .scarf, .th-ace .cloud { animation: none; }
+  .th-ace .flyer.fly, .th-ace .scarf, .th-ace .cloud.c1, .th-ace .cloud.c2 { animation: none; }
 }

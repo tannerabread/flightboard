@@ -11,12 +11,11 @@
   var CLOUD2 = '<circle cx="414" cy="374" r="14"/><circle cx="436" cy="362" r="20"/><circle cx="458" cy="375" r="13"/>' +
     '<rect x="414" y="374" width="44" height="14" rx="7"/>';
 
-  /* Everything in the panel that never changes: sky, clouds, grass, doghouse, Ace the beagle.
-     viewBox matches the mock-up's panel (x 24..490, y 88..548). */
+  /* The big scene SVG is static (sky, grass, doghouse) so it never repaints. Things that move (two clouds,
+     Ace's scarf) are their own small elements, so an animation frame only repaints a small box.
+     viewBoxes use the mock-up's panel coordinates (panel x 24..490, y 88..548). */
   var SCENE =
     '<rect x="24" y="88" width="466" height="460" fill="#9fd3ea"/>' +
-    '<g class="cloud c1"><g fill="#1b1b1b" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round">' + CLOUD1 + '</g><g fill="#fffdf5">' + CLOUD1 + '</g></g>' +
-    '<g class="cloud c2"><g fill="#1b1b1b" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round">' + CLOUD2 + '</g><g fill="#fffdf5">' + CLOUD2 + '</g></g>' +
     '<path d="M24,500 Q60,486 100,496 T180,494 T270,498 T360,490 T440,498 L490,494 L490,548 L24,548 Z" fill="#7fb850" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>' +
     '<g stroke="#1b1b1b" stroke-width="3" stroke-linecap="round" fill="none">' +
     '<path d="M270,520 l4,-10 l4,10"/><path d="M360,528 l4,-10 l4,10"/><path d="M440,516 l4,-10 l4,10"/><path d="M230,536 l4,-10 l4,10"/></g>' +
@@ -24,8 +23,14 @@
     '<rect x="64" y="442" width="116" height="58" fill="#d8362b" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>' +
     '<path d="M100,500 L100,474 Q122,456 144,474 L144,500 Z" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>' +
     '<g stroke="#1b1b1b" stroke-width="2.5" stroke-linecap="round"><line x1="82" y1="446" x2="82" y2="498"/><line x1="162" y1="446" x2="162" y2="498"/></g>' +
-    '<path d="M46,448 L122,390 L198,448 Z" fill="#b32a21" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>' +
-    /* Ace */
+    '<path d="M46,448 L122,390 L198,448 Z" fill="#b32a21" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>';
+
+  var CLOUD1_SVG =
+    '<g fill="#1b1b1b" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round">' + CLOUD1 + '</g><g fill="#fffdf5">' + CLOUD1 + '</g>';
+  var CLOUD2_SVG =
+    '<g fill="#1b1b1b" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round">' + CLOUD2 + '</g><g fill="#fffdf5">' + CLOUD2 + '</g>';
+
+  var ACE_SVG =
     '<g transform="translate(122,392) scale(1.05)"><g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
     '<path class="scarf" d="M-6,-45 C-22,-54 -32,-40 -52,-50 L-56,-35 C-38,-25 -24,-37 -8,-33 Z" fill="#d8362b"/>' +
     '<path d="M-14,-12 C-27,-13 -30,-25 -25,-35" fill="none" stroke-width="7"/>' +
@@ -61,6 +66,10 @@
     var panel = E('div', 'panel', root);
     var scene = FB.svg('svg', { 'class': 'scene', viewBox: '24 88 466 460', width: 466, height: 460 }, panel);
     scene.innerHTML = SCENE;
+    /* each moving bit is its own small svg; CSS places it in the panel */
+    FB.svg('svg', { 'class': 'cloud c1', viewBox: '336 102 124 80', width: 124, height: 80 }, panel).innerHTML = CLOUD1_SVG;
+    FB.svg('svg', { 'class': 'cloud c2', viewBox: '396 338 80 58', width: 80, height: 58 }, panel).innerHTML = CLOUD2_SVG;
+    FB.svg('svg', { 'class': 'ace', viewBox: '52 296 134 104', width: 134, height: 104 }, panel).innerHTML = ACE_SVG;
     /* the plane and its speed lines; the whole flyer moves as one */
     var flyer = els.flyer = E('div', 'flyer', panel);
     var lines = FB.svg('svg', { 'class': 'speed', viewBox: '24 88 466 460', width: 466, height: 460 }, flyer);
