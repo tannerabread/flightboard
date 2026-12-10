@@ -1,0 +1,95 @@
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+
+from flightboard.web import make_server, resolve_static, strip_prefix
+
+
+class FakeTracker:
+    def snapshot(self):
+        return {"status": "ok", "closest": None, "others": []}
+
+
+class WebTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.web = os.path.join(cls.tmp.name, "web")
+        os.makedirs(os.path.join(cls.web, "sub"))
+        with open(os.path.join(cls.web, "index.html"), "w") as f:
+            f.write("<h1>hi</h1>")
+        with open(os.path.join(cls.web, "app.js"), "w") as f:
+            f.write("1")
+        with open(os.path.join(cls.web, "sub", "index.html"), "w") as f:
+            f.write("sub")
+        with open(os.path.join(cls.tmp.name, "secret.txt"), "w") as f:
+            f.write("secret")
+        cls.server = make_server(FakeTracker(), "127.0.0.1", 0, cls.web)
+        cls.port = cls.server.server_address[1]
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.tmp.cleanup()
+
+    def get(self, path, headers=None):
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, dict(r.headers), r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), e.read()
+
+    def test_state(self):
+        status, headers, body = self.get("/api/state")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertTrue(headers["Content-Type"].startswith("application/json"))
+        self.assertEqual(json.loads(body)["status"], "ok")
+
+    def test_index_and_static(self):
+        status, headers, body = self.get("/")
+        self.assertEqual((status, body), (200, b"<h1>hi</h1>"))
+        self.assertTrue(headers["Content-Type"].startswith("text/html"))
+        self.assertEqual(self.get("/app.js")[0], 200)
+        self.assertEqual(self.get("/sub/")[2], b"sub")
+        self.assertEqual(self.get("/nope")[0], 404)
+
+    def test_prefix_header_stripped(self):
+        h = {"X-Forwarded-Prefix": "/chat/widgets/flightboard"}
+        self.assertEqual(json.loads(self.get("/chat/widgets/flightboard/api/state", h)[2])["status"], "ok")
+        self.assertEqual(self.get("/chat/widgets/flightboard/", h)[2], b"<h1>hi</h1>")
+        self.assertEqual(self.get("/chat/widgets/flightboard", h)[2], b"<h1>hi</h1>")
+        self.assertEqual(self.get("/api/state", h)[0], 200)  # proxy that already stripped
+        self.assertEqual(self.get("/chat/widgets/flightboard/api/state")[0], 404)  # no header, no strip
+
+    def test_no_traversal(self):
+        for p in ("/../secret.txt", "/%2e%2e/secret.txt", "/..%2fsecret.txt", "/sub/../../secret.txt"):
+            self.assertEqual(self.get(p)[0], 404, p)
+        self.assertIsNone(resolve_static(self.web, "/../secret.txt"))
+        self.assertIsNone(resolve_static(self.web, "/%2e%2e/secret.txt"))
+        self.assertIsNone(resolve_static(self.web, "/a\x00b"))
+
+    def test_strip_prefix(self):
+        self.assertEqual(strip_prefix("/p/api/state", "/p"), "/api/state")
+        self.assertEqual(strip_prefix("/p/api/state", "/p/"), "/api/state")
+        self.assertEqual(strip_prefix("/p", "/p"), "/")
+        self.assertEqual(strip_prefix("/pp/x", "/p"), "/pp/x")
+        self.assertEqual(strip_prefix("/x", None), "/x")
+        self.assertEqual(strip_prefix("/x", "bad"), "/x")
+
+    def test_placeholder_page_uses_relative_url(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        html = open(os.path.join(root, "web", "index.html")).read()
+        self.assertIn('fetch("api/state"', html)
+        self.assertNotIn('"/api', html)
+
+
+if __name__ == "__main__":
+    unittest.main()

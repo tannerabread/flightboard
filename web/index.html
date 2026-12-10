@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flightboard</title>
+<style>body{background:#111;color:#ddd;font:14px monospace;margin:1em}</style>
+</head>
+<body>
+<h1>flightboard (placeholder)</h1>
+<pre id="out">loading…</pre>
+<script>
+async function refresh() {
+  try {
+    const r = await fetch("api/state", {cache: "no-store"});
+    document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) {
+    document.getElementById("out").textContent = "fetch failed: " + e;
+  }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
