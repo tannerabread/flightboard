@@ -1,0 +1,84 @@
+/* ===== Radar theme (see docs/mockups/flightboard-3-radar.svg) ===== */
+.th-rd { background: #030f09; color: #5dff9d; font-family: var(--mono);
+  --g1: #5dff9d; --g2: #2fbf6a; --g3: #8fe8b4; --grid: #1f7a48; --amber: #ffb347; }
+.th-rd .abs { position: absolute; white-space: nowrap; line-height: 1; }
+.th-rd .layer { position: absolute; left: 0; top: 0; width: 1024px; height: 600px; }
+.th-rd svg.scope, .th-rd svg.marks { position: absolute; left: 0; top: 0; width: 540px; height: 530px; }
+.th-rd .sweep {
+  position: absolute; left: 47px; top: 47px; width: 430px; height: 430px; border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(93,255,157,0) 0deg 292deg, rgba(93,255,157,.16) 358.6deg, rgba(93,255,157,.7) 359.3deg, rgba(93,255,157,0) 360deg);
+  animation: rd-sweep 6s linear infinite; will-change: transform;
+}
+@keyframes rd-sweep { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.th-rd .scan { position: absolute; left: 0; top: 0; width: 1024px; height: 600px; pointer-events: none; z-index: 8;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 1.5px, transparent 1.5px, transparent 4px); }
+
+/* scope drawing */
+.th-rd .disc { fill: #04170c; stroke: #3fd884; stroke-width: 2; }
+.th-rd .tick { fill: none; stroke: #2fbf6a; stroke-width: 5; stroke-dasharray: 2 17.37; opacity: .6; }
+.th-rd .ring { fill: none; stroke: var(--grid); stroke-width: 1.2; }
+.th-rd .axis { stroke: var(--grid); stroke-width: 1.2; }
+.th-rd .diag { stroke: var(--grid); stroke-width: 1.2; stroke-dasharray: 3 6; opacity: .6; }
+.th-rd .rl { font-size: 12px; fill: #2fbf6a; }
+.th-rd .cp { font-size: 15px; font-weight: bold; fill: #5dff9d; text-anchor: middle; }
+.th-rd .home { fill: none; stroke: #5dff9d; stroke-width: 1.5; }
+.th-rd .homedot { fill: #5dff9d; }
+.th-rd .homelab { font-size: 12px; fill: #5dff9d; }
+
+/* aircraft markers */
+.th-rd .rm { transition: transform 1.4s ease-in-out; animation: rd-pop .6s ease-out both; }
+.th-rd .rm .rot { transition: transform 1.4s ease-in-out; }
+.th-rd .rm .ico { fill: var(--amber); }
+.th-rd .rm .dot { fill: var(--amber); }
+.th-rd .rm .trail { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 3 5; opacity: .7; }
+.th-rd .rm .t1 { font-size: 14px; font-weight: bold; fill: var(--amber); }
+.th-rd .rm .t2 { font-size: 12px; fill: var(--amber); }
+.th-rd .rm .halo { display: none; fill: none; stroke: #5dff9d; stroke-width: 1.5; }
+.th-rd .rm.hi .halo { display: inline; }
+.th-rd .rm.hi .ico, .th-rd .rm.hi .dot { fill: #5dff9d; filter: drop-shadow(0 0 3px #5dff9d); }
+.th-rd .rm.hi .trail { stroke: #5dff9d; }
+.th-rd .rm.hi .t1 { font-size: 17px; fill: #5dff9d; }
+.th-rd .rm.hi .t2 { font-size: 13px; fill: #5dff9d; }
+@keyframes rd-pop { from { opacity: 0; } to { opacity: 1; } }
+
+/* right panel */
+.th-rd .rp { position: absolute; left: 0; top: 0; width: 1024px; height: 600px; }
+.th-rd .rp.enter { animation: rd-in .5s ease-out both; }
+@keyframes rd-in { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+.th-rd .cap { left: 560px; top: 28px; font-size: 14px; letter-spacing: 3px; color: var(--g2); }
+.th-rd .clock { right: 24px; top: 21px; font-size: 22px; font-weight: bold; color: var(--g1); }
+.th-rd .flightbox { left: 560px; top: 52px; width: 366px; height: 70px; overflow: hidden; }
+.th-rd .flightbox span { display: inline-block; font: bold 68px/70px var(--mono); color: var(--g1); text-shadow: 0 0 8px rgba(93,255,157,.55); white-space: nowrap; }
+.th-rd .cs { right: 24px; top: 98px; font-size: 16px; color: var(--g2); }
+.th-rd .sub { left: 560px; top: 128px; width: 440px; overflow: hidden; text-overflow: ellipsis; font-size: 17px; color: var(--g3); }
+.th-rd .sl { font-size: 12px; letter-spacing: 2px; color: var(--g2); }
+.th-rd .sv { width: 224px; height: 32px; overflow: hidden; }
+.th-rd .sv span { display: inline-block; font: bold 30px/32px var(--mono); color: var(--g1); white-space: nowrap; }
+.th-rd svg.sil { position: absolute; left: 560px; top: 274px; width: 358px; height: 108px; }
+.th-rd .mapl { left: 560px; top: 378px; }
+.th-rd svg.map { position: absolute; left: 560px; top: 394px; width: 440px; height: 196px; }
+.th-rd .map .m-land { fill: #06200f; stroke: #2fbf6a; stroke-width: 1.4; }
+.th-rd .map .m-done { stroke: #5dff9d; stroke-width: 4.5; }
+.th-rd .map .m-todo { stroke: #2fbf6a; stroke-width: 3; stroke-dasharray: 8 7; }
+.th-rd .map .m-orig { fill: #030f09; stroke: #5dff9d; stroke-width: 3.5; }
+.th-rd .map .m-dest { fill: #5dff9d; }
+.th-rd .map .m-label { fill: #5dff9d; stroke: rgba(3,15,9,.85); stroke-width: 3px; }
+.th-rd .map .m-plane { fill: #ffb347; stroke: none; }
+.th-rd .sil {
+  --s-body: #07210f; --s-line: #5dff9d; --s-sw: 1.6; --s-wing: #07210f; --s-stab: #07210f; --s-fin: #07210f; --s-fin2: transparent;
+  --s-eng: #07210f; --s-pylon: #07210f; --s-win: #5dff9d; --s-acc: transparent; --s-dark: #5dff9d; --s-glass: #5dff9d;
+  --s-prop: rgba(93,255,157,.3); --s-skid: #5dff9d; --s-wheel: #07210f;
+}
+.th-rd .nrule { position: absolute; left: 40px; top: 518px; width: 480px; height: 1px; background: var(--grid); }
+.th-rd .nl { left: 40px; top: 528px; font-size: 12px; letter-spacing: 2px; color: var(--g2); }
+.th-rd .nr { font-size: 19px; color: var(--amber); overflow: hidden; text-overflow: ellipsis; }
+.th-rd .nr.c1 { left: 40px; width: 140px; } .th-rd .nr.c2 { left: 190px; width: 140px; } .th-rd .nr.c3 { left: 340px; width: 170px; }
+.th-rd .nr.r1 { top: 546px; } .th-rd .nr.r2 { top: 571px; }
+
+/* idle / starting / error */
+.th-rd .msgl .title { left: 560px; top: 150px; width: 440px; height: 60px; overflow: hidden; }
+.th-rd .msgl .title span { display: inline-block; font: bold 58px/60px var(--mono); color: var(--g1); text-shadow: 0 0 8px rgba(93,255,157,.55); white-space: nowrap; }
+.th-rd .msgl .txt { left: 560px; top: 232px; width: 430px; white-space: normal; font-size: 18px; line-height: 1.4; color: var(--g3); }
+.th-rd .msgl .big { left: 560px; top: 440px; font-size: 56px; font-weight: bold; color: var(--g1); text-shadow: 0 0 8px rgba(93,255,157,.4); }
+.th-rd .msgl.error .title span { color: var(--amber); text-shadow: 0 0 8px rgba(255,179,71,.5); }
+.th-rd svg.map { outline: 1px solid #1f7a48; outline-offset: -1px; background: #04170c; }
