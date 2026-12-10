@@ -4,7 +4,7 @@
   'use strict';
   var FB = window.FB = window.FB || {};
   FB.themes = FB.themes || {};
-  FB.order = ['splitflap', 'card', 'radar'];
+  FB.order = ['splitflap', 'card', 'radar', 'ace'];
 
   function has(v) { return v !== null && v !== undefined && v !== '' && !(typeof v === 'number' && !isFinite(v)); }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }

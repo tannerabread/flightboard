@@ -1,0 +1,26 @@
+/* ===== Flying Ace theme: comic paper (see docs/mockups/flightboard-4-ace.svg) ===== */
+.th-ace {
+  background: #fbf3dc; color: #1b1b1b; font-family: var(--sans); font-weight: bold;
+  --ink: #1b1b1b; --sky: #9fd3ea; --red: #d8362b; --yellow: #f6c531; --grass: #7fb850; --white: #fffdf5;
+}
+.th-ace .band { position: absolute; left: 0; top: 0; }
+.th-ace .title { position: absolute; left: 24px; top: 14px; font-size: 30px; line-height: 30px; white-space: nowrap; }
+.th-ace .clock { position: absolute; right: 24px; top: 14px; font: bold 22px/30px var(--mono); white-space: nowrap; }
+
+/* left comic panel */
+.th-ace .panel { position: absolute; left: 24px; top: 88px; width: 466px; height: 460px; overflow: hidden; border: 5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--sky); }
+.th-ace .scene { position: absolute; left: -5px; top: -5px; width: 466px; height: 460px; }
+.th-ace .caption { position: absolute; left: 9px; top: 9px; width: 180px; height: 36px; background: var(--yellow); border: 3.5px solid var(--ink); font-size: 17px; line-height: 29px; text-align: center; white-space: nowrap; }
+
+/* Ace's speech bubble (tail drawn with a clipped rotated square) */
+.th-ace .bubble { position: absolute; left: 167px; top: 303px; width: 190px; height: 46px; background: var(--white); border: 3.5px solid var(--ink); border-radius: 14px; }
+.th-ace .bubble .tail { position: absolute; left: 9px; top: 39px; width: 22px; height: 22px; background: var(--white); border-right: 3.5px solid var(--ink); border-bottom: 3.5px solid var(--ink); transform: skewX(-30deg) rotate(45deg) translate(-6px, -3px); }
+.th-ace .bubble .btext { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.th-ace .bubble .btext span { display: inline-block; font-size: 18px; line-height: 1; white-space: nowrap; }
+
+/* theme dots + reconnect mark on cream paper */
+#stage[data-theme="ace"] #dots { bottom: 17px; gap: 16px; }
+#stage[data-theme="ace"] #dots i { width: 12px; height: 12px; background: transparent; border: 3px solid #1b1b1b; }
+#stage[data-theme="ace"] #dots i.on { background: #1b1b1b; box-shadow: none; }
+#stage[data-theme="ace"] #reconnect { left: 360px; top: 26px; color: #7a1a12; opacity: 0; }
+#stage[data-theme="ace"].reconnecting #reconnect { opacity: 1; }
