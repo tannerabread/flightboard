@@ -81,6 +81,7 @@
     active = t || null;
     stage.setAttribute('data-theme', name);
     if (active && active.show) active.show();
+    clockText = null; updateClock();
     render();
     if (opts.persist) { try { localStorage.setItem('flightboard.theme', name); } catch (e) { /* private mode */ } }
     if (opts.dots) flashDots();
@@ -93,6 +94,16 @@
     clearTimeout(dotsTimer);
     dotsTimer = setTimeout(function () { dotsEl.classList.remove('show'); }, 1800);
   }
+
+  /* one 1 s timer drives every clock; themes only get called when the minute changes */
+  var clockText = null;
+  function updateClock() {
+    var t = FB.fmt.clock(new Date());
+    if (t === clockText) return;
+    clockText = t;
+    if (active && active.clock) active.clock(t);
+  }
+  setInterval(updateClock, 1000);
 
   function step(delta) { showTheme(themeIdx + delta, { persist: true, dots: true }); }
 
