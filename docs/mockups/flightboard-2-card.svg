@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 600" width="1024" height="600">
+  <title>Flight board - modern flight card</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#090d20"/>
+      <stop offset="1" stop-color="#0e1536"/>
+    </linearGradient>
+    <path id="us" d="M2.6,6.3 L17.2,0 L258.6,0 L310.3,10.4 L349,26 L366.3,38.5 L362,72.9 L396.5,62.5 L422.4,52.1 L431,41.7 L465.5,41.7 L500,17.7 L500,43.8 L474,57.3 L469.7,76 L439.6,88.6 L426.7,114.6 L422.4,130.2 L426.7,143.7 L405,158.3 L379.3,177 L388,229 L384.5,247.8 L370.7,234 L363.8,218.8 L353.4,198 L327.6,193.8 L306,198 L301.7,208.4 L267.2,202 L239.6,221 L239.6,240.7 L219.8,224 L206.9,201 L189.6,208.4 L176.7,201 L159.4,179.3 L120.7,184.5 L87.9,172 L68,172 L56,156.3 L37.9,151 L21.5,119.8 L8.6,90.6 L6.9,62.5 L8.6,29.2 Z"/>
+    <path id="ac" d="M12,0 C12,-1.6 10.5,-2.2 9,-2.2 L1.5,-2.4 L-5,-11 L-8.5,-11 L-5,-2.4 L-9.5,-2.2 L-11,-5 L-13.5,-5 L-12.5,0 L-13.5,5 L-11,5 L-9.5,2.2 L-5,2.4 L-8.5,11 L-5,11 L1.5,2.4 L9,2.2 C10.5,2.2 12,1.6 12,0 Z"/>
+  </defs>
+
+  <rect width="1024" height="600" fill="url(#bg)"/>
+
+  <!-- top bar -->
+  <circle cx="40" cy="38" r="5" fill="#22d3ee"/>
+  <text x="54" y="43" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="15" letter-spacing="2" fill="#22d3ee">NEAREST AIRCRAFT</text>
+  <text x="560" y="46" text-anchor="end" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-weight="bold" font-size="28" fill="#ffffff">2:47 PM</text>
+
+  <!-- flight number + route -->
+  <text x="38" y="150" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-weight="bold" font-size="92" fill="#ffffff">DL 1432</text>
+  <text x="40" y="186" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22" fill="#9fb0d9">Delta Air Lines  ·  callsign DAL1432</text>
+
+  <text x="38" y="272" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-weight="bold" font-size="84" fill="#22d3ee">ATL</text>
+  <path d="M234,242 H292 M274,222 L296,242 L274,262" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="318" y="272" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-weight="bold" font-size="84" fill="#a78bfa">SEA</text>
+  <text x="40" y="302" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#9fb0d9">Atlanta</text>
+  <text x="320" y="302" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" fill="#9fb0d9">Seattle</text>
+
+  <!-- plane card -->
+  <rect x="24" y="320" width="536" height="150" rx="20" fill="#101a3c" stroke="#1f2c5c" stroke-width="1.5"/>
+  <text x="540" y="346" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="14" letter-spacing="2" fill="#22d3ee">BOEING 737-900</text>
+  <ellipse cx="290" cy="452" rx="210" ry="6" fill="#22d3ee" opacity="0.12"/>
+  <g stroke="#22d3ee" stroke-width="2" opacity="0.35" stroke-linecap="round">
+    <line x1="40" y1="395" x2="62" y2="395"/><line x1="40" y1="410" x2="54" y2="410"/>
+  </g>
+  <g transform="translate(70,334) scale(1.1)">
+    <path d="M72,58 L30,66 L50,70 L104,64 Z" fill="#aab5d0"/>
+    <path d="M50,42 L20,2 L42,2 L98,42 Z" fill="#2b4fb8"/>
+    <path d="M28,8 L38,8 L74,38 L62,38 Z" fill="#d2203a"/>
+    <path d="M18,38 L70,42 L340,42 C372,42 392,52 397,63 C392,74 372,78 340,78 L110,78 C70,78 40,56 18,38 Z" fill="#eef2fb"/>
+    <path d="M178,70 L258,70 L208,106 L184,106 Z" fill="#c3cce2"/>
+    <path d="M186,106 L200,106 L192,94 Z" fill="#c3cce2"/>
+    <rect x="246" y="75" width="26" height="8" fill="#8d99b8"/>
+    <rect x="236" y="80" width="54" height="22" rx="11" fill="#a3aecb"/>
+    <ellipse cx="287" cy="91" rx="3.5" ry="9" fill="#3a4570"/>
+    <line x1="96" y1="52" x2="324" y2="52" stroke="#3b4a7a" stroke-width="5" stroke-dasharray="5 4.5"/>
+    <path d="M350,47 L364,47 L376,53 L350,53 Z" fill="#26306a"/>
+    <line x1="116" y1="67" x2="340" y2="67" stroke="#d2203a" stroke-width="3"/>
+  </g>
+
+  <!-- stat tiles -->
+  <g font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+    <rect x="24" y="484" width="168" height="92" rx="16" fill="#101a3c"/>
+    <rect x="40" y="484" width="40" height="4" rx="2" fill="#22d3ee"/>
+    <text x="40" y="512" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#7f90c4">ALTITUDE</text>
+    <text x="40" y="550" font-weight="bold" font-size="36" fill="#ffffff">34,000</text>
+    <text x="40" y="568" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" fill="#7f90c4">FEET</text>
+
+    <rect x="208" y="484" width="168" height="92" rx="16" fill="#101a3c"/>
+    <rect x="224" y="484" width="40" height="4" rx="2" fill="#a78bfa"/>
+    <text x="224" y="512" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#7f90c4">SPEED</text>
+    <text x="224" y="550" font-weight="bold" font-size="36" fill="#ffffff">452</text>
+    <text x="224" y="568" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" fill="#7f90c4">KNOTS</text>
+
+    <rect x="392" y="484" width="168" height="92" rx="16" fill="#101a3c"/>
+    <rect x="408" y="484" width="40" height="4" rx="2" fill="#22d3ee"/>
+    <text x="408" y="512" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#7f90c4">DISTANCE</text>
+    <text x="408" y="550" font-weight="bold" font-size="36" fill="#ffffff">6 mi</text>
+    <text x="408" y="568" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" fill="#7f90c4">NORTH OF HOME</text>
+  </g>
+
+  <!-- map panel -->
+  <rect x="584" y="24" width="416" height="276" rx="20" fill="#101a3c" stroke="#1f2c5c" stroke-width="1.5"/>
+  <text x="606" y="54" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#7f90c4">ROUTE</text>
+  <text x="978" y="54" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">HDG 305° NW</text>
+  <g transform="translate(604,80) scale(0.76)">
+    <use xlink:href="#us" fill="#1a2658" stroke="#34478f" stroke-width="2"/>
+    <path d="M153.6,46.1 Q88.3,22 23.3,16.7" fill="none" stroke="#a78bfa" stroke-width="4" stroke-dasharray="9 8"/>
+    <path d="M349.8,160.4 Q251.5,82.2 153.6,46.1" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="349.8" cy="160.4" r="8" fill="#101a3c" stroke="#22d3ee" stroke-width="4"/>
+    <circle cx="23.3" cy="16.7" r="8" fill="#a78bfa"/>
+    <use xlink:href="#ac" transform="translate(153.6,46.1) rotate(200) scale(1.9)" fill="#ffffff" stroke="#22d3ee" stroke-width="1"/>
+    <text x="4" y="62" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="bold" font-size="30" fill="#ffffff">SEA</text>
+    <text x="350" y="210" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="bold" font-size="30" fill="#ffffff">ATL</text>
+  </g>
+
+  <!-- next closest -->
+  <rect x="584" y="316" width="416" height="260" rx="20" fill="#101a3c" stroke="#1f2c5c" stroke-width="1.5"/>
+  <text x="606" y="346" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#7f90c4">NEXT CLOSEST</text>
+  <g font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+    <rect x="604" y="362" width="376" height="92" rx="14" fill="#16224d"/>
+    <text x="624" y="404" font-weight="bold" font-size="32" fill="#ffffff">UA 588</text>
+    <text x="624" y="434" font-size="20" fill="#22d3ee">ORD → DEN</text>
+    <text x="960" y="410" text-anchor="end" font-weight="bold" font-size="40" fill="#ffffff">11 mi</text>
+    <text x="960" y="434" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#7f90c4">AWAY</text>
+
+    <rect x="604" y="466" width="376" height="92" rx="14" fill="#16224d"/>
+    <text x="624" y="508" font-weight="bold" font-size="32" fill="#ffffff">SWA 2210</text>
+    <text x="624" y="538" font-size="20" fill="#22d3ee">MDW → LAS</text>
+    <text x="960" y="514" text-anchor="end" font-weight="bold" font-size="40" fill="#ffffff">14 mi</text>
+    <text x="960" y="538" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#7f90c4">AWAY</text>
+  </g>
+</svg>
