@@ -35,6 +35,8 @@
       model.closest = null; model.others = [];
       model.mode = s.status === 'starting' ? 'starting' : s.status === 'error' ? 'error' : 'idle';
       if (s.status !== 'starting' && s.status !== 'error' && s.status !== 'no_aircraft' && s.status !== 'ok') model.mode = 'error';
+      // the server's error text is technical; the screen is for people
+      if (model.mode === 'error') model.message = "Can't get flight data right now. Trying again…";
     }
     lastGoodAt = Date.now();
     render();

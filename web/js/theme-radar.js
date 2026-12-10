@@ -129,7 +129,7 @@
 
     /* ---- idle / starting / error panel ---- */
     var ml = els.ml = E('div', 'rp msgl', layer);
-    abs('cap', ml, 'SCANNING');
+    els.mcap = abs('cap', ml, 'SCANNING');
     els.mt = abs('title', ml); E('span', '', els.mt);
     els.mtxt = abs('txt', ml);
     els.mbig = abs('big', ml);
@@ -168,6 +168,7 @@
     updateMarkers(m);
     if (!aircraft) {
       els.ml.classList.toggle('error', m.mode === 'error');
+      setText(els.mcap, m.mode === 'idle' ? 'SCANNING' : 'FLIGHT TRACKER');
       fitBox(els.mt, m.mode === 'idle' ? 'SKIES ARE QUIET' : m.mode === 'starting' ? 'STARTING UP' : 'NO SIGNAL', 58, 30);
       setText(els.mtxt, FB.upper(m.message || (m.mode === 'idle' ? 'No aircraft nearby right now' : '')));
       setText(els.mbig, clockStr);
