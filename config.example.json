@@ -1,0 +1,8 @@
+{
+  "latitude": null,
+  "longitude": null,
+  "range_mi": 25,
+  "min_altitude_ft": 500,
+  "poll_seconds": 10,
+  "port": 8080
+}
