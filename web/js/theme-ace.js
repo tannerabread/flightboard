@@ -103,6 +103,15 @@
     E('span', '', h);
     return h;
   }
+  /* bubble text: biggest size (18 down to 10 px) at which it fits the bubble, wrapping to two lines if needed */
+  function fitBubble() {
+    var span = els.bubble, box = span.parentNode, size = 18;
+    span.style.fontSize = size + 'px';
+    if (box.clientHeight <= 0) return;
+    while (size > 10 && (span.offsetHeight > box.clientHeight || span.offsetWidth > box.clientWidth)) {
+      size -= 0.5; span.style.fontSize = size + 'px';
+    }
+  }
   function fitText(h, text, max, min) {
     var span = h.firstChild;
     if (setText(span, text)) FB.fit(span, max, min);
@@ -135,7 +144,7 @@
       var k = MSG[m.mode] || MSG.error;
       els.msg.classList.toggle('error', m.mode === 'error');
       setText(els.caption, k.cap);
-      if (setText(els.bubble, k.bub)) FB.fit(els.bubble, 18, 11);
+      if (setText(els.bubble, k.bub)) fitBubble();
       fitText(els.head, k.head, 64, 30);
       setText(els.txt, m.message || k.txt);
       lastMode = m.mode; lastId = null;
@@ -146,12 +155,12 @@
     if (lastMode !== 'aircraft' || lastId !== d.id) flyIn();
     lastMode = 'aircraft'; lastId = d.id;
 
-    fitText(els.flight, FB.upper(d.title), 80, 36);
+    fitText(els.flight, FB.upper(d.title), 80, 20);
     var al = d.airline ? FB.upper(d.airline) : null;
     els.airlineCard.hidden = !al;
     if (al) {
       els.airlineCard.classList.toggle('wide', al.length > 9);
-      fitText(els.airline, al, 32, 16);
+      fitText(els.airline, al, 32, 11);
     }
     var v = d.vertical;
     var tag = v === 'climbing' ? 'CLIMBING \u2191' : v === 'descending' ? 'DESCENDING \u2193' : v === 'level' ? 'LEVEL \u2192' : null;
@@ -163,8 +172,8 @@
     if (rt) {
       els.routeCard.classList.toggle('tight', rt.o.code.length > 3 || rt.d.code.length > 3);
       setText(els.oCode, FB.upper(rt.o.code)); setText(els.dCode, FB.upper(rt.d.code));
-      fitText(els.oCity, FB.upper(rt.o.city || ''), 18, 11);
-      fitText(els.dCity, FB.upper(rt.d.city || ''), 18, 11);
+      fitText(els.oCity, FB.upper(rt.o.city || ''), 18, 9);
+      fitText(els.dCity, FB.upper(rt.d.city || ''), 18, 9);
     }
 
     fitText(els.alt, d.alt || '\u2014', 40, 22);
@@ -173,6 +182,6 @@
 
     FB.silhouette(els.sil, d.category);
     var tn = d.typeName ? FB.upper(d.typeName) + '!' : 'LOOK! A PLANE!';
-    if (setText(els.bubble, tn)) FB.fit(els.bubble, 18, 11);
+    if (setText(els.bubble, tn)) fitBubble();
   };
 })();

@@ -16,7 +16,7 @@
 .th-ace .bubble { position: absolute; left: 167px; top: 303px; width: 190px; height: 46px; background: var(--white); border: 3.5px solid var(--ink); border-radius: 14px; }
 .th-ace .bubble .tail { position: absolute; left: 9px; top: 39px; width: 22px; height: 22px; background: var(--white); border-right: 3.5px solid var(--ink); border-bottom: 3.5px solid var(--ink); transform: skewX(-30deg) rotate(45deg) translate(-6px, -3px); }
 .th-ace .bubble .btext { position: absolute; left: 12px; top: 0; right: 12px; bottom: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.th-ace .bubble .btext span { display: inline-block; font-size: 18px; line-height: 1; white-space: nowrap; }
+.th-ace .bubble .btext span { display: inline-block; max-width: 100%; font-size: 18px; line-height: 1.05; white-space: normal; text-align: center; }
 
 /* theme dots + reconnect mark on cream paper */
 #stage[data-theme="ace"] #dots { bottom: 17px; gap: 16px; }
@@ -41,10 +41,10 @@
 .th-ace .card, .th-ace .stat { position: absolute; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--white); text-align: center; }
 .th-ace .fit { margin: 0 10px; white-space: nowrap; text-align: center; }
 .th-ace .fit span { display: inline-block; font-weight: bold; white-space: nowrap; }
-.th-ace .flight { left: 516px; top: 92px; width: 480px; height: 98px; transform: rotate(-1.5deg); }
+.th-ace .flight { left: 516px; top: 92px; width: 480px; height: 98px; overflow: hidden; transform: rotate(-1.5deg); }
 .th-ace .flight .fit { margin: 0 14px; line-height: 90px; height: 90px; }
 .th-ace .flight .fit span { line-height: 90px; padding-top: 6px; }
-.th-ace .airline { left: 516px; top: 206px; width: 190px; height: 46px; background: var(--red); color: var(--white); transform: rotate(1deg); }
+.th-ace .airline { left: 516px; top: 206px; width: 190px; height: 46px; overflow: hidden; background: var(--red); color: var(--white); transform: rotate(1deg); }
 .th-ace .airline.wide { width: 290px; }
 .th-ace .airline .fit { margin: 0 8px; height: 38px; line-height: 38px; }
 .th-ace .airline .fit span { line-height: 38px; }
@@ -58,7 +58,7 @@
 .th-ace .route.tight .code { font-size: 44px; top: 16px; }
 .th-ace .arrow { position: absolute; left: 196px; top: 30px; width: 80px; height: 32px; }
 .th-ace .route.tight .arrow { left: 216px; top: 28px; width: 40px; }
-.th-ace .city { position: absolute; top: 76px; width: 200px; height: 20px; margin: 0; line-height: 20px; }
+.th-ace .city { position: absolute; top: 76px; width: 190px; height: 20px; margin: 0; line-height: 20px; overflow: hidden; }
 .th-ace .city.o { left: 36px; text-align: left; }
 .th-ace .city.d { right: 36px; text-align: right; }
 .th-ace .city .fit, .th-ace .city.fit { margin: 0; }
@@ -73,7 +73,7 @@
 .th-ace .stat.spd { left: 680px; transform: rotate(1.5deg); }
 .th-ace .stat.dist { left: 844px; background: var(--sky); transform: rotate(-1deg); }
 .th-ace .stat .lab { position: absolute; left: 0; right: 0; top: 10px; font: bold 14px/16px var(--mono); }
-.th-ace .stat .fit { position: absolute; left: 0; right: 0; top: 36px; height: 50px; line-height: 50px; }
+.th-ace .stat .fit { position: absolute; left: 0; right: 0; top: 36px; height: 50px; line-height: 50px; overflow: hidden; }
 .th-ace .stat .fit span { line-height: 50px; }
 .th-ace .stat .unit { position: absolute; left: 0; right: 0; top: 92px; font-size: 20px; line-height: 24px; }
 
