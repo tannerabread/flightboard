@@ -57,8 +57,10 @@ It draws a fixed 1024x600 stage that is scaled to fit the window (letterboxed on
 last aircraft on screen with a small "reconnecting" mark (for up to 90 s), then shows a plain
 message, and keeps retrying.
 
-Three themes show the same data (mock-ups in `docs/mockups/`): **splitflap** (airport flap board),
-**card** (modern card) and **radar** (scope). Swipe left/right (or tap anywhere, or press the arrow
+Four themes show the same data (mock-ups in `docs/mockups/`): **splitflap** (airport flap board),
+**card** (modern card), **radar** (scope) and **ace** (Flying Ace: a comic-strip
+panel with a beagle on a doghouse watching the plane, plus paper cards; speed is shown in mph
+there). Swipe left/right (or tap anywhere, or press the arrow
 keys / click on a desktop) to change theme; small dots show the current one for a moment and the
 choice is remembered in `localStorage`.
 
@@ -66,7 +68,7 @@ URL parameters:
 
 | parameter | effect |
 | --- | --- |
-| `?theme=splitflap\|card\|radar` | start on that theme (not remembered until you switch) |
+| `?theme=splitflap\|card\|radar\|ace` | start on that theme (not remembered until you switch) |
 | `?demo=1` | use built-in synthetic aircraft instead of the API, rotating every ~8 s: a 737 ATL-SEA, a transpacific 777 over the antimeridian, a private light aircraft with no route/airline/flight, a helicopter with no callsign, the "skies are quiet" screen, and a few more |
 | `?demo=1&hold=N` | freeze on demo sample N (0-8), for screenshots |
 
