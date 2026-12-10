@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 600" width="1024" height="600">
+  <defs>
+    <pattern id="zig" x="0" y="0" width="32" height="20" patternUnits="userSpaceOnUse">
+      <path d="M-2,16 L16,4 L34,16" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </pattern>
+    <clipPath id="panelClip"><rect x="24" y="88" width="466" height="460"/></clipPath>
+  </defs>
+
+  <!-- paper -->
+  <rect width="1024" height="600" fill="#fbf3dc"/>
+
+  <!-- header band -->
+  <rect x="0" y="0" width="1024" height="70" fill="#f6c531"/>
+  <rect x="0" y="46" width="1024" height="20" fill="url(#zig)"/>
+  <line x1="0" y1="70" x2="1024" y2="70" stroke="#1b1b1b" stroke-width="4"/>
+  <text x="24" y="36" font-family="sans-serif" font-weight="bold" font-size="30" fill="#1b1b1b">FLYING ACE PATROL</text>
+  <text x="1000" y="34" text-anchor="end" font-family="monospace" font-weight="bold" font-size="22" fill="#1b1b1b">THU 10 DEC · 4:52 PM</text>
+
+  <!-- ============ LEFT COMIC PANEL ============ -->
+  <rect x="30" y="94" width="466" height="460" fill="#1b1b1b"/>
+  <g clip-path="url(#panelClip)">
+    <rect x="24" y="88" width="466" height="460" fill="#9fd3ea"/>
+
+    <!-- cloud 1 -->
+    <g fill="#1b1b1b" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round">
+      <circle cx="362" cy="152" r="22"/><circle cx="394" cy="136" r="30"/><circle cx="430" cy="152" r="23"/>
+      <rect x="362" y="150" width="68" height="25" rx="12"/>
+    </g>
+    <g fill="#fffdf5">
+      <circle cx="362" cy="152" r="22"/><circle cx="394" cy="136" r="30"/><circle cx="430" cy="152" r="23"/>
+      <rect x="362" y="150" width="68" height="25" rx="12"/>
+    </g>
+    <!-- cloud 2 -->
+    <g fill="#1b1b1b" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round">
+      <circle cx="414" cy="374" r="14"/><circle cx="436" cy="362" r="20"/><circle cx="458" cy="375" r="13"/>
+      <rect x="414" y="374" width="44" height="14" rx="7"/>
+    </g>
+    <g fill="#fffdf5">
+      <circle cx="414" cy="374" r="14"/><circle cx="436" cy="362" r="20"/><circle cx="458" cy="375" r="13"/>
+      <rect x="414" y="374" width="44" height="14" rx="7"/>
+    </g>
+
+    <!-- speed lines behind plane -->
+    <g stroke="#fffdf5" stroke-width="4" stroke-linecap="round">
+      <line x1="40" y1="228" x2="78" y2="236"/>
+      <line x1="46" y1="262" x2="92" y2="272"/>
+    </g>
+
+    <!-- AIRBUS A321 -->
+    <g transform="translate(257 250) rotate(-10)" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <!-- tail stabiliser -->
+      <path d="M-140,0 L-204,-8 L-194,14 L-130,12 Z" fill="#fffdf5"/>
+      <!-- fin -->
+      <path d="M-108,-30 L-166,-104 L-196,-104 L-188,-8 Z" fill="#d8362b"/>
+      <!-- fuselage -->
+      <path d="M-188,-10 Q-188,-30 -150,-30 L118,-30 Q186,-28 192,4 Q186,26 128,27 L-120,27 Q-172,22 -188,-10 Z" fill="#fffdf5"/>
+      <!-- cheat line -->
+      <path d="M-166,8 L168,8" stroke="#1f2a44" stroke-width="6" fill="none"/>
+      <!-- windows -->
+      <g fill="#9fd3ea" stroke-width="2.5">
+        <circle cx="-120" cy="-12" r="4.5"/><circle cx="-98" cy="-12" r="4.5"/><circle cx="-76" cy="-12" r="4.5"/>
+        <circle cx="-54" cy="-12" r="4.5"/><circle cx="-32" cy="-12" r="4.5"/><circle cx="-10" cy="-12" r="4.5"/>
+        <circle cx="12" cy="-12" r="4.5"/><circle cx="34" cy="-12" r="4.5"/><circle cx="56" cy="-12" r="4.5"/>
+        <circle cx="78" cy="-12" r="4.5"/><circle cx="100" cy="-12" r="4.5"/>
+      </g>
+      <!-- cockpit -->
+      <path d="M130,-22 Q158,-22 170,-8 L132,-8 Z" fill="#9fd3ea" stroke-width="3"/>
+      <!-- wing -->
+      <path d="M-14,10 L-98,68 L-62,70 L64,12 Z" fill="#fffdf5"/>
+      <!-- engine -->
+      <rect x="-46" y="30" width="64" height="28" rx="13" fill="#1f2a44"/>
+      <ellipse cx="14" cy="44" rx="6" ry="11" fill="#9fd3ea" stroke-width="3"/>
+    </g>
+
+    <!-- grass -->
+    <path d="M24,500 Q60,486 100,496 T180,494 T270,498 T360,490 T440,498 L490,494 L490,548 L24,548 Z" fill="#7fb850" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <g stroke="#1b1b1b" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M270,520 l4,-10 l4,10"/><path d="M360,528 l4,-10 l4,10"/><path d="M440,516 l4,-10 l4,10"/><path d="M230,536 l4,-10 l4,10"/>
+    </g>
+
+    <!-- doghouse -->
+    <rect x="64" y="442" width="116" height="58" fill="#d8362b" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M100,500 L100,474 Q122,456 144,474 L144,500 Z" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#1b1b1b" stroke-width="2.5" stroke-linecap="round"><line x1="82" y1="446" x2="82" y2="498"/><line x1="162" y1="446" x2="162" y2="498"/></g>
+    <path d="M46,448 L122,390 L198,448 Z" fill="#b32a21" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- Ace (beagle) -->
+    <g transform="translate(122,392) scale(1.05)">
+      <g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-6,-45 C-22,-54 -32,-40 -52,-50 L-56,-35 C-38,-25 -24,-37 -8,-33 Z" fill="#d8362b"/>
+        <path d="M-14,-12 C-27,-13 -30,-25 -25,-35" fill="none" stroke-width="7"/>
+        <path d="M-14,-12 C-27,-13 -30,-25 -25,-35" fill="none" stroke="#fffdf5" stroke-width="2.5"/>
+        <path d="M-17,-5 C-22,-26 -13,-45 2,-45 C17,-45 21,-26 18,-5 Z" fill="#fffdf5"/>
+        <path d="M-19,-11 C-20.5,-19 -18,-26 -13.5,-29 C-11,-23 -12,-15 -15.5,-8 Z" fill="#1b1b1b" stroke="none"/>
+        <ellipse cx="7" cy="-4" rx="14" ry="5.5" fill="#fffdf5"/>
+        <path d="M9,-31 C15,-25 15,-15 11,-10" fill="none" stroke-width="2.5"/>
+        <path d="M-11,-47 C-3,-41 10,-41 17,-47 L15,-38 C8,-34 -4,-34 -11,-38 Z" fill="#d8362b"/>
+        <g transform="rotate(-18 2 -58)">
+          <ellipse cx="2" cy="-60" rx="17" ry="16" fill="#fffdf5"/>
+          <ellipse cx="24" cy="-56" rx="18" ry="12" fill="#fffdf5"/>
+          <ellipse cx="11" cy="-58" rx="12" ry="10" fill="#fffdf5" stroke="none"/>
+          <circle cx="40" cy="-60" r="5" fill="#1b1b1b" stroke="none"/>
+          <path d="M22,-47.5 C27,-45.5 32,-46.5 35,-49.5" fill="none" stroke-width="2.2"/>
+          <ellipse cx="11" cy="-64" rx="2" ry="3.2" fill="#1b1b1b" stroke="none"/>
+          <path d="M-10,-63 C-18,-59 -19,-48 -14,-43 C-8,-41 -4,-47 -4,-57 Z" fill="#1b1b1b"/>
+          <path d="M-15,-63 C-16,-81 12,-85 19,-69 C8,-73 -4,-71 -15,-63 Z" fill="#7b4a28"/>
+          <circle cx="1" cy="-78" r="5.5" fill="#9fd3ea" stroke-width="2.5"/>
+          <circle cx="13" cy="-75" r="5.5" fill="#9fd3ea" stroke-width="2.5"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- speech bubble -->
+    <polygon points="212,398 168,362 236,398" fill="#fffdf5" stroke="#1b1b1b" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="196" y="396" width="190" height="46" rx="14" fill="#fffdf5" stroke="#1b1b1b" stroke-width="3.5"/>
+    <rect x="214" y="393" width="20" height="8" fill="#fffdf5"/>
+    <text x="291" y="426" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="18" fill="#1b1b1b">AIRBUS A321!</text>
+
+    <!-- caption box -->
+    <rect x="38" y="102" width="180" height="36" fill="#f6c531" stroke="#1b1b1b" stroke-width="3.5" stroke-linejoin="round"/>
+    <text x="128" y="127" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#1b1b1b">OVERHEAD NOW</text>
+  </g>
+  <rect x="24" y="88" width="466" height="460" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- ============ RIGHT: FLIGHT CARDS ============ -->
+  <!-- flight number -->
+  <g transform="rotate(-1.5 756 141)">
+    <rect x="522" y="98" width="480" height="98" fill="#1b1b1b"/>
+    <rect x="516" y="92" width="480" height="98" fill="#fffdf5" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <text x="756" y="170" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="80" fill="#1b1b1b">DL 1432</text>
+  </g>
+
+  <!-- airline + climbing tag -->
+  <g transform="rotate(1 611 229)">
+    <rect x="521" y="211" width="190" height="46" fill="#1b1b1b"/>
+    <rect x="516" y="206" width="190" height="46" fill="#d8362b" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <text x="611" y="241" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="32" fill="#fffdf5">DELTA</text>
+  </g>
+  <g transform="rotate(2 908 229)">
+    <rect x="824" y="212" width="172" height="40" rx="20" fill="#f6c531" stroke="#1b1b1b" stroke-width="3.5"/>
+    <text x="910" y="239" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="18" fill="#1b1b1b">CLIMBING ↑</text>
+  </g>
+
+  <!-- route -->
+  <g transform="rotate(-1 756 321)">
+    <rect x="522" y="272" width="480" height="110" fill="#1b1b1b"/>
+    <rect x="516" y="266" width="480" height="110" fill="#fffdf5" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <text x="556" y="334" font-family="sans-serif" font-weight="bold" font-size="64" fill="#1b1b1b">ATL</text>
+    <text x="956" y="334" text-anchor="end" font-family="sans-serif" font-weight="bold" font-size="64" fill="#1b1b1b">SEA</text>
+    <path d="M712,310 L788,310 M772,294 L792,310 L772,326" fill="none" stroke="#d8362b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="556" y="362" font-family="sans-serif" font-weight="bold" font-size="18" fill="#1b1b1b">ATLANTA</text>
+    <text x="956" y="362" text-anchor="end" font-family="sans-serif" font-weight="bold" font-size="18" fill="#1b1b1b">SEATTLE</text>
+  </g>
+
+  <!-- stats -->
+  <g transform="rotate(-2 592 463)">
+    <rect x="522" y="402" width="152" height="134" fill="#1b1b1b"/>
+    <rect x="516" y="396" width="152" height="134" fill="#f6c531" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <text x="592" y="424" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" fill="#1b1b1b">ALTITUDE</text>
+    <text x="592" y="470" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="40" textLength="134" lengthAdjust="spacingAndGlyphs" fill="#1b1b1b">11,200</text>
+    <text x="592" y="505" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="#1b1b1b">FT</text>
+  </g>
+  <g transform="rotate(1.5 756 463)">
+    <rect x="686" y="402" width="152" height="134" fill="#1b1b1b"/>
+    <rect x="680" y="396" width="152" height="134" fill="#fffdf5" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <text x="756" y="424" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" fill="#1b1b1b">SPEED</text>
+    <text x="756" y="470" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="40" fill="#1b1b1b">312</text>
+    <text x="756" y="505" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="#1b1b1b">MPH</text>
+  </g>
+  <g transform="rotate(-1 920 463)">
+    <rect x="850" y="402" width="152" height="134" fill="#1b1b1b"/>
+    <rect x="844" y="396" width="152" height="134" fill="#9fd3ea" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <text x="920" y="424" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" fill="#1b1b1b">DISTANCE</text>
+    <text x="920" y="470" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="40" fill="#1b1b1b">3.4</text>
+    <text x="920" y="505" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="#1b1b1b">MI AWAY</text>
+  </g>
+
+  <!-- theme dots -->
+  <g stroke="#1b1b1b" stroke-width="3">
+    <circle cx="470" cy="576" r="6" fill="none"/>
+    <circle cx="498" cy="576" r="6" fill="none"/>
+    <circle cx="526" cy="576" r="6" fill="none"/>
+    <circle cx="554" cy="576" r="6" fill="#1b1b1b"/>
+  </g>
+</svg>
