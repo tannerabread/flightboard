@@ -3,6 +3,7 @@
 Only the /callsign/ endpoint is used (never /aircraft/, which returns owner
 names). Nothing here is persisted or logged.
 """
+import math
 import re
 import threading
 import time
@@ -15,9 +16,15 @@ BASE_URL = "https://api.adsbdb.com/v0/callsign"
 HIT_TTL = 6 * 3600
 MISS_TTL = 30 * 60
 ERROR_TTL = 60  # transient failures: retry soon, but don't hammer
+MAX_CACHE = 2000  # callsigns kept; the device runs for months, so the cache must stay bounded
 _CALLSIGN_RE = re.compile(r"^[A-Z0-9]{2,10}$")
 
 NO_ROUTE = {"route": None, "flight": None, "airline": None}
+
+
+def _coord(v):
+    ok = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    return v if ok else None
 
 
 def _airport(a):
@@ -29,8 +36,8 @@ def _airport(a):
         "name": a.get("name"),
         "city": a.get("municipality"),
         "country": a.get("country_iso_name"),
-        "lat": a.get("latitude"),
-        "lon": a.get("longitude"),
+        "lat": _coord(a.get("latitude")),
+        "lon": _coord(a.get("longitude")),
     }
 
 
@@ -91,7 +98,20 @@ class RouteResolver:
         with self._lock:
             self._cache[callsign] = (self._clock() + ttl, result)
             self._inflight.pop(callsign, None)
+            self._prune()
         event.set()
+
+    def _prune(self):
+        """Keep the cache bounded (call with the lock held)."""
+        if len(self._cache) <= MAX_CACHE:
+            return
+        now = self._clock()
+        for cs in [cs for cs, (expires, _) in self._cache.items() if expires <= now]:
+            del self._cache[cs]
+        extra = len(self._cache) - MAX_CACHE
+        if extra > 0:  # still too many live entries: drop the ones expiring soonest
+            for cs in sorted(self._cache, key=lambda cs: self._cache[cs][0])[:extra]:
+                del self._cache[cs]
 
     def _start(self, callsign):
         """Return (cached_result, found, event). Starts a lookup if needed."""

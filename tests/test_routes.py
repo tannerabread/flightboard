@@ -2,7 +2,7 @@ import threading
 import unittest
 
 from flightboard.httpclient import HttpError
-from flightboard.routes import HIT_TTL, MISS_TTL, NO_ROUTE, RouteResolver, parse_response
+from flightboard.routes import HIT_TTL, MAX_CACHE, MISS_TTL, NO_ROUTE, RouteResolver, parse_response
 
 
 def airport(iata, icao, city):
@@ -56,6 +56,14 @@ class ParseTests(unittest.TestCase):
         self.assertEqual((r["flight"], r["airline"]), ("DL 1", "D"))
 
 
+    def test_bad_airport_coordinates_become_null(self):
+        body = {"response": {"flightroute": dict(BODY["response"]["flightroute"])}}
+        body["response"]["flightroute"]["origin"] = dict(airport("ATL", "KATL", "Atlanta"),
+                                                        latitude=float("nan"), longitude="x")
+        origin = parse_response(body)["route"]["origin"]
+        self.assertEqual((origin["iata"], origin["lat"], origin["lon"]), ("ATL", None, None))
+
+
 class ResolverTests(unittest.TestCase):
     def make(self, **kw):
         self.clock, self.get = Clock(), FakeGet(**kw)
@@ -98,6 +106,17 @@ class ResolverTests(unittest.TestCase):
         self.clock.t += 61
         r.resolve_many(["ABC1"])
         self.assertEqual(len(self.get.urls), 2)
+
+    def test_cache_stays_bounded(self):
+        r = self.make()
+        for start in range(0, MAX_CACHE + 300, 50):
+            r.resolve_many([f"TST{n}" for n in range(start, start + 50)])
+            self.clock.t += 1
+        self.assertLessEqual(len(r._cache), MAX_CACHE)
+        # the most recent lookups survive and are still served from cache
+        before = len(self.get.urls)
+        r.resolve_many([f"TST{MAX_CACHE + 299}"])
+        self.assertEqual(len(self.get.urls), before)
 
     def test_invalid_and_duplicate_callsigns(self):
         r = self.make()
