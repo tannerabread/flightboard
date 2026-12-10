@@ -61,16 +61,84 @@
     var panel = E('div', 'panel', root);
     var scene = FB.svg('svg', { 'class': 'scene', viewBox: '24 88 466 460', width: 466, height: 460 }, panel);
     scene.innerHTML = SCENE;
+    /* the plane and its speed lines; the whole flyer moves as one */
+    var flyer = els.flyer = E('div', 'flyer', panel);
+    var lines = FB.svg('svg', { 'class': 'speed', viewBox: '24 88 466 460', width: 466, height: 460 }, flyer);
+    lines.innerHTML = '<g stroke="#fffdf5" stroke-width="4" stroke-linecap="round"><line x1="40" y1="228" x2="78" y2="236"/><line x1="46" y1="262" x2="92" y2="272"/></g>';
+    els.sil = FB.silhouetteSvg(E('div', 'plane', flyer), '');
     els.caption = E('div', 'caption', panel, 'OVERHEAD NOW');
     var bub = E('div', 'bubble', panel);
     E('div', 'tail', bub);
-    var bt = E('div', 'btext', bub); els.bubble = E('span', '', bt, 'AIRBUS A321!');
+    var bt = E('div', 'btext', bub); els.bubble = E('span', '', bt, '');
+
+    /* live cards */
+    var live = els.live = E('div', 'live', root);
+    var fl = card('card flight', live); els.flight = fitBox(fl);
+    els.airlineCard = card('card airline', live); els.airline = fitBox(els.airlineCard);
+    els.tag = E('div', 'tag', live);
+    var rc = els.routeCard = card('card route', live);
+    var rt = els.rt = E('div', 'rt', rc);
+    els.oCode = E('div', 'code o', rt); els.dCode = E('div', 'code d', rt);
+    var ar = FB.svg('svg', { 'class': 'arrow', viewBox: '0 0 80 32' }, rt);
+    FB.svg('path', { d: 'M2,16 H72 M56,2 L76,16 L56,30', fill: 'none', stroke: '#d8362b', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ar);
+    els.oCity = fitBox(E('div', 'city o', rt)); els.dCity = fitBox(E('div', 'city d', rt));
+    var nr = els.noRoute = E('div', 'noroute', rc);
+    E('b', '', nr, 'ROUTE UNKNOWN'); E('span', '', nr, 'NOT EVERY FLIGHT SAYS WHERE IT IS GOING');
+    [['alt', 'stat alt', 'ALTITUDE', 'FT'], ['spd', 'stat spd', 'SPEED', 'MPH'], ['dist', 'stat dist', 'DISTANCE', 'MI AWAY']].forEach(function (s) {
+      var c = card(s[1], live);
+      E('div', 'lab', c, s[2]); els[s[0]] = fitBox(c); E('div', 'unit', c, s[3]);
+    });
   };
+
+  function card(cls, parent) { return E('div', cls, parent); }
+  /* a block holding one inline-block span that FB.fit can shrink; returns the holder */
+  function fitBox(box) {
+    var h = box.classList.contains('fit') ? box : E('div', 'fit', box);
+    E('span', '', h);
+    return h;
+  }
+  function fitText(h, text, max, min) {
+    var span = h.firstChild;
+    if (setText(span, text)) FB.fit(span, max, min);
+  }
 
   T.clock = function (t) {
     clockStr = t;
     if (root) setText(els.clock, t);
   };
   T.show = function () {};
-  T.render = function () { setText(els.clock, clockStr); };
+  T.render = function (m) {
+    setText(els.clock, clockStr);
+    if (m.mode !== 'aircraft') return;
+    var d = FB.describe(m.closest);
+
+    fitText(els.flight, FB.upper(d.title), 80, 36);
+    var al = d.airline ? FB.upper(d.airline) : null;
+    els.airlineCard.hidden = !al;
+    if (al) {
+      els.airlineCard.classList.toggle('wide', al.length > 9);
+      fitText(els.airline, al, 32, 16);
+    }
+    var v = d.vertical;
+    var tag = v === 'climbing' ? 'CLIMBING \u2191' : v === 'descending' ? 'DESCENDING \u2193' : v === 'level' ? 'LEVEL \u2192' : null;
+    els.tag.hidden = !tag;
+    if (tag) setText(els.tag, tag);
+
+    var rt = d.route;
+    els.rt.hidden = !rt; els.noRoute.hidden = !!rt;
+    if (rt) {
+      els.routeCard.classList.toggle('tight', rt.o.code.length > 3 || rt.d.code.length > 3);
+      setText(els.oCode, FB.upper(rt.o.code)); setText(els.dCode, FB.upper(rt.d.code));
+      fitText(els.oCity, FB.upper(rt.o.city || ''), 18, 11);
+      fitText(els.dCity, FB.upper(rt.d.city || ''), 18, 11);
+    }
+
+    fitText(els.alt, d.alt || '\u2014', 40, 22);
+    fitText(els.spd, FB.fmt.mph(d.raw.speed_kt) || '\u2014', 40, 22);
+    fitText(els.dist, d.distance === null ? '\u2014' : d.distance.toFixed(1), 40, 22);
+
+    FB.silhouette(els.sil, d.category);
+    var tn = d.typeName ? FB.upper(d.typeName) + '!' : 'LOOK! A PLANE!';
+    if (setText(els.bubble, tn)) FB.fit(els.bubble, 18, 11);
+  };
 })();

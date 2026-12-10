@@ -15,7 +15,7 @@
 /* Ace's speech bubble (tail drawn with a clipped rotated square) */
 .th-ace .bubble { position: absolute; left: 167px; top: 303px; width: 190px; height: 46px; background: var(--white); border: 3.5px solid var(--ink); border-radius: 14px; }
 .th-ace .bubble .tail { position: absolute; left: 9px; top: 39px; width: 22px; height: 22px; background: var(--white); border-right: 3.5px solid var(--ink); border-bottom: 3.5px solid var(--ink); transform: skewX(-30deg) rotate(45deg) translate(-6px, -3px); }
-.th-ace .bubble .btext { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.th-ace .bubble .btext { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .th-ace .bubble .btext span { display: inline-block; font-size: 18px; line-height: 1; white-space: nowrap; }
 
 /* theme dots + reconnect mark on cream paper */
@@ -24,3 +24,55 @@
 #stage[data-theme="ace"] #dots i.on { background: #1b1b1b; box-shadow: none; }
 #stage[data-theme="ace"] #reconnect { left: 360px; top: 26px; color: #7a1a12; opacity: 0; }
 #stage[data-theme="ace"].reconnecting #reconnect { opacity: 1; }
+
+/* plane in the panel: soft-white comic silhouette with ink outline and a red tail */
+.th-ace .flyer { position: absolute; left: 0; top: 0; width: 466px; height: 460px; }
+.th-ace .flyer .speed { position: absolute; left: -5px; top: -5px; }
+.th-ace .flyer .plane { position: absolute; left: 28px; top: 97px; width: 400px; height: 120px; transform: rotate(-10deg); }
+.th-ace .plane .sil {
+  width: 400px; height: 120px;
+  --s-body: #fffdf5; --s-line: #1b1b1b; --s-sw: 4;
+  --s-wing: #fffdf5; --s-stab: #fffdf5; --s-fin: #d8362b; --s-fin2: #d8362b;
+  --s-eng: #1f2a44; --s-pylon: #fffdf5; --s-win: #1f2a44; --s-acc: #d8362b;
+  --s-dark: #1b1b1b; --s-glass: #9fd3ea; --s-prop: rgba(27,27,27,.25); --s-skid: #1b1b1b; --s-wheel: #1b1b1b;
+}
+
+/* paper cards: ink border, offset shadow, slight tilt */
+.th-ace .card, .th-ace .stat { position: absolute; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--white); text-align: center; }
+.th-ace .fit { margin: 0 10px; white-space: nowrap; text-align: center; }
+.th-ace .fit span { display: inline-block; font-weight: bold; white-space: nowrap; }
+.th-ace .flight { left: 516px; top: 92px; width: 480px; height: 98px; transform: rotate(-1.5deg); }
+.th-ace .flight .fit { margin: 0 14px; line-height: 90px; height: 90px; }
+.th-ace .flight .fit span { line-height: 90px; padding-top: 6px; }
+.th-ace .airline { left: 516px; top: 206px; width: 190px; height: 46px; background: var(--red); color: var(--white); transform: rotate(1deg); }
+.th-ace .airline.wide { width: 290px; }
+.th-ace .airline .fit { margin: 0 8px; height: 38px; line-height: 38px; }
+.th-ace .airline .fit span { line-height: 38px; }
+.th-ace .tag { position: absolute; left: 824px; top: 212px; width: 172px; height: 40px; border: 3.5px solid var(--ink); border-radius: 20px; background: var(--yellow); font-size: 18px; line-height: 33px; text-align: center; white-space: nowrap; transform: rotate(2deg); }
+
+.th-ace .route { left: 516px; top: 266px; width: 480px; height: 110px; transform: rotate(-1deg); }
+.th-ace .rt { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.th-ace .code { position: absolute; top: 6px; font-size: 64px; line-height: 70px; white-space: nowrap; }
+.th-ace .code.o { left: 36px; }
+.th-ace .code.d { right: 36px; }
+.th-ace .route.tight .code { font-size: 44px; top: 16px; }
+.th-ace .arrow { position: absolute; left: 196px; top: 30px; width: 80px; height: 32px; }
+.th-ace .route.tight .arrow { left: 216px; top: 28px; width: 40px; }
+.th-ace .city { position: absolute; top: 76px; width: 200px; height: 20px; margin: 0; line-height: 20px; }
+.th-ace .city.o { left: 36px; text-align: left; }
+.th-ace .city.d { right: 36px; text-align: right; }
+.th-ace .city .fit, .th-ace .city.fit { margin: 0; }
+.th-ace .city.o .fit { text-align: left; }
+.th-ace .city.d .fit { text-align: right; }
+.th-ace .noroute { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding-top: 14px; }
+.th-ace .noroute b { display: block; font-size: 44px; line-height: 50px; color: var(--red); }
+.th-ace .noroute span { display: block; margin-top: 6px; font-size: 15px; line-height: 18px; white-space: nowrap; }
+
+.th-ace .stat { top: 396px; width: 152px; height: 134px; }
+.th-ace .stat.alt { left: 516px; background: var(--yellow); transform: rotate(-2deg); }
+.th-ace .stat.spd { left: 680px; transform: rotate(1.5deg); }
+.th-ace .stat.dist { left: 844px; background: var(--sky); transform: rotate(-1deg); }
+.th-ace .stat .lab { position: absolute; left: 0; right: 0; top: 10px; font: bold 14px/16px var(--mono); }
+.th-ace .stat .fit { position: absolute; left: 0; right: 0; top: 36px; height: 50px; line-height: 50px; }
+.th-ace .stat .fit span { line-height: 50px; }
+.th-ace .stat .unit { position: absolute; left: 0; right: 0; top: 92px; font-size: 20px; line-height: 24px; }

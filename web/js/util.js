@@ -27,6 +27,8 @@
     alt: function (ft) { return fmt.int(ft); },
     /* "452" */
     spd: function (kt) { var n = num(kt); return n === null ? null : String(Math.round(n)); },
+    /* "520": knots converted to whole miles per hour (for themes that show mph) */
+    mph: function (kt) { var n = num(kt); return n === null ? null : String(Math.round(n * 1.15078)); },
     /* "6" / "6.4" / "14" (one decimal under 10 mi, no trailing .0) */
     dist: function (mi) {
       var n = num(mi); if (n === null) return null;
