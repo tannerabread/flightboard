@@ -160,7 +160,12 @@
         var tw = e.code.length * fs * 0.62, tx = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, e.x));
         var ty = up ? e.y - 13 : e.y + 13 + fs * 0.8;
         if (plane && !close && Math.abs(plane.x - tx) < tw / 2 + 20 && Math.abs(plane.y - (ty - fs * 0.35)) < 24) {   // keep clear of the aircraft icon
-          up = !up; ty = up ? e.y - 13 : e.y + 13 + fs * 0.8;
+          var up2 = !up, ty2 = up2 ? e.y - 13 : e.y + 13 + fs * 0.8;
+          if (ty2 - fs * 0.8 >= 2 && ty2 <= H - 4) { up = up2; ty = ty2; }
+          else {   // no room on the other side (aircraft sitting on an airport at the map edge): slide the label sideways
+            tx = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, plane.x + (e.x < W / 2 ? 1 : -1) * (tw / 2 + 26)));
+            ty = e.y + fs * 0.35;
+          }
         }
         h.push('<circle class="' + (i ? 'm-dest' : 'm-orig') + '" cx="' + r1(e.x) + '" cy="' + r1(e.y) + '" r="7"/>' +
           '<text class="m-label" x="' + r1(tx) + '" y="' + r1(ty) + '" text-anchor="middle" font-size="' + fs + '">' + e.code.replace(/[<&]/g, '') + '</text>');
