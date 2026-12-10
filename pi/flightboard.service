@@ -1,0 +1,22 @@
+# systemd unit for the flightboard server (UNTESTED on real hardware).
+# __USER__ and __DIR__ are filled in by the install command in README.md ("Setting up the Pi").
+[Unit]
+Description=Flightboard server (nearest aircraft display)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=/usr/bin/python3 __DIR__/server.py --host 127.0.0.1 --port 8080 --config __DIR__/config.json
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+# The server only needs to read its own folder and talk to the internet.
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
