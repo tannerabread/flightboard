@@ -4,7 +4,7 @@
   'use strict';
   var FB = window.FB, E = FB.el, setText = FB.setText;
   var T = FB.themes.ace = {};
-  var root, els = {}, clockStr = '';
+  var root, els = {}, clockStr = '', lastId = null, lastMode = null;
 
   var CLOUD1 = '<circle cx="362" cy="152" r="22"/><circle cx="394" cy="136" r="30"/><circle cx="430" cy="152" r="23"/>' +
     '<rect x="362" y="150" width="68" height="25" rx="12"/>';
@@ -88,6 +88,12 @@
       var c = card(s[1], live);
       E('div', 'lab', c, s[2]); els[s[0]] = fitBox(c); E('div', 'unit', c, s[3]);
     });
+
+    /* message card (idle / starting / error) */
+    var msg = els.msg = E('div', 'card msgcard', root);
+    els.head = fitBox(E('div', 'head', msg));
+    els.txt = E('div', 'txt', msg);
+    els.bigclock = E('div', 'bigclock', msg);
   };
 
   function card(cls, parent) { return E('div', cls, parent); }
@@ -106,11 +112,39 @@
     clockStr = t;
     if (root) setText(els.clock, t);
   };
-  T.show = function () {};
+  T.show = function () { lastId = null; lastMode = null; };
+
+  /* restart the one-shot fly-in (transform/opacity only; CSS turns it off for reduced motion) */
+  function flyIn() {
+    var f = els.flyer;
+    f.classList.remove('fly'); void f.offsetWidth; f.classList.add('fly');
+  }
+
+  var MSG = {
+    idle: { cap: 'ALL CLEAR', bub: 'NOTHING UP THERE\u2026', head: 'SKIES ARE QUIET', txt: 'No aircraft nearby right now' },
+    starting: { cap: 'STAND BY', bub: 'WARMING UP\u2026', head: 'GETTING READY', txt: '' },
+    error: { cap: 'NO SIGNAL', bub: 'LOST THE SIGNAL!', head: 'NO SIGNAL', txt: '' }
+  };
+
   T.render = function (m) {
-    setText(els.clock, clockStr);
-    if (m.mode !== 'aircraft') return;
+    var aircraft = m.mode === 'aircraft';
+    setText(els.clock, clockStr); setText(els.bigclock, clockStr);
+    els.live.hidden = !aircraft; els.msg.hidden = aircraft; els.flyer.hidden = !aircraft;
+    els.clock.hidden = !aircraft;                       // message screens show the big clock instead
+    if (!aircraft) {
+      var k = MSG[m.mode] || MSG.error;
+      els.msg.classList.toggle('error', m.mode === 'error');
+      setText(els.caption, k.cap);
+      if (setText(els.bubble, k.bub)) FB.fit(els.bubble, 18, 11);
+      fitText(els.head, k.head, 64, 30);
+      setText(els.txt, m.message || k.txt);
+      lastMode = m.mode; lastId = null;
+      return;
+    }
     var d = FB.describe(m.closest);
+    setText(els.caption, 'OVERHEAD NOW');
+    if (lastMode !== 'aircraft' || lastId !== d.id) flyIn();
+    lastMode = 'aircraft'; lastId = d.id;
 
     fitText(els.flight, FB.upper(d.title), 80, 36);
     var al = d.airline ? FB.upper(d.airline) : null;

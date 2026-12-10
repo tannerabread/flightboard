@@ -15,7 +15,7 @@
 /* Ace's speech bubble (tail drawn with a clipped rotated square) */
 .th-ace .bubble { position: absolute; left: 167px; top: 303px; width: 190px; height: 46px; background: var(--white); border: 3.5px solid var(--ink); border-radius: 14px; }
 .th-ace .bubble .tail { position: absolute; left: 9px; top: 39px; width: 22px; height: 22px; background: var(--white); border-right: 3.5px solid var(--ink); border-bottom: 3.5px solid var(--ink); transform: skewX(-30deg) rotate(45deg) translate(-6px, -3px); }
-.th-ace .bubble .btext { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.th-ace .bubble .btext { position: absolute; left: 12px; top: 0; right: 12px; bottom: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .th-ace .bubble .btext span { display: inline-block; font-size: 18px; line-height: 1; white-space: nowrap; }
 
 /* theme dots + reconnect mark on cream paper */
@@ -76,3 +76,26 @@
 .th-ace .stat .fit { position: absolute; left: 0; right: 0; top: 36px; height: 50px; line-height: 50px; }
 .th-ace .stat .fit span { line-height: 50px; }
 .th-ace .stat .unit { position: absolute; left: 0; right: 0; top: 92px; font-size: 20px; line-height: 24px; }
+
+/* message screens: one big paper card */
+.th-ace .msgcard { left: 516px; top: 92px; width: 480px; height: 438px; transform: rotate(-1deg); }
+.th-ace .msgcard .head { margin: 0 16px; position: absolute; left: 0; right: 0; top: 52px; height: 76px; line-height: 76px; }
+.th-ace .msgcard .head span { line-height: 76px; }
+.th-ace .msgcard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: var(--yellow); border-bottom: 4px solid var(--ink); }
+.th-ace .msgcard.error::before { background: var(--red); }
+.th-ace .msgcard.error .head { color: var(--red); }
+.th-ace .msgcard .txt { position: absolute; left: 28px; right: 28px; top: 146px; height: 110px; overflow: hidden; font-size: 26px; line-height: 34px; }
+.th-ace .msgcard .bigclock { position: absolute; left: 0; right: 0; bottom: 36px; font: bold 64px/70px var(--mono); white-space: nowrap; }
+
+/* motion: a one-shot fly-in per new aircraft, plus slow transform-only drift */
+.th-ace .flyer.fly { animation: ace-fly .8s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes ace-fly { from { opacity: 0; transform: translateX(-520px); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.th-ace .scarf { transform-box: fill-box; transform-origin: 100% 50%; animation: ace-scarf 3.2s ease-in-out infinite alternate; }
+@keyframes ace-scarf { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+.th-ace .cloud.c1 { animation: ace-drift1 40s ease-in-out infinite alternate; }
+.th-ace .cloud.c2 { animation: ace-drift2 55s ease-in-out infinite alternate; }
+@keyframes ace-drift1 { from { transform: translateX(0); } to { transform: translateX(-24px); } }
+@keyframes ace-drift2 { from { transform: translateX(0); } to { transform: translateX(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .th-ace .flyer.fly, .th-ace .scarf, .th-ace .cloud { animation: none; }
+}
