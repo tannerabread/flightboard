@@ -1,0 +1,10 @@
+/* Neutral defaults for route-map elements; each theme restyles them. */
+.map { display: block; }
+.map .m-land { fill: #223; stroke: #556; stroke-width: 1; stroke-linejoin: round; }
+.map .m-done, .map .m-todo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.map .m-done { stroke: #fff; stroke-width: 5; }
+.map .m-todo { stroke: #aaa; stroke-width: 4; stroke-dasharray: 9 8; }
+.map .m-orig { fill: #000; stroke: #fff; stroke-width: 4; }
+.map .m-dest { fill: #fff; }
+.map .m-label { font-family: var(--mono); font-weight: bold; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 3px; stroke-linejoin: round; }
+.map .m-plane { fill: #fff; }
