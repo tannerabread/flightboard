@@ -150,21 +150,27 @@
     var timeout = setTimeout(function () { if (ctl) ctl.abort(); }, FETCH_TIMEOUT_MS);
     fetch('api/state', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (s) { clearTimeout(timeout); applyState(s); })
-      .catch(function () { clearTimeout(timeout); failed(); })
-      .then(function () { setTimeout(pollLoop, POLL_MS); });
+      .then(function (s) { clearTimeout(timeout); return { ok: true, s: s }; },
+            function () { clearTimeout(timeout); return { ok: false }; })
+      .then(function (res) { safely(res.ok ? applyState : failed, res.s); })
+      .then(function () { setTimeout(pollLoop, POLL_MS); });   // always, even if a render threw
+  }
+
+  /* a theme throwing while rendering must never stop the data loop on an unattended kiosk */
+  function safely(fn, arg) {
+    try { fn(arg); } catch (e) { if (window.console) console.error(e); }
   }
 
   function demoLoop() {
     var hold = params.get('hold');
     var n = FB.demo.count;
     if (hold !== null && /^\d+$/.test(hold)) {
-      applyState(FB.demo.state(Math.min(parseInt(hold, 10), n - 1)));
+      safely(applyState, FB.demo.state(Math.min(parseInt(hold, 10), n - 1)));
       return;
     }
     var tick = 0;
     (function next() {
-      applyState(FB.demo.state(Math.floor(tick / 2) % n, tick));  // new sample every ~8 s, numbers drift every 4 s
+      safely(applyState, FB.demo.state(Math.floor(tick / 2) % n, tick));  // new sample every ~8 s, numbers drift every 4 s
       tick++;
       setTimeout(next, 4000);
     })();
