@@ -84,12 +84,37 @@ class WebTests(unittest.TestCase):
         self.assertEqual(strip_prefix("/x", None), "/x")
         self.assertEqual(strip_prefix("/x", "bad"), "/x")
 
-    def test_placeholder_page_uses_relative_url(self):
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        html = open(os.path.join(root, "web", "index.html")).read()
-        self.assertIn('fetch("api/state"', html)
-        self.assertNotIn('"/api', html)
+    def test_frontend_uses_only_relative_urls(self):
+        """The UI must work behind a path prefix: no absolute or remote URLs anywhere in web/."""
+        import re
+        root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+        with open(os.path.join(root, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        refs = re.findall(r'(?:src|href)="([^"]+)"', html)
+        self.assertTrue(refs)
+        for ref in refs:
+            self.assertFalse(ref.startswith(("/", "http:", "https:", "//")), ref)
+            self.assertTrue(os.path.isfile(os.path.join(root, ref)), ref)
+        for dirpath, _, names in os.walk(root):
+            for name in names:
+                if not name.endswith((".html", ".css", ".js")):
+                    continue
+                with open(os.path.join(dirpath, name), encoding="utf-8") as f:
+                    text = f.read()
+                self.assertNotRegex(text, r"https?://(?!www\.w3\.org/)", name)
+                self.assertNotRegex(text, r"url\(\s*[\"']?/", name)
+        with open(os.path.join(root, "js", "app.js"), encoding="utf-8") as f:
+            self.assertIn("fetch('api/state'", f.read())
+        with open(os.path.join(root, "js", "map.js"), encoding="utf-8") as f:
+            self.assertIn("fetch('land.json'", f.read())
 
+    def test_land_data_is_compact_and_valid(self):
+        root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+        path = os.path.join(root, "land.json")
+        self.assertLess(os.path.getsize(path), 150 * 1024)
+        with open(path) as f:
+            data = json.load(f)
+        self.assertTrue(data["rings"])
 
 if __name__ == "__main__":
     unittest.main()
