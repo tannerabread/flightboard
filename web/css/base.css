@@ -1,0 +1,59 @@
+/* Shared page + stage styles. Every theme draws on a fixed 1024x600 stage. */
+:root {
+  --mono: "DejaVu Sans Mono", "Noto Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  --sans: "DejaVu Sans", "Noto Sans", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden; background: #000;
+  touch-action: none; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  cursor: none;
+}
+body.mouse-active, body.mouse-active * { cursor: default; }
+
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1024px; height: 600px;
+  transform-origin: 50% 50%;
+  overflow: hidden; background: #000;
+  font-family: var(--sans); color: #fff;
+  contain: strict;
+}
+#themes, .theme { position: absolute; left: 0; top: 0; width: 1024px; height: 600px; }
+.theme { display: none; overflow: hidden; }
+.theme.active { display: block; }
+.theme [hidden], .theme .off { display: none !important; }
+.theme .ph { padding: 40px; font: 20px var(--mono); color: #888; }
+
+/* "reconnecting" mark: position/colour per theme via #stage[data-theme] */
+#reconnect {
+  position: absolute; left: 260px; top: 30px; z-index: 5;
+  display: flex; align-items: center; gap: 6px;
+  font: 11px var(--mono); letter-spacing: 2px; text-transform: uppercase;
+  color: #ffb627; opacity: 0; transition: opacity .6s;
+  pointer-events: none;
+}
+#reconnect i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: fb-pulse 1.6s ease-in-out infinite; }
+#stage.reconnecting #reconnect { opacity: .85; }
+#stage[data-theme="card"] #reconnect { left: 252px; top: 30px; color: #fbbf24; }
+#stage[data-theme="splitflap"] #reconnect { left: 262px; top: 36px; color: #ffb627; }
+#stage[data-theme="radar"] #reconnect { left: 775px; top: 32px; color: #ffb347; }
+@keyframes fb-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* theme dots */
+#dots {
+  position: absolute; left: 50%; bottom: 5px; z-index: 6; transform: translateX(-50%);
+  display: flex; gap: 10px; opacity: 0; transition: opacity .5s; pointer-events: none;
+}
+#dots.show { opacity: 1; transition-duration: .15s; }
+#dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); }
+#dots i.on { background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.7); }
+#stage[data-theme="splitflap"] #dots i.on { background: #ffb627; box-shadow: 0 0 6px #ffb627; }
+#stage[data-theme="card"] #dots i.on { background: #22d3ee; box-shadow: 0 0 6px #22d3ee; }
+#stage[data-theme="radar"] #dots i.on { background: #5dff9d; box-shadow: 0 0 6px #5dff9d; }
+
+/* theme enter animation (cheap: opacity + transform only) */
+.fb-enter { animation: fb-enter .45s ease-out both; }
+@keyframes fb-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

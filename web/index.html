@@ -2,24 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>flightboard</title>
-<style>body{background:#111;color:#ddd;font:14px monospace;margin:1em}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Flightboard</title>
+<link rel="stylesheet" href="css/base.css">
 </head>
 <body>
-<h1>flightboard (placeholder)</h1>
-<pre id="out">loading…</pre>
-<script>
-async function refresh() {
-  try {
-    const r = await fetch("api/state", {cache: "no-store"});
-    document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-  } catch (e) {
-    document.getElementById("out").textContent = "fetch failed: " + e;
-  }
-}
-refresh();
-setInterval(refresh, 5000);
-</script>
+<div id="stage">
+  <div id="themes"></div>
+  <div id="reconnect" aria-hidden="true"><i></i><span>reconnecting</span></div>
+  <div id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+<script src="js/util.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

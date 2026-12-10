@@ -1,0 +1,139 @@
+/* Built-in synthetic data for ?demo=1 (all made up; no real aircraft ids). */
+(function () {
+  'use strict';
+  var FB = window.FB = window.FB || {};
+  var G = FB.geo;
+
+  function ap(iata, icao, name, city, country, lat, lon) {
+    return { iata: iata, icao: icao, name: name, city: city, country: country, lat: lat, lon: lon };
+  }
+  var AP = {
+    ATL: ap('ATL', 'KATL', 'Hartsfield-Jackson Atlanta International Airport', 'Atlanta', 'United States', 33.6407, -84.4277),
+    SEA: ap('SEA', 'KSEA', 'Seattle-Tacoma International Airport', 'Seattle', 'United States', 47.4502, -122.3088),
+    LAX: ap('LAX', 'KLAX', 'Los Angeles International Airport', 'Los Angeles', 'United States', 33.9425, -118.4081),
+    NRT: ap('NRT', 'RJAA', 'Narita International Airport', 'Tokyo', 'Japan', 35.7647, 140.3864),
+    ORD: ap('ORD', 'KORD', "O'Hare International Airport", 'Chicago', 'United States', 41.9742, -87.9073),
+    DEN: ap('DEN', 'KDEN', 'Denver International Airport', 'Denver', 'United States', 39.8561, -104.6737),
+    MDW: ap('MDW', 'KMDW', 'Midway International Airport', 'Chicago', 'United States', 41.7868, -87.7522),
+    LAS: ap('LAS', 'KLAS', 'Harry Reid International Airport', 'Las Vegas', 'United States', 36.084, -115.1537),
+    CLT: ap('CLT', 'KCLT', 'Charlotte Douglas International Airport', 'Charlotte', 'United States', 35.214, -80.9431),
+    CHS: ap('CHS', 'KCHS', 'Charleston International Airport', 'Charleston', 'United States', 32.8986, -80.0405),
+    TEB: ap('TEB', 'KTEB', 'Teterboro Airport', 'Teterboro', 'United States', 40.8501, -74.0608),
+    PBI: ap('PBI', 'KPBI', 'Palm Beach International Airport', 'West Palm Beach', 'United States', 26.6832, -80.0956),
+    SLC: ap('SLC', 'KSLC', 'Salt Lake City International Airport', 'Salt Lake City', 'United States', 40.7884, -111.9778),
+    BOI: ap('BOI', 'KBOI', 'Boise Airport', 'Boise', 'United States', 43.5644, -116.2228)
+  };
+  function route(a, b) { return { origin: AP[a], destination: AP[b] }; }
+
+  var HOME = { lat: 33.6407, lon: -84.4277 }; // Atlanta airport (public place), demo only
+
+  /* Each sample: closest (position via route fraction f or home-relative), others. */
+  var S = [
+    { range: 15, home: null, at: { route: ['ATL', 'SEA'], f: 0.6 }, bearing: 0, dist: 6,
+      c: { id: 'demo0', callsign: 'DAL1432', flight: 'DL 1432', airline: 'Delta Air Lines', type_code: 'B739', type_name: 'Boeing 737-900',
+        category: 'narrow', altitude_ft: 34000, speed_kt: 452, vertical: 'level', route: route('ATL', 'SEA') },
+      others: [
+        { id: 'demo0a', callsign: 'UAL588', flight: 'UA 588', airline: 'United Airlines', type_code: 'B738', type_name: 'Boeing 737-800', category: 'narrow',
+          altitude_ft: 28000, speed_kt: 430, heading_deg: 265, vertical: 'level', dist: 11, bearing: 110, route: route('ORD', 'DEN') },
+        { id: 'demo0b', callsign: 'SWA2210', flight: 'SWA 2210', airline: 'Southwest Airlines', type_code: 'B38M', type_name: 'Boeing 737 MAX 8', category: 'narrow',
+          altitude_ft: 31000, speed_kt: 441, heading_deg: 265, vertical: 'level', dist: 14, bearing: 235, route: route('MDW', 'LAS') }
+      ] },
+    { range: 25, at: { route: ['LAX', 'NRT'], f: 0.5 }, bearing: 75, dist: 9.2,
+      c: { id: 'demo1', callsign: 'JAL61', flight: 'JL 61', airline: 'Japan Airlines', type_code: 'B77W', type_name: 'Boeing 777-300ER',
+        category: 'wide', altitude_ft: 38000, speed_kt: 521, vertical: 'level', route: route('LAX', 'NRT') },
+      others: [
+        { id: 'demo1a', callsign: 'ANA1007', flight: 'NH 1007', airline: 'All Nippon Airways', type_code: 'B789', type_name: 'Boeing 787-9', category: 'wide',
+          altitude_ft: 36000, speed_kt: 505, heading_deg: 95, vertical: 'level', dist: 16.5, bearing: 305, route: route('NRT', 'LAX') },
+        { id: 'demo1b', callsign: 'KAL212', flight: 'KE 212', airline: 'Korean Air', type_code: 'A388', type_name: 'Airbus A380-800', category: 'wide',
+          altitude_ft: 33000, speed_kt: 489, heading_deg: 270, vertical: 'climbing', dist: 21, bearing: 190, route: null },
+        { id: 'demo1c', callsign: null, flight: null, airline: null, type_code: null, type_name: null, category: 'other',
+          altitude_ft: 9000, speed_kt: null, heading_deg: null, vertical: null, dist: 23.4, bearing: 20, route: null }
+      ] },
+    { range: 25, home: HOME, bearing: 200, dist: 4.1,
+      c: { id: 'demo2', callsign: 'N123XY', flight: null, airline: null, type_code: 'C172', type_name: 'Cessna 172 Skyhawk',
+        category: 'light', altitude_ft: 3500, speed_kt: 105, heading_deg: 220, vertical: 'climbing', route: null },
+      others: [
+        { id: 'demo2a', callsign: 'DAL2308', flight: 'DL 2308', airline: 'Delta Air Lines', type_code: 'A321', type_name: 'Airbus A321', category: 'narrow',
+          altitude_ft: 6200, speed_kt: 245, heading_deg: 90, vertical: 'descending', dist: 7.8, bearing: 330, route: route('SLC', 'BOI') }
+      ] },
+    { range: 25, home: HOME, bearing: 330, dist: 2.3,
+      c: { id: 'demo3', callsign: null, flight: null, airline: null, type_code: 'R44', type_name: 'Robinson R44',
+        category: 'heli', altitude_ft: 1400, speed_kt: 88, heading_deg: 95, vertical: 'level', route: null },
+      others: [] },
+    { status: 'no_aircraft', range: 25 },
+    { range: 25, at: { route: ['CLT', 'CHS'], f: 0.45 }, bearing: 140, dist: 8.6,
+      c: { id: 'demo5', callsign: 'ENY3120', flight: 'AA 3120', airline: 'American Eagle', type_code: 'AT76', type_name: 'ATR 72-600',
+        category: 'turboprop', altitude_ft: 17000, speed_kt: 262, vertical: 'descending', route: route('CLT', 'CHS') },
+      others: [
+        { id: 'demo5a', callsign: 'N88BQ', flight: null, airline: null, type_code: 'P28A', type_name: 'Piper Cherokee', category: 'light',
+          altitude_ft: 4500, speed_kt: 110, heading_deg: 10, vertical: 'level', dist: 12.2, bearing: 60, route: null }
+      ] },
+    { range: 25, at: { route: ['TEB', 'PBI'], f: 0.35 }, bearing: 20, dist: 14.8,
+      c: { id: 'demo6', callsign: 'EJA412', flight: null, airline: null, type_code: 'C68A', type_name: 'Cessna Citation Latitude',
+        category: 'bizjet', altitude_ft: 41000, speed_kt: 447, vertical: 'level', route: route('TEB', 'PBI') },
+      others: [] },
+    { range: 25, at: { route: ['SLC', 'BOI'], f: 0.5 }, bearing: 285, dist: 5.4,
+      c: { id: 'demo7', callsign: 'SKW4710', flight: 'UA 4710', airline: 'United Express', type_code: 'E75L', type_name: 'Embraer E175',
+        category: 'regional', altitude_ft: 24000, speed_kt: 398, vertical: 'climbing', route: route('SLC', 'BOI') },
+      others: [] },
+    { range: 25, home: HOME, bearing: 45, dist: 5,
+      c: { id: 'demo8', callsign: null, flight: null, airline: null, type_code: null, type_name: null,
+        category: 'other', altitude_ft: 12000, speed_kt: null, vertical: null, route: null },
+      others: [] }
+  ];
+
+  function acft(base, pos, dist, bearing) {
+    var a = {
+      id: null, callsign: null, flight: null, airline: null, type_code: null, type_name: null, category: 'other',
+      altitude_ft: null, speed_kt: null, heading_deg: null, heading_compass: null, vertical: null,
+      distance_mi: dist, bearing_deg: bearing, bearing_compass: FB.demo.compass(bearing), lat: pos.lat, lon: pos.lon, route: null
+    };
+    for (var k in base) a[k] = base[k];
+    if (a.heading_deg !== null) a.heading_compass = FB.demo.compass(a.heading_deg);
+    delete a.dist; delete a.bearing;
+    return a;
+  }
+
+  function build(i, tick) {
+    var s = S[i];
+    var st = { updated: Math.floor(Date.now() / 1000), now: Math.floor(Date.now() / 1000), status: 'ok', message: null,
+      location_source: 'config', range_mi: s.range, closest: null, others: [] };
+    if (s.status === 'no_aircraft') {
+      st.status = 'no_aircraft'; st.message = 'No aircraft within ' + s.range + ' miles';
+      return st;
+    }
+    var k = tick ? tick % 3 : 0;               // tiny per-tick drift so numbers update in place
+    var c = JSON.parse(JSON.stringify(s.c));
+    var pos, home;
+    if (s.at) {
+      var r = s.at.route, A = AP[r[0]], B = AP[r[1]];
+      pos = G.gcPoint(A.lat, A.lon, B.lat, B.lon, s.at.f);
+      var ahead = G.gcPoint(A.lat, A.lon, B.lat, B.lon, s.at.f + 0.01);
+      c.heading_deg = Math.round(G.bearing(pos.lat, pos.lon, ahead.lat, ahead.lon));
+      home = G.dest(pos.lat, pos.lon, s.bearing + 180, s.dist);
+    } else {
+      home = s.home;
+      pos = G.dest(home.lat, home.lon, s.bearing, s.dist);
+    }
+    var hd = c.heading_deg === undefined ? null : c.heading_deg;
+    if (hd !== null && k) pos = G.dest(pos.lat, pos.lon, hd, 0.3 * k);
+    var dist = s.dist + 0.1 * k;
+    if (c.altitude_ft !== null && k) c.altitude_ft += 100 * k;
+    st.closest = acft(c, pos, dist, s.bearing);
+    (s.others || []).forEach(function (o) {
+      var p = G.dest(home.lat, home.lon, o.bearing, o.dist);
+      var oc = JSON.parse(JSON.stringify(o));
+      st.others.push(acft(oc, p, o.dist, o.bearing));
+    });
+    return st;
+  }
+
+  FB.demo = {
+    count: S.length,
+    compass: function (deg) {
+      var P = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+      return P[Math.floor((((deg % 360) + 360) % 360 + 11.25) / 22.5) % 16];
+    },
+    state: build
+  };
+})();
