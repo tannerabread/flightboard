@@ -107,7 +107,7 @@
       var grid = E('div', 'cu-pgrid', host);
       D.pll.cases.filter(function (c) { return c.sec === si; }).forEach(function (c) {
         var p = E('div', 'cu-pcase vw-panel', grid); p.style.height = c.h + 'px';
-        var d = E('div', 'cu-pd', p); if (c.h < 130) d.style.top = '5px';
+        var d = E('div', 'cu-pd', p); if (c.h < 130) { d.style.top = '3px'; p.classList.add('short'); }
         FB.svg('svg', { viewBox: '0 0 96 96', 'class': 'cu-psvg' }, d).innerHTML = pllSvg(c);
         E('span', 'cu-front', d, String(c.front).replace(/\s*▼/, ''));
         var b = E('div', 'cu-pbody', p);
