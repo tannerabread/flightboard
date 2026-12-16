@@ -116,11 +116,24 @@
     return a;
   }
 
+  var WATCH = ['Boeing 747', 'Airbus A380', 'Airbus A340', 'MD-11 / DC-10', 'Boeing 757', 'Military cargo & bombers',
+    'Antonov giants', 'Beluga & Dreamlifter', 'Vintage DC-3 / DC-6', 'Helicopters'];
+  /* samples 4 and 8 have no visitor yet (the "none yet" screen); the others show a 747-8 freighter */
+  function visitor(i, now) {
+    if (i === 4 || i === 8) return { latest: null, counts: [], total: 0, watch: WATCH };
+    return { latest: { type_code: 'B748', type_name: 'Boeing 747-8', tier: 'rare', flight: 'PO 61', airline: 'Polar Air Cargo', category: 'wide',
+        route: { origin: AP.ATL, destination: AP.SEA }, altitude_ft: 36000, distance_mi: 14.2, seen_at: now - 840,
+        facts: { wingspan_ft: 224.4, length_ft: 250.3, engines: 4, first_flight: 2010 } },
+      counts: [{ type_code: 'B748', type_name: 'Boeing 747-8', tier: 'rare', count: 2 }, { type_code: 'A388', type_name: 'Airbus A380-800', tier: 'rare', count: 1 }],
+      total: 3, watch: WATCH };
+  }
+
   function build(i, tick) {
     var s = S[i];
     var st = { updated: Math.floor(Date.now() / 1000), now: Math.floor(Date.now() / 1000), status: 'ok', message: null,
       location_source: 'config', range_mi: s.range, closest: null, others: [] };
     if (s.status === 'no_aircraft') {
+      st.visitor = visitor(i, st.now);
       st.status = 'no_aircraft'; st.message = 'No aircraft within ' + s.range + ' miles';
       return st;
     }
@@ -147,6 +160,7 @@
       var oc = JSON.parse(JSON.stringify(o));
       st.others.push(acft(oc, p, o.dist, o.bearing));
     });
+    st.visitor = visitor(i, st.now);
     st.all_range_mi = 50;
     st.all = [st.closest].concat(st.others);
     EXTRA.forEach(function (e) {

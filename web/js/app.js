@@ -19,7 +19,7 @@
   /* ---- model ---------------------------------------------------------
      mode: 'aircraft' | 'idle' | 'starting' | 'error'
      reconnecting: server reported an error, or we can't reach the server */
-  var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false };
+  var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false, now: null, visitor: null };
   var lastGoodAt = 0;
 
   function applyState(s) {
@@ -27,6 +27,8 @@
     var closest = s.closest && typeof s.closest === 'object' ? s.closest : null;
     model.others = Array.isArray(s.others) ? s.others.slice(0, 6) : [];
     model.rangeMi = FB.num(s.range_mi) || 25;
+    model.now = FB.num(s.now);
+    model.visitor = s.visitor && typeof s.visitor === 'object' ? s.visitor : null;
     model.all = Array.isArray(s.all) ? s.all : [];
     model.allRange = FB.num(s.all_range_mi) || model.rangeMi;
     model.message = typeof s.message === 'string' ? s.message : null;

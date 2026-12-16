@@ -181,3 +181,56 @@
 .th-ace .pf-stat.s-hi { background: #f6c531; }
 .th-sf .pf-big { color: #ffb627; }
 .th-sf .pf-stat { background: #0b0b0b; }
+
+/* ---------- Special visitor ---------- */
+.th-ace .vw-sub { max-width: 280px; }
+.vs-badge { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #fbbf24; color: #1a1300; font: bold 15px/1 var(--mono); letter-spacing: 2px; }
+.th-sf .vs-badge { background: #ffb627; color: #0e0e0e; border-radius: 3px; }
+.th-rd .vs-badge { background: transparent; color: #ffb347; border: 1.5px solid #ffb347; }
+.th-ace .vs-badge { background: #d8362b; color: #fffdf5; border: 3px solid #1b1b1b; border-radius: 0; box-shadow: 3px 3px 0 #1b1b1b; padding: 6px 12px; font-family: var(--sans); }
+.vs-name { overflow: hidden; }
+.vs-name span { display: inline-block; font: bold 66px/86px var(--vfont, var(--sans)); color: var(--fg); white-space: nowrap; }
+.th-card .vs-name span { background: linear-gradient(90deg, #fff 30%, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.th-sf .vs-name span { color: #ffb627; } .th-rd .vs-name span { text-shadow: 0 0 10px rgba(93,255,157,.5); }
+.vs-seen { font-size: 19px; color: var(--soft); }
+.th-sf .vs-badge, .th-rd .vs-badge { top: 90px; }
+.th-sf .vs-badge, .th-sf .vs-name, .th-sf .vs-seen { margin-left: 16px; }
+.th-sf .vs-seen, .th-rd .vs-seen { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+.vs-tally { left: 724px; top: 84px; width: 276px; height: 88px; }
+.vs-tcount { font: bold 46px/1 var(--vfont, var(--sans)); color: var(--accent); }
+.th-ace .vs-tcount { color: #d8362b; }
+.vs-tlabel { font-size: 13px; color: var(--soft); }
+.vs-cap { position: absolute; }
+.vs-art { left: 24px; top: 232px; width: 676px; height: 200px; }
+.vs-art .vs-cr { text-align: right; color: var(--accent); font-size: 13px; letter-spacing: 2px; }
+.vs-art svg.sil.vs-sil { position: absolute; left: 70px; top: 34px; width: 540px; height: 156px; }
+.th-card .vs-art { background: radial-gradient(ellipse at 50% 60%, #1a2757 0%, #101a3c 70%); }
+.th-ace .vs-art { background: #9fd3ea; }
+.th-ace .vs-sil { --s-body: #fffdf5; --s-line: #1b1b1b; --s-sw: 4; --s-wing: #fffdf5; --s-stab: #fffdf5; --s-fin: #d8362b; --s-fin2: #d8362b; --s-eng: #1f2a44; --s-pylon: #fffdf5; --s-win: #1f2a44; --s-acc: #d8362b; --s-dark: #1b1b1b; --s-glass: #9fd3ea; --s-prop: rgba(27,27,27,.25); --s-skid: #1b1b1b; --s-wheel: #1b1b1b; }
+.vs-now { left: 716px; top: 190px; width: 284px; height: 242px; }
+.vs-now .abs { position: absolute; }
+.vs-flight { color: var(--accent2); font-weight: bold; }
+.th-card .vs-flight { color: #a78bfa; } .th-ace .vs-flight { color: #1b1b1b; }
+.vs-flight span, .vs-route span, .vs-city span { display: inline-block; font-weight: bold; white-space: nowrap; }
+.vs-route { color: var(--accent); } .th-ace .vs-route { color: #d8362b; }
+.vs-city { color: var(--soft); font-weight: normal; }
+.vs-row { font-size: 12px; letter-spacing: 2px; color: var(--dim); }
+.vs-rowv { position: absolute; font-size: 22px; font-weight: bold; }
+.vs-tiles { position: absolute; left: 24px; top: 452px; width: 976px; height: 110px; display: flex; gap: 16px; }
+.vs-tile { position: relative; flex: 1 1 0; height: 108px; }
+.vs-tile .vs-cap { }
+.vs-tv { position: absolute; font: bold 40px/1 var(--vfont, var(--sans)); color: var(--fg); }
+.vs-tu { position: absolute; font-size: 11px; letter-spacing: 2px; color: var(--dim); }
+.th-ace .vs-tile:nth-child(odd) { background: #f6c531; }
+.th-sf .vs-tv { color: #ffb627; } .th-rd .vs-tv { text-shadow: 0 0 8px rgba(93,255,157,.5); }
+.vs-none { position: absolute; left: 0; top: 0; width: 1024px; height: 600px; }
+.vs-nbig { text-align: center; font: bold 46px/1 var(--vfont, var(--sans)); }
+.th-sf .vs-nbig { color: #ffb627; font-size: 34px; }
+.vs-nsub { text-align: center; font-size: 18px; color: var(--soft); }
+.vs-wcap { text-align: center; }
+.vs-chips { position: absolute; left: 90px; top: 292px; width: 844px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.vs-chip { padding: 10px 16px; font-size: 16px; border: var(--bw) solid var(--edge); border-radius: calc(var(--rad) / 2); background: var(--panel); color: var(--fg); }
+.th-ace .vs-chip { box-shadow: 3px 3px 0 #1b1b1b; } .th-ace .vs-chip:nth-child(3n+1) { background: #f6c531; }
+.th-rd .vs-chip { color: #ffb347; }
+.vs-main[hidden], .vs-none[hidden] { display: none !important; }
+.vs-main { position: absolute; left: 0; top: 0; width: 1024px; height: 600px; }
