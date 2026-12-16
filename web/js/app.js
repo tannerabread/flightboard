@@ -19,7 +19,7 @@
   /* ---- model ---------------------------------------------------------
      mode: 'aircraft' | 'idle' | 'starting' | 'error'
      reconnecting: server reported an error, or we can't reach the server */
-  var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false, now: null, visitor: null, follow: null };
+  var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false, now: null, visitor: null, follow: null, iss: null, alert: null, skew: 0 };
   var lastGoodAt = 0;
 
   function applyState(s) {
@@ -28,6 +28,9 @@
     model.others = Array.isArray(s.others) ? s.others.slice(0, 6) : [];
     model.rangeMi = FB.num(s.range_mi) || 25;
     model.now = FB.num(s.now);
+    model.skew = model.now === null ? 0 : model.now - Date.now() / 1000;
+    model.iss = s.iss && typeof s.iss === 'object' ? s.iss : null;
+    model.alert = s.alert && typeof s.alert === 'object' ? s.alert : null;
     model.follow = s.follow && typeof s.follow === 'object' ? s.follow : null;
     model.visitor = s.visitor && typeof s.visitor === 'object' ? s.visitor : null;
     model.all = Array.isArray(s.all) ? s.all : [];
@@ -122,6 +125,7 @@
   function render() {
     stage.classList.toggle('reconnecting', !!model.reconnecting);
     if (active && active.render) active.render(model);
+    if (FB.takeover) FB.takeover.update(model);
   }
 
   function show(opts) {
@@ -177,6 +181,7 @@
   var down = null;
   stage.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (FB.takeover && FB.takeover.visible()) return;   // a takeover owns the screen until it is tapped away
     if (e.target.closest && e.target.closest('button, [data-tap]')) return;   // taps belong to the view
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -195,6 +200,7 @@
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('selectstart', function (e) { e.preventDefault(); });
   window.addEventListener('keydown', function (e) {
+    if (FB.takeover && FB.takeover.visible()) return;
     if (e.key === 'ArrowRight') { stepView(1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft') { stepView(-1); e.preventDefault(); }
     else if (e.key === 't' || e.key === 'T') { stepTheme(); e.preventDefault(); }
@@ -229,7 +235,9 @@
     try { fn(arg); } catch (e) { if (window.console) console.error(e); }
   }
 
-  function withFollow(st) { st.follow = demoFollow ? FB.demo.follow(demoFollow) : null; return st; }
+  var demoAlertKind = params.get('alert'), demoAlert = null;
+  function withFollow(st) {
+    if (demoAlertKind) { demoAlert = demoAlert || FB.demo.alert(demoAlertKind); st.alert = demoAlert; } st.follow = demoFollow ? FB.demo.follow(demoFollow) : null; return st; }
 
   function demoLoop() {
     var hold = params.get('hold');

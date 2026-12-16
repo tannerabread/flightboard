@@ -128,12 +128,28 @@
       total: 3, watch: WATCH };
   }
 
+  /* a space station over the Pacific, with a few upcoming passes (all made up) */
+  function issDemo(now) {
+    var track = [], k;
+    for (k = 0; k < 20; k++) { track.push([Math.round(51.6 * Math.sin((k * 18 + 40) * Math.PI / 180) * 10) / 10, ((k * 24 - 170 + 360) % 360) - 180]); }
+    return { live: { lat: 22.4, lon: -148.7, altitude_mi: 255, speed_mph: 17150, visibility: 'daylight', age: 3, distance_mi: 2910,
+        elevation_deg: -38, azimuth_deg: 281, direction: 'W', above_horizon: false },
+      track: track, predicted_at: now - 600,
+      passes: [
+        { start: now + 2 * 3600 + 540, end: now + 2 * 3600 + 840, max_elevation: 66, max_time: now + 2 * 3600 + 700, from_deg: 315, to_deg: 135, from: 'NW', to: 'SE', visible: true },
+        { start: now + 3 * 3600 + 3000, end: now + 3 * 3600 + 3240, max_elevation: 24, max_time: now + 3 * 3600 + 3100, from_deg: 270, to_deg: 180, from: 'W', to: 'S', visible: true },
+        { start: now + 5 * 3600 + 1200, end: now + 5 * 3600 + 1500, max_elevation: 38, max_time: now + 5 * 3600 + 1350, from_deg: 225, to_deg: 45, from: 'SW', to: 'NE', visible: false },
+        { start: now + 6 * 3600 + 3300, end: now + 6 * 3600 + 3540, max_elevation: 17, max_time: now + 6 * 3600 + 3400, from_deg: 290, to_deg: 200, from: 'WNW', to: 'SSW', visible: false },
+        { start: now + 8 * 3600 + 3000, end: now + 8 * 3600 + 3300, max_elevation: 52, max_time: now + 8 * 3600 + 3150, from_deg: 330, to_deg: 120, from: 'NNW', to: 'ESE', visible: false }] };
+  }
+
   function build(i, tick) {
     var s = S[i];
     var st = { updated: Math.floor(Date.now() / 1000), now: Math.floor(Date.now() / 1000), status: 'ok', message: null,
       location_source: 'config', range_mi: s.range, closest: null, others: [] };
     if (s.status === 'no_aircraft') {
       st.visitor = visitor(i, st.now);
+      st.iss = issDemo(st.now);
       st.status = 'no_aircraft'; st.message = 'No aircraft within ' + s.range + ' miles';
       return st;
     }
@@ -161,6 +177,7 @@
       st.others.push(acft(oc, p, o.dist, o.bearing));
     });
     st.visitor = visitor(i, st.now);
+    st.iss = issDemo(st.now);
     st.all_range_mi = 50;
     st.all = [st.closest].concat(st.others);
     EXTRA.forEach(function (e) {
@@ -185,7 +202,22 @@
       eta: now + 98 * 60, eta_label: 'estimate' };
   }
 
+  /* ?demo=1&alert=lookup|iss: a takeover that starts now (countdown 40 s, auto-return after 90 s) */
+  function alertDemo(kind) {
+    var now = Math.floor(Date.now() / 1000);
+    if (kind === 'iss') {
+      return { kind: 'iss', key: 'demo-iss', title: 'SPACE STATION', eta_at: now + 40, until: now + 330, starts: now, direction_deg: 315, direction: 'NW',
+        elevation_deg: 12, from: 'NW', to: 'SE', from_deg: 315, to_deg: 135, max_elevation: 66, visible: true, altitude_mi: 255, speed_mph: 17150,
+        path: [[315, 10], [300, 24], [270, 48], [200, 66], [150, 45], [140, 22], [135, 10]] };
+    }
+    return { kind: 'lookup', key: 'demo-lookup', title: 'LOOK UP!', eta_at: now + 40, until: now + 90, starts: now, direction_deg: 135, direction: 'SE', elevation_deg: 66,
+      flight: 'DL 1432', airline: 'Delta Air Lines', type_name: 'Boeing 737-900', altitude_ft: 9500, distance_mi: 0.7, speed_kt: 452,
+      aircraft: { route: route('ATL', 'SEA'), category: 'narrow' }, from: 'SE', to: 'NW', from_deg: 135, to_deg: 315,
+      path: [[135, 6], [135, 25], [135, 45], [135, 66], [315, 72], [315, 50], [315, 28], [315, 8]] };
+  }
+
   FB.demo = {
+    alert: alertDemo,
     follow: follow,
     count: S.length,
     compass: function (deg) {

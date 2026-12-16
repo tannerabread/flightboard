@@ -7,7 +7,7 @@
   var FB = window.FB = window.FB || {};
   var G = FB.geo;
   var land = null;            // [{ pts: [lon,lat,...], x0, x1, y0, y1 }]
-  var instances = [];
+  var instances = [], waiters = [], worldCache = {};
   var ARC_STEPS = 96, MIN_W_DEG = 5, MIN_H_DEG = 3.5, REGION_H_DEG = 11;
 
   function decode(data) {
@@ -29,6 +29,7 @@
     .then(function (r) { return r.json(); })
     .then(function (j) {
       land = decode(j);
+      waiters.splice(0).forEach(function (cb) { try { cb(); } catch (e) { /* ignore */ } });
       instances.forEach(function (m) { m.key = null; if (m.last) m.render(m.last.d, m.last.o); });
     })
     .catch(function () { /* map still draws route without land */ });
@@ -183,7 +184,25 @@
     this.svg.innerHTML = h.join('');
   };
 
+  /* The whole world on an equirectangular W x H box as one SVG path (null until land.json has loaded). */
+  function worldPath(W, H) {
+    if (!land) return null;
+    var key = W + 'x' + H;
+    if (worldCache[key]) return worldCache[key];
+    var d = [];
+    land.forEach(function (ring) {
+      var pts = ring.pts;
+      for (var i = 0; i < pts.length; i += 2) {
+        d.push((i ? 'L' : 'M') + r1((pts[i] + 180) / 360 * W) + ' ' + r1((90 - pts[i + 1]) / 180 * H));
+      }
+      d.push('Z');
+    });
+    return (worldCache[key] = d.join(''));
+  }
+
   FB.map = {
-    create: function (svg) { return new Map(svg); }
+    create: function (svg) { return new Map(svg); },
+    worldPath: worldPath,
+    whenLand: function (cb) { if (land) cb(); else waiters.push(cb); }
   };
 })();
