@@ -27,7 +27,7 @@ def main(argv=None):
         env = os.environ.get("PORT")
         port = int(env) if env and env.isdigit() else config.port
 
-    tracker = Tracker(config)
+    tracker = Tracker(config, follow_path=os.path.join(os.path.dirname(os.path.abspath(args.config)), "follow.json"))
     server = make_server(tracker, args.host, port)
     tracker.start()
     print(f"flightboard listening on http://{args.host}:{port}/")

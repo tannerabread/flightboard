@@ -70,6 +70,34 @@ def make_handler(tracker, web_dir=DEFAULT_WEB_DIR):
                 ctype += "; charset=utf-8"
             self._send(200, body, ctype, head)
 
+        def _follow(self, method):
+            parts = urlsplit(self.path)
+            path = strip_prefix(parts.path, self.headers.get("X-Forwarded-Prefix"))
+            if path.rstrip("/") != "/api/follow":
+                return self._send(404, b"not found\n", "text/plain; charset=utf-8")
+            length = self.headers.get("Content-Length", "0")
+            length = int(length) if length.isdigit() else 0
+            raw = self.rfile.read(min(length, 1024)) if length else b""
+            if method == "DELETE":
+                tracker.follow.clear()
+                return self._json(200, {"follow": None})
+            try:
+                flight = json.loads(raw or b"{}").get("flight")
+            except (ValueError, AttributeError):
+                flight = None
+            if not tracker.follow.set(flight):
+                return self._json(400, {"error": "invalid flight, expected an airline code and number such as DL 1432"})
+            return self._json(200, {"follow": tracker.follow.snapshot()})
+
+        def _json(self, status, obj):
+            self._send(status, json.dumps(obj, separators=(",", ":")).encode(), "application/json")
+
+        def do_POST(self):
+            self._follow("POST")
+
+        def do_DELETE(self):
+            self._follow("DELETE")
+
         def do_GET(self):
             self._route(False)
 

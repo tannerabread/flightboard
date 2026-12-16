@@ -9,8 +9,26 @@ import urllib.request
 from flightboard.web import make_server, resolve_static, strip_prefix
 
 
+class FakeFollow:
+    def __init__(self):
+        self.flight = None
+
+    def set(self, text):
+        if not isinstance(text, str) or " " not in text:
+            return False
+        self.flight = text
+        return True
+
+    def clear(self):
+        self.flight = None
+
+    def snapshot(self):
+        return {"flight": self.flight} if self.flight else None
+
+
 class FakeTracker:
     ranges = []
+    follow = FakeFollow()
 
     def snapshot(self, range_mi=None):
         self.ranges.append(range_mi)
@@ -61,6 +79,21 @@ class WebTests(unittest.TestCase):
         self.get("/api/state?range=50")
         self.get("/api/state")
         self.assertEqual(FakeTracker.ranges, ["50", None])
+
+    def request(self, method, path, body=None):
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}" + path, data=body, method=method, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def test_follow_endpoints(self):
+        self.assertEqual(self.request("POST", "/api/follow", b'{"flight":"DL 1432"}'), (200, {"follow": {"flight": "DL 1432"}}))
+        self.assertEqual(self.request("DELETE", "/api/follow"), (200, {"follow": None}))
+        self.assertEqual(self.request("POST", "/api/follow", b'{"flight":"x"}')[0], 400)
+        self.assertEqual(self.request("POST", "/api/follow", b"not json")[0], 400)
+        self.assertEqual(self.request("POST", "/api/follow", b"[1]")[0], 400)
 
     def test_index_and_static(self):
         status, headers, body = self.get("/")

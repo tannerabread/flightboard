@@ -6,6 +6,7 @@ import time
 
 from . import location as location_mod
 from .feed import Feed
+from .follow import POLL_SECONDS as FOLLOW_SECONDS, Follow
 from .httpclient import HttpError
 from .location import Location
 from .ratelimit import RateLimiter
@@ -37,7 +38,7 @@ def _clean(n):
 
 class Tracker:
     def __init__(self, config, feed=None, routes=None, location=None, clock=time.time,
-                 resolve_location=location_mod.resolve):
+                 resolve_location=location_mod.resolve, follow=None, follow_path=None):
         self.config = config
         self.limiter = RateLimiter(1.0)   # shared by every call to the aircraft feed
         self.feed = feed or Feed(limiter=self.limiter)
@@ -46,6 +47,7 @@ class Tracker:
         self._clock = clock
         self._resolve_location = resolve_location
         self.visitors = VisitorLog(clock=clock)
+        self.follow = follow or Follow(path=follow_path, limiter=self.limiter, routes=self.routes, clock=clock)
         self._lock = threading.Lock()
         self._updated = None
         self._closest = None
@@ -119,15 +121,25 @@ class Tracker:
                 print(f"flightboard: poll failed: {type(e).__name__}", file=sys.stderr)
             self._stop.wait(self.config.poll_seconds)
 
+    def _follow_loop(self):
+        while not self._stop.is_set():
+            try:
+                self.follow.poll_once()
+            except Exception as e:
+                print(f"flightboard: follow poll failed: {type(e).__name__}", file=sys.stderr)
+            self.follow.wake.wait(FOLLOW_SECONDS)   # a new flight wakes the loop at once
+            self.follow.wake.clear()
+
     def start(self):
         for target in (lambda: self._resolve_location(self.config, self.location, stop=self._stop),
-                       self._poll_loop):
+                       self._poll_loop, self._follow_loop):
             t = threading.Thread(target=target, daemon=True)
             t.start()
             self._threads.append(t)
 
     def stop(self):
         self._stop.set()
+        self.follow.wake.set()
 
     # -- state -----------------------------------------------------------
     def snapshot(self, range_mi=None):
@@ -154,6 +166,7 @@ class Tracker:
             "all": [],
             "all_range_mi": shown_range,
             "visitor": self.visitors.snapshot(),
+            "follow": self.follow.snapshot(),
         }
         if loc is None:
             state["status"] = "starting"
