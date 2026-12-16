@@ -45,26 +45,37 @@
       var hx = V.r1(X(0, range));
       if (theme === 'ace') h.push('<g transform="translate(' + hx + ' ' + PY1 + ')"><path d="M-14,-14 L0,-30 L14,-14 Z" fill="#b32a21" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/><rect x="-10" y="-14" width="20" height="14" fill="#d8362b" stroke="#1b1b1b" stroke-width="3"/><path d="M-3,0 L-3,-7 Q0,-11 3,-7 L3,0 Z" fill="#1b1b1b"/></g>');
       else h.push('<path class="pf-house" d="M' + (hx - 9) + ',' + PY1 + ' L' + (hx - 9) + ',' + (PY1 - 10) + ' L' + hx + ',' + (PY1 - 19) + ' L' + (hx + 9) + ',' + (PY1 - 10) + ' L' + (hx + 9) + ',' + PY1 + '"/>');
-      var planes = [], texts = [], placed = [];
-      items.forEach(function (d, i) {
-        if (d.bearing === null || d.distance === null) return;
-        var alt = FB.num(d.raw.altitude_ft); if (alt === null) return;
+      var planes = [], texts = [], placed = [], pts = [];
+      items.forEach(function (d) {
+        if (d.bearing === null || d.distance === null || FB.num(d.raw.altitude_ft) === null) { pts.push(null); return; }
         var off = d.distance * Math.sin(d.bearing * Math.PI / 180);
-        var x = X(off, range), y = Y(alt), left = d.headingDeg !== null && Math.sin(d.headingDeg * Math.PI / 180) < 0;
+        pts.push({ x: X(off, range), y: Y(d.raw.altitude_ft) });
+      });
+      /* plane bodies are obstacles for other planes' labels too */
+      var bodies = pts.map(function (p) { return p && { x0: p.x - 26, y0: p.y - 17, w: 52, h: 28 }; });
+      items.forEach(function (d, i) {
+        if (!pts[i]) return;
+        var alt = d.raw.altitude_ft, x = pts[i].x, y = pts[i].y, left = d.headingDeg !== null && Math.sin(d.headingDeg * Math.PI / 180) < 0;
         var near = i === 0, s = near ? 1.25 : 1;
         var g = '<g transform="translate(' + V.r1(x) + ' ' + V.r1(y) + ') scale(' + (left ? -s : s) + ' ' + s + ')">' +
           (near ? '<circle class="pf-halo" r="25"/>' : '') + '<path class="pf-plane' + (near ? ' hi' : '') + '" d="' + SIDE + '"/></g>';
         near ? planes.push(g) : planes.unshift(g);
         var arrow = d.vertical === 'climbing' ? ' ↑' : d.vertical === 'descending' ? ' ↓' : '';
         var name = FB.upper(V.label(d)), at = FB.fmt.alt(alt) + ' ft' + arrow;
-        var w = Math.max(name.length * 7.6, at.length * 6.8) + 4, ty = y - (near ? 38 : 28);
-        var box = { x0: x - w / 2, y0: ty - 12, w: w, h: 30 };
-        var clash = box.x0 < PX0 - 4 || box.x0 + w > W || box.y0 < 0;
-        for (var j = 0; j < placed.length && !clash; j++) clash = V.overlap(box, placed[j]);
-        if (!clash || near) {
-          placed.push(box);
-          texts.push('<text class="pf-lbl' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(ty) + '">' + V.esc(name) + '</text>' +
-            '<text class="pf-alt' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(ty + 14) + '">' + V.esc(at) + '</text>');
+        var w = Math.max(name.length * 7.6, at.length * 6.8) + 4, chosen = null;
+        [y - (near ? 38 : 28), y + 34].forEach(function (ty) {   // above the plane, else below it
+          if (chosen) return;
+          var box = { x0: x - w / 2, y0: ty - 12, w: w, h: 30 };
+          var clash = box.x0 < PX0 - 4 || box.x0 + w > W || box.y0 < 0 || box.y0 + 30 > PY1 + 4;
+          for (var j = 0; j < placed.length && !clash; j++) clash = V.overlap(box, placed[j]);
+          for (var k = 0; k < bodies.length && !clash; k++) if (k !== i && bodies[k]) clash = V.overlap(box, bodies[k]);
+          if (!clash) chosen = ty;
+        });
+        if (chosen === null && near) chosen = y - 38;
+        if (chosen !== null) {
+          placed.push({ x0: x - w / 2, y0: chosen - 12, w: w, h: 30 });
+          texts.push('<text class="pf-lbl' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen) + '">' + V.esc(name) + '</text>' +
+            '<text class="pf-alt' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen + 14) + '">' + V.esc(at) + '</text>');
         }
       });
       svg.innerHTML = h.join('') + planes.join('') + texts.join('');
