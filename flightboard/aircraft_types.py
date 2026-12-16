@@ -16,7 +16,7 @@ TYPES = {
     "A346": ("Airbus A340-600", _W), "A359": ("Airbus A350-900", _W), "A35K": ("Airbus A350-1000", _W),
     "A388": ("Airbus A380-800", _W), "BCS1": ("Airbus A220-100", _N), "BCS3": ("Airbus A220-300", _N),
     "A225": ("Antonov An-225", "other"), "A124": ("Antonov An-124", "other"),
-    "BLCF": ("Boeing 747 Dreamlifter", _W), "BSCA": ("Boeing 747SP", _W),
+    "BLCF": ("Boeing 747 Dreamlifter", _W), "BSCA": ("Boeing 747 Shuttle Carrier", _W),
     # Boeing narrowbody
     "B712": ("Boeing 717-200", _N), "B721": ("Boeing 727-100", _N), "B722": ("Boeing 727-200", _N),
     "B732": ("Boeing 737-200", _N), "B733": ("Boeing 737-300", _N), "B734": ("Boeing 737-400", _N),

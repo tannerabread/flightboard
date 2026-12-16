@@ -36,7 +36,11 @@ class ClassifyTests(unittest.TestCase):
         tier, name, facts = classify(ac(1, "B748"))
         self.assertEqual(facts, {"wingspan_ft": 224.4, "length_ft": 250.3, "engines": 4, "first_flight": 2010})
         self.assertIsNone(classify(ac(1, "F16", military=True))[2])
-        self.assertNotIn("length_ft", classify(ac(1, "BLCF"))[2])   # unknown values are left out
+        self.assertNotIn("first_flight", classify(ac(1, "BSCA"))[2])   # unknown values are left out
+        self.assertEqual(classify(ac(1, "BSCA"))[1], "Boeing 747 Shuttle Carrier")
+        self.assertEqual(classify(ac(1, "B743"))[2]["first_flight"], 1982)
+        self.assertEqual(classify(ac(1, "BLCF"))[2]["length_ft"], 235.2)
+        self.assertEqual((classify(ac(1, "A337"))[2]["wingspan_ft"], classify(ac(1, "A337"))[2]["length_ft"]), (197.8, 207.0))
 
 
 class VisitorLogTests(unittest.TestCase):
