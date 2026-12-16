@@ -54,50 +54,77 @@
     render();
   }
 
-  /* ---- themes ----------------------------------------------------------- */
-  var roots = {}, inited = {}, themeIdx = 0, active = null;
+  /* ---- views x themes ---------------------------------------------------
+     A view is one screen (Closest, Everything nearby, ...). Each view exists in every theme.
+     'closest' is drawn by the per-theme modules in FB.themes; every other view is a factory
+     FB.views[id](root, themeName) -> {render(model), show(), clock(text)} (all optional). */
+  var roots = {}, insts = {}, viewIdx = 0, themeIdx = 0, active = null;
 
-  function themeObj() { return FB.themes[FB.order[themeIdx]]; }
+  function store(key, val) { try { localStorage.setItem('flightboard.' + key, val); } catch (e) { /* private mode */ } }
+  function recall(key) { try { return localStorage.getItem('flightboard.' + key); } catch (e) { return null; } }
+
+  function instance(view, theme) {
+    var key = view + ':' + theme;
+    if (insts[key]) return insts[key];
+    var root = roots[key] = FB.el('div', 'theme view-' + view, themesEl);
+    root.id = view === 'closest' ? 'theme-' + theme : 'view-' + view + '-' + theme;
+    var inst = null;
+    try {
+      if (view === 'closest') {
+        inst = FB.themes[theme] || null;
+        if (inst && inst.init) inst.init(root);
+        else if (!inst) FB.el('div', 'ph', root, 'theme "' + theme + '" not available');
+      } else if (typeof FB.views[view] === 'function') {
+        inst = FB.views[view](root, theme) || null;
+      } else {
+        FB.el('div', 'ph', root, 'view "' + view + '" not available');
+      }
+    } catch (e) { if (window.console) console.error(e); }
+    insts[key] = inst || {};
+    return insts[key];
+  }
 
   function render() {
     stage.classList.toggle('reconnecting', !!model.reconnecting);
     if (active && active.render) active.render(model);
   }
 
+  function show(opts) {
+    opts = opts || {};
+    var view = FB.viewOrder[viewIdx], theme = FB.order[themeIdx];
+    var inst = instance(view, theme), key = view + ':' + theme;
+    for (var k in roots) roots[k].classList.toggle('active', k === key);
+    active = inst;
+    stage.setAttribute('data-theme', theme);
+    stage.setAttribute('data-view', view);
+    if (active.show) active.show();
+    clockText = null; updateClock();
+    render();
+    if (opts.flash) flashDots();
+  }
+
+  function showView(idx, opts) {
+    opts = opts || {};
+    viewIdx = (idx + FB.viewOrder.length) % FB.viewOrder.length;
+    show(opts);
+    if (opts.persist) store('view', FB.viewOrder[viewIdx]);
+  }
   function showTheme(idx, opts) {
     opts = opts || {};
     themeIdx = (idx + FB.order.length) % FB.order.length;
-    var name = FB.order[themeIdx];
-    for (var n in roots) roots[n].classList.toggle('active', n === name);
-    if (!roots[name]) {
-      roots[name] = FB.el('div', 'theme', themesEl);
-      roots[name].id = 'theme-' + name;
-      roots[name].classList.add('active');
-    }
-    var t = FB.themes[name];
-    if (!inited[name]) {
-      inited[name] = true;
-      if (t && t.init) t.init(roots[name]);
-      else FB.el('div', 'ph', roots[name], 'theme "' + name + '" not available');
-    }
-    active = t || null;
-    stage.setAttribute('data-theme', name);
-    if (active && active.show) active.show();
-    clockText = null; updateClock();
-    render();
-    if (opts.persist) { try { localStorage.setItem('flightboard.theme', name); } catch (e) { /* private mode */ } }
-    if (opts.dots) flashDots();
+    show(opts);
+    if (opts.persist) store('theme', FB.order[themeIdx]);
   }
 
   var dotsTimer = 0;
   function flashDots() {
-    for (var i = 0; i < dotsEl.children.length; i++) dotsEl.children[i].classList.toggle('on', i === themeIdx);
+    for (var i = 0; i < dotsEl.children.length; i++) dotsEl.children[i].classList.toggle('on', i === viewIdx);
     dotsEl.classList.add('show');
     clearTimeout(dotsTimer);
-    dotsTimer = setTimeout(function () { dotsEl.classList.remove('show'); }, 1800);
+    dotsTimer = setTimeout(function () { dotsEl.classList.remove('show'); }, 2200);
   }
 
-  /* one 1 s timer drives every clock; themes only get called when the minute changes */
+  /* one 1 s timer drives every clock; views only get called when the minute changes */
   var clockText = null;
   function updateClock() {
     var t = FB.fmt.clock(new Date());
@@ -107,23 +134,24 @@
   }
   setInterval(updateClock, 1000);
 
-  function step(delta) { showTheme(themeIdx + delta, { persist: true, dots: true }); }
+  function stepView(delta) { showView(viewIdx + delta, { persist: true, flash: true }); }
+  function stepTheme() { showTheme(themeIdx + 1, { persist: true }); }
 
   /* ---- input: swipe / tap / keys ----------------------------------------- */
   var down = null;
   stage.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest && e.target.closest('button, [data-tap]')) return;   // taps belong to the view
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
   stage.addEventListener('pointerup', function (e) {
     if (!down || down.id !== e.pointerId) return;
-    var dx = e.clientX - down.x, dy = e.clientY - down.y, dt = Date.now() - down.t;
+    var dx = e.clientX - down.x, dy = e.clientY - down.y;
     down = null;
     var scale = Math.min(window.innerWidth / 1024, window.innerHeight / 600);
     var swipeMin = 45 * Math.max(scale, 0.5);
-    if (Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
-    else if (Math.abs(dx) < 20 * Math.max(scale, 0.5) && Math.abs(dy) < 20 * Math.max(scale, 0.5) && dt < 900) step(1);
+    if (Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(dy) * 1.3) stepView(dx < 0 ? 1 : -1);
   });
   stage.addEventListener('pointercancel', function () { down = null; });
   stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -131,8 +159,9 @@
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('selectstart', function (e) { e.preventDefault(); });
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { step(1); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { stepView(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { stepView(-1); e.preventDefault(); }
+    else if (e.key === 't' || e.key === 'T') { stepTheme(); e.preventDefault(); }
   });
 
   /* show the mouse pointer only while a real mouse is being used (desktop) */
@@ -179,15 +208,18 @@
   /* debug/test hooks (also handy from the browser console) */
   FB.applyState = applyState;
   FB.setOffline = failed;
-  FB.step = step;
+  FB.stepView = stepView;
+  FB.stepTheme = stepTheme;
+  FB.showView = function (i) { showView(i, { flash: true }); };
 
   /* ---- boot ------------------------------------------------------------------ */
-  var start = params.get('theme'), startIdx = -1;
-  if (start) startIdx = FB.order.indexOf(start);
-  if (startIdx < 0) {
-    try { startIdx = FB.order.indexOf(localStorage.getItem('flightboard.theme')); } catch (e) { startIdx = -1; }
-  }
-  /* a theme failing to start must not stop the data loop (nobody is there to reload the page) */
-  try { showTheme(startIdx < 0 ? 0 : startIdx, {}); } catch (e) { if (window.console) console.error(e); }
+  var themeBtn = document.getElementById('themebtn');
+  themeBtn.addEventListener('click', stepTheme);
+  var startTheme = FB.order.indexOf(params.get('theme') || recall('theme'));
+  var startView = FB.viewOrder.indexOf(params.get('view') || recall('view'));
+  themeIdx = startTheme < 0 ? 0 : startTheme;
+  viewIdx = startView < 0 ? 0 : startView;
+  /* a view failing to start must not stop the data loop (nobody is there to reload the page) */
+  try { show({ flash: true }); } catch (e) { if (window.console) console.error(e); }
   if (params.get('demo')) demoLoop(); else pollLoop();
 })();

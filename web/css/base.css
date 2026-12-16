@@ -57,3 +57,17 @@ body.mouse-active, body.mouse-active * { cursor: default; }
 /* theme enter animation (cheap: opacity + transform only) */
 .fb-enter { animation: fb-enter .45s ease-out both; }
 @keyframes fb-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* theme button: always visible, small icon inside a 44px touch target, bottom-right corner */
+#themebtn {
+  position: absolute; right: 0; bottom: 0; z-index: 7; width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; padding: 0; cursor: inherit;
+  color: rgba(255,255,255,.4); -webkit-appearance: none; appearance: none;
+}
+#themebtn svg { width: 18px; height: 18px; }
+#themebtn:active { color: #fff; }
+#stage[data-theme="splitflap"] #themebtn { color: rgba(255,182,39,.5); }
+#stage[data-theme="card"] #themebtn { color: rgba(34,211,238,.55); }
+#stage[data-theme="radar"] #themebtn { color: rgba(93,255,157,.5); }
+#stage[data-theme="ace"] #themebtn { color: rgba(27,27,27,.55); }

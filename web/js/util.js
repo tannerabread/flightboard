@@ -5,6 +5,9 @@
   var FB = window.FB = window.FB || {};
   FB.themes = FB.themes || {};
   FB.order = ['splitflap', 'card', 'radar', 'ace'];
+  /* swipe order; FB.views[id] = function (root, themeName) -> {render, show, clock} for every id but 'closest' */
+  FB.views = FB.views || {};
+  FB.viewOrder = ['closest', 'nearby', 'profile', 'visitor', 'follow', 'iss', 'cube'];
 
   function has(v) { return v !== null && v !== undefined && v !== '' && !(typeof v === 'number' && !isFinite(v)); }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
