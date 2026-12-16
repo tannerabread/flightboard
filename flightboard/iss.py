@@ -89,6 +89,16 @@ def find_passes(samples):
     return passes
 
 
+def _crossing(samples, rising):
+    """Time the elevation crosses MIN_ELEVATION in a short run of samples (linear interpolation), or None."""
+    for a, b in zip(samples, samples[1:]):
+        lo, hi = (a, b)
+        if rising and a["el"] <= MIN_ELEVATION < b["el"] or not rising and a["el"] > MIN_ELEVATION >= b["el"]:
+            f = (MIN_ELEVATION - a["el"]) / (b["el"] - a["el"])
+            return int(round(a["t"] + f * (b["t"] - a["t"])))
+    return None
+
+
 def public_pass(p):
     return {k: v for k, v in p.items() if k != "path"}
 
@@ -139,11 +149,54 @@ class Iss:
                     samples.append(sample_for(home[0], home[1], p))
                 except (KeyError, TypeError, ValueError):
                     continue
+        passes = find_passes(samples)
+        first_t, last_t = (samples[0]["t"], samples[-1]["t"]) if samples else (0, 0)
+        for p in passes:
+            if stop is not None and stop.is_set():
+                return False
+            try:
+                self._refine(home, p, first_t, last_t)
+            except (HttpError, ValueError):
+                pass    # keep the 60 s estimate for this pass
         with self._lock:
             self._samples = samples
-            self._passes = find_passes(samples)
+            self._passes = passes
             self._predicted_at = now
         return True
+
+    def _positions(self, home, stamps):
+        self._limiter.wait()
+        body = self._get(f"{BASE_URL}/positions?timestamps=" + ",".join(map(str, stamps)) + "&units=kilometers")
+        if not isinstance(body, list):
+            raise ValueError("unexpected response shape")
+        out = []
+        for p in body:
+            try:
+                out.append(sample_for(home[0], home[1], p))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return sorted(out, key=lambda x: x["t"])
+
+    def _refine(self, home, p, first_t, last_t):
+        """Sharpen one pass with extra calls of 10 timestamps at 12 s spacing: around the peak, and around the
+        points where the elevation crosses 10 degrees (the 60 s samples can miss the peak by several degrees)."""
+        def around(t):
+            return [int(t) - 54 + 12 * k for k in range(10)]
+
+        peak = self._positions(home, around(p["max_time"]))
+        if peak:
+            top = max(peak, key=lambda s: s["el"])
+            if top["el"] >= p["max_elevation"] - 0.5:
+                p["max_elevation"], p["max_time"] = round(top["el"]), top["t"]
+        if p["start"] > first_t:
+            c = _crossing(self._positions(home, around(p["start"])), rising=True)
+            if c is not None:
+                p["start"] = c
+        if p["end"] < last_t:
+            c = _crossing(self._positions(home, around(p["end"])), rising=False)
+            if c is not None:
+                p["end"] = c
+        p["max_time"] = min(max(p["max_time"], p["start"]), p["end"])
 
     def needs_refresh(self):
         return self._predicted_at is None or self._clock() - self._predicted_at >= REFRESH

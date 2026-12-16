@@ -149,13 +149,50 @@ class IssClassTests(unittest.TestCase):
     def test_requests_are_batched_by_ten_and_only_carry_timestamps(self):
         s = self.make()
         s.refresh_predictions(HOME)
-        calls = [u for u in self.urls if "/positions?" in u]
+        allcalls = [u for u in self.urls if "/positions?" in u]
+        calls = [u for u in allcalls if u.split("timestamps=")[1].split("&")[0].split(",")[1:2] and
+                 int(u.split("timestamps=")[1].split(",")[1]) - int(u.split("timestamps=")[1].split(",")[0]) == iss.STEP]
         self.assertEqual(len(calls), math.ceil((iss.HORIZON + 600) / iss.STEP / iss.BATCH))
+        calls = allcalls
         for u in calls:
             self.assertLessEqual(len(u.split("timestamps=")[1].split("&")[0].split(",")), 10)
             self.assertNotIn("33.64", u)
             self.assertNotIn("84.43", u)
         self.assertEqual(len(self.waits), len(calls))   # every call went through the limiter
+
+    def test_refinement_finds_the_true_peak_and_edges(self):
+        s = self.make()
+        peak_t = self.clock.t + 1219             # between 60 s grid points
+        sharp = lambda t: 88 - abs(t - peak_t) * 0.34   # a high pass: 88 deg at the top, ~10 deg at +-230 s
+
+        def get(url):
+            self.urls.append(url)
+            stamps = [int(x) for x in url.split("timestamps=")[1].split("&")[0].split(",")]
+            return [fake_position(HOME, t, sharp(t) if abs(t - peak_t) < 400 else -30) for t in stamps]
+
+        s._get = get
+        s.refresh_predictions(HOME)
+        p = s.snapshot(HOME)["next"]
+        self.assertGreaterEqual(p["max_elevation"], 87)            # the 60 s samples alone give ~80
+        self.assertAlmostEqual(p["max_time"], peak_t, delta=7)
+        self.assertAlmostEqual(p["start"], peak_t - 230, delta=8)
+        self.assertAlmostEqual(p["end"], peak_t + 230, delta=8)
+        refine = [u for u in self.urls if "/positions?" in u and len(u.split("timestamps=")[1].split("&")[0].split(",")) == 10
+                  and int(u.split("timestamps=")[1].split(",")[1]) - int(u.split("timestamps=")[1].split(",")[0]) == 12]
+        self.assertEqual(len(refine), 3)                            # peak, start, end
+
+    def test_refinement_failure_keeps_coarse_pass(self):
+        s = self.make()
+        orig = s._get
+
+        def get(url):
+            if "timestamps=" in url and int(url.split("timestamps=")[1].split(",")[1]) - int(url.split("timestamps=")[1].split(",")[0]) == 12:
+                raise iss.HttpError("HTTP 500", status=500)
+            return orig(url)
+
+        s._get = get
+        s.refresh_predictions(HOME)
+        self.assertEqual(len(s.snapshot(HOME)["passes"]), 1)
 
     def test_snapshot_and_next_pass(self):
         s = self.make()
