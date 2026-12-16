@@ -6,9 +6,12 @@ route, and serves everything as JSON plus a static web UI from `web/`.
 
 Python 3.11+, standard library only. No `pip install` needed.
 
-Data sources: [adsb.fi open data](https://github.com/adsbfi/opendata) (aircraft; personal, non-commercial use, 1 request/second), [adsbdb](https://api.adsbdb.com)
-(route by callsign only), and [ipwho.is](https://ipwho.is) (location by IP, only
-when no coordinates are configured).
+Data sources:
+
+- [adsb.fi open data](https://github.com/adsbfi/opendata): aircraft around home, and one flight by callsign when you follow it (personal, non-commercial use; at most 1 request/second, enforced by a shared limiter).
+- [adsbdb](https://api.adsbdb.com): the route for a callsign (`/v0/callsign/`) and, for following a flight, the ICAO code of an airline from its IATA code (`/v0/airline/`). The `/aircraft/` endpoint is never called.
+- [wheretheiss.at](https://wheretheiss.at/w/developer): the live position of the International Space Station and its predicted positions (ISS only; only timestamps are sent).
+- [ipwho.is](https://ipwho.is): location by IP, only when no coordinates are configured.
 
 ## Run
 
@@ -30,21 +33,36 @@ Tests: `python3 -m unittest discover -s tests -v`
 | `poll_seconds` | `10` | Seconds between aircraft polls (adsb.fi allows 1 request/second). |
 | `port` | `8080` | Listen port. |
 
+`follow.json` (flight number and start time of the flight being followed) is written next to the config file; it is git-ignored.
+
 ## API
 
-`GET api/state` (relative URL, `Cache-Control: no-store`):
+`GET api/state` (relative URL, `Cache-Control: no-store`). Optional `?range=N` (miles, clamped 1..100) widens the
+aircraft query for the next 5 minutes and sets the radius of `all`:
 
     {"updated": unix|null, "now": unix, "status": "ok|no_aircraft|starting|error",
      "message": str|null, "location_source": "config|ip|null", "range_mi": 25,
-     "closest": Aircraft|null, "others": [Aircraft, ...]}   // others: max 6
+     "closest": Aircraft|null, "others": [Aircraft, ...],      // others: max 6, within range_mi
+     "all": [Aircraft, ...], "all_range_mi": 25,               // everything within the requested range, nearest first (max 150)
+     "visitor": {"latest": Visit|null, "counts": [...], "total": n, "watch": [...]},
+     "follow": Follow|null, "iss": Iss, "alert": Alert|null}
 
 An Aircraft has `id`, `callsign`, `flight`, `airline`, `type_code`, `type_name`,
 `category` (narrow, wide, regional, turboprop, bizjet, light, heli, other),
 `altitude_ft`, `speed_kt`, `heading_deg`, `heading_compass`, `vertical`
 (climbing/descending/level), `distance_mi`, `bearing_deg`, `bearing_compass`,
-`lat`, `lon` and `route` (`origin`/`destination` with `iata`, `icao`, `name`,
-`city`, `country`, `lat`, `lon`; or null). On `error`, the last good aircraft
-are served for 60 seconds and then dropped.
+`lat`, `lon`, `military` and `route` (`origin`/`destination` with `iata`, `icao`, `name`,
+`city`, `country`, `lat`, `lon`; or null). Routes are looked up for the nearest 15 aircraft only.
+On `error`, the last good aircraft are served for 60 seconds and then dropped.
+
+- `visitor`: today's rare, military and helicopter sightings (counts per type, the latest one with `facts`).
+- `POST api/follow {"flight": "DL 1432"}` starts following a flight, `DELETE api/follow` stops. `follow` in the state has `status`
+  (searching, tracking, unknown_airline, error), `stage` (not_seen, not_airborne, climbing, cruising, descending, low),
+  `progress` (0..1), `flown_mi`, `to_go_mi`, `eta` (unix, an estimate: remaining distance / ground speed + 15 min for the approach) and the route.
+- `iss`: live position, distance/elevation/direction from home, the next passes (elevation above 10 degrees; `visible` means the station is sunlit while
+  the sun at home is more than 6 degrees below the horizon).
+- `alert`: a full-screen takeover, if any. `kind` is `lookup` (an aircraft below 15,000 ft predicted to pass within 1 mile of home in the next
+  60 s) or `iss` (from 1 minute before a pass until it ends; wins over `lookup`).
 
 The home position is never included in the API.
 
@@ -57,20 +75,36 @@ It draws a fixed 1024x600 stage that is scaled to fit the window (letterboxed on
 last aircraft on screen with a small "reconnecting" mark (for up to 90 s), then shows a plain
 message, and keeps retrying.
 
-Four themes show the same data (mock-ups in `docs/mockups/`): **splitflap** (airport flap board),
-**card** (modern card), **radar** (scope) and **ace** (Flying Ace: a comic-strip
-panel with a beagle on a doghouse watching the plane, plus paper cards; speed is shown in mph
-there). Swipe left/right (or tap anywhere, or press the arrow
-keys / click on a desktop) to change theme; small dots show the current one for a moment and the
-choice is remembered in `localStorage`.
+### Views and themes
+
+Seven **views**, in swipe order; every view exists in all four **themes** (mock-ups in `docs/mockups/`):
+
+1. **Closest**: the nearest aircraft (flight, route, silhouette, map).
+2. **Everything nearby**: every aircraft in range, nearest first (about 10 rows) plus a map or scope; 10 / 25 / 50 mile selector.
+3. **Sky profile**: side-on cross-section (east-west offset against altitude), highest/lowest and climbing/descending counts.
+4. **Special visitor**: the latest rare, military or helicopter visitor of today with fact tiles, or "no special visitors yet today".
+5. **Follow a flight**: type a flight number on the on-screen keypad; progress, stage, estimated landing and a route map. Stop with "Stop following".
+6. **Space station**: live position on a world map, distance from home, the next passes.
+7. **Cube corner**: Rubik's cube Beginner / OLL / PLL algorithm pages (tabs in the header; data in `web/js/cube-data.js`).
+
+Themes: **splitflap** (airport flap board), **card** (modern card), **radar** (scope) and **ace** (Flying Ace: cream and sky-blue comic panels; speed in mph).
+
+Navigation: **swipe left/right** (or arrow keys) changes the view; the small button in the bottom-right corner (or the `t` key) cycles the theme.
+Dots show the view for a moment after a change. Both choices, the mile selector and the cube page are remembered in `localStorage`.
+
+**Takeovers:** "LOOK UP!" covers whatever is showing when a low aircraft is about to pass overhead, or when the space station is passing. It shows the
+direction to look, the elevation angle, a countdown, a sky dome and a side view; it returns by itself afterwards, or on a tap.
 
 URL parameters:
 
 | parameter | effect |
 | --- | --- |
 | `?theme=splitflap\|card\|radar\|ace` | start on that theme (not remembered until you switch) |
-| `?demo=1` | use built-in synthetic aircraft instead of the API, rotating every ~8 s: a 737 ATL-SEA, a transpacific 777 over the antimeridian, a private light aircraft with no route/airline/flight, a helicopter with no callsign, the "skies are quiet" screen, and a few more |
-| `?demo=1&hold=N` | freeze on demo sample N (0-8), for screenshots |
+| `?view=closest\|nearby\|profile\|visitor\|follow\|iss\|cube` | start on that view |
+| `?demo=1` | use built-in synthetic data instead of the API; the Closest sample rotates every ~8 s: a 737 ATL-SEA, a transpacific 777 over the antimeridian, a private light aircraft with no route/airline/flight, a helicopter with no callsign, the "skies are quiet" screen, and a few more. All other views have demo data too |
+| `?demo=1&hold=N` | freeze on demo sample N (0-8), for screenshots (samples 4 and 8 show the empty states) |
+| `?demo=1&follow=1` | show the follow view as if DL 1432 were being followed (typing a flight on the keypad does the same) |
+| `?demo=1&alert=lookup\|iss` | start a Look up takeover 40 s from overhead |
 
 Notes:
 
@@ -89,7 +123,13 @@ prefix-stripping and non-stripping proxies work. Pages use relative URLs only.
 
 Aircraft hex ids and registrations are never logged or persisted, and the
 adsbdb `/aircraft/` endpoint (registered-owner data) is never called. Route
-lookups are cached in memory only. Only the `/callsign/` endpoint is used.
+lookups are cached in memory only; only the `/callsign/` and `/airline/` endpoints are used.
+
+- The home location is sent to exactly one place: the aircraft feed URL (adsb.fi). It is not in the API, and not sent to wheretheiss.at
+  (which only receives timestamps) or adsbdb. The sun position and the space station's elevation/azimuth are computed locally.
+- Special visitors are counted per type in memory for the current day. To avoid counting the same aircraft twice, and for the Look up alert's
+  "once per aircraft" rule, a one-way digest salted with a random per-process value is kept in memory; it is never written to disk or logged and is not in the API.
+- Following a flight stores only the flight number and the start time in `follow.json`. The followed aircraft's hex id and registration are not kept.
 
 ## Setting up the Pi
 
