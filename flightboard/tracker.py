@@ -8,10 +8,26 @@ from . import location as location_mod
 from .feed import Feed
 from .httpclient import HttpError
 from .location import Location
+from .ratelimit import RateLimiter
 from .routes import RouteResolver
 
 MAX_OTHERS = 6
+MIN_RANGE_MI, MAX_RANGE_MI = 1, 100  # what the "everything nearby" view may ask for
+MAX_ALL = 150         # aircraft sent in `all`
+ENRICH_ALL = 15       # route lookups are only made for the nearest aircraft
+WANT_TTL = 300        # seconds a requested range keeps the bigger feed query going
 STALE_AFTER = 60  # seconds an error state keeps serving the last good data
+
+
+def clamp_range(value, default):
+    """Parse a requested range in miles; invalid input gives `default`, otherwise 1..100."""
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return default
+    if v != v or v in (float("inf"), float("-inf")):
+        return default
+    return _clean(min(MAX_RANGE_MI, max(MIN_RANGE_MI, round(v, 1))))
 
 
 def _clean(n):
@@ -22,7 +38,8 @@ class Tracker:
     def __init__(self, config, feed=None, routes=None, location=None, clock=time.time,
                  resolve_location=location_mod.resolve):
         self.config = config
-        self.feed = feed or Feed()
+        self.limiter = RateLimiter(1.0)   # shared by every call to the aircraft feed
+        self.feed = feed or Feed(limiter=self.limiter)
         self.routes = routes or RouteResolver()
         self.location = location or Location()
         self._clock = clock
@@ -31,6 +48,9 @@ class Tracker:
         self._updated = None
         self._closest = None
         self._others = []
+        self._all = []
+        self._all_range = None
+        self._want = None   # (range_mi, requested_at) from the latest api/state?range=
         self._error = None  # message of the latest failed poll, None if last poll ok
         self._stop = threading.Event()
         self._threads = []
@@ -53,8 +73,9 @@ class Tracker:
         if loc is None:
             return
         lat, lon, _ = loc
+        fetch_range = self._fetch_range()
         try:
-            found = self.feed.fetch(lat, lon, self.config.range_mi, self.config.min_altitude_ft)
+            found = self.feed.fetch(lat, lon, fetch_range, self.config.min_altitude_ft)
         except (HttpError, ValueError) as e:
             with self._lock:
                 self._error = f"Aircraft data unavailable ({e})"
@@ -63,12 +84,26 @@ class Tracker:
             with self._lock:
                 self._error = f"Unexpected error ({type(e).__name__})"
             return
-        shown = self._enrich(found[:1 + MAX_OTHERS])
+        base = self.config.range_mi
+        near = [a for a in found if a["distance_mi"] <= base + 0.5] if fetch_range > base else found
+        shown = self._enrich(found[:ENRICH_ALL])
+        by_id = {a["id"]: a for a in shown}
+        near = [by_id.get(a["id"], a) for a in near]
         with self._lock:
             self._updated = int(self._clock())
-            self._closest = shown[0] if shown else None
-            self._others = shown[1:]
+            self._closest = near[0] if near else None
+            self._others = near[1:1 + MAX_OTHERS]
+            self._all = [by_id.get(a["id"], a) for a in found[:MAX_ALL]]
+            self._all_range = fetch_range
             self._error = None
+
+    def _fetch_range(self):
+        """Feed radius: the configured range, or more while a client has asked for a bigger one."""
+        with self._lock:
+            want = self._want
+        if want and self._clock() - want[1] <= WANT_TTL:
+            return max(self.config.range_mi, want[0])
+        return self.config.range_mi
 
     def _poll_loop(self):
         while not self._stop.is_set():
@@ -92,12 +127,18 @@ class Tracker:
         self._stop.set()
 
     # -- state -----------------------------------------------------------
-    def snapshot(self):
+    def snapshot(self, range_mi=None):
         now = int(self._clock())
+        want = clamp_range(range_mi, None) if range_mi is not None else None
+        if want is not None:
+            with self._lock:
+                self._want = (want, self._clock())
         loc = self.location.get()
         with self._lock:
             updated, error = self._updated, self._error
             closest, others = self._closest, self._others
+            all_ac, all_range = self._all, self._all_range
+        shown_range = want if want is not None else _clean(self.config.range_mi)
         state = {
             "updated": updated,
             "now": now,
@@ -107,6 +148,8 @@ class Tracker:
             "range_mi": _clean(self.config.range_mi),
             "closest": None,
             "others": [],
+            "all": [],
+            "all_range_mi": shown_range,
         }
         if loc is None:
             state["status"] = "starting"
@@ -117,6 +160,7 @@ class Tracker:
             state["message"] = error
             if updated is not None and now - updated <= STALE_AFTER:
                 state["closest"], state["others"] = copy.deepcopy(closest), copy.deepcopy(others)
+                state["all"] = self._within(all_ac, shown_range)
             return state
         if updated is None:
             state["status"] = "starting"
@@ -127,4 +171,11 @@ class Tracker:
             state["message"] = f"No aircraft within {state['range_mi']} miles"
             return state
         state["closest"], state["others"] = copy.deepcopy(closest), copy.deepcopy(others)
+        state["all"] = self._within(all_ac, shown_range)
+        # until the bigger query has run, the list only covers what was fetched
+        state["all_range_mi"] = min(shown_range, _clean(all_range)) if all_range else shown_range
         return state
+
+    @staticmethod
+    def _within(aircraft, range_mi):
+        return [copy.deepcopy(a) for a in aircraft if a["distance_mi"] <= range_mi][:MAX_ALL]

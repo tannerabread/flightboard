@@ -4,7 +4,8 @@ import unittest
 from flightboard.config import Config
 from flightboard.httpclient import HttpError
 from flightboard.location import Location
-from flightboard.tracker import Tracker
+from flightboard.ratelimit import RateLimiter
+from flightboard.tracker import Tracker, clamp_range
 
 
 def plane(i, dist, callsign="DAL1432"):
@@ -76,7 +77,8 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(s["closest"]["route"]["destination"]["iata"], "SEA")
         self.assertEqual([a["id"] for a in s["others"]], [f"hex{i}" for i in range(1, 7)])
         self.assertIsNone(s["others"][1]["route"])  # no callsign => no lookup
-        self.assertEqual(len(self.routes.asked[0]), 6)  # 7 shown, one without callsign
+        self.assertEqual(len(self.routes.asked[0]), 8)  # all 9 are enriched (max 15), one without callsign
+        self.assertEqual(len(s["all"]), 9)
         self.assertEqual(self.feed.calls, [(33.6, -84.4, 25, 500)])
         json.dumps(s)
 
@@ -162,3 +164,92 @@ class TrackerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RangeTests(TrackerTests):
+    def test_clamp_range(self):
+        self.assertEqual(clamp_range("50", None), 50)
+        self.assertEqual(clamp_range("0", None), 1)
+        self.assertEqual(clamp_range("-5", None), 1)
+        self.assertEqual(clamp_range("5000", None), 100)
+        self.assertEqual(clamp_range("12.34", None), 12.3)
+        for bad in ("abc", "", "nan", "inf", None):
+            self.assertEqual(clamp_range(bad, 25), 25)
+
+    def test_all_lists_everything_in_range_nearest_first(self):
+        t = self.make(range_mi=25)
+        self.feed.result = [plane(i, i * 2.0 + 1) for i in range(20)]
+        t.poll_once()
+        s = t.snapshot()
+        self.assertEqual(len(s["all"]), 13)            # 1, 3, ... 25 mi
+        self.assertEqual(s["all"][0]["id"], "hex0")
+        self.assertEqual(s["all_range_mi"], 25)
+        self.assertEqual(len(s["others"]), 6)          # Closest view unchanged
+
+    def test_requested_range_widens_the_feed_query(self):
+        t = self.make(range_mi=25)
+        self.feed.result = [plane(0, 4.0), plane(1, 40.0)]
+        t.snapshot(range_mi="50")
+        t.poll_once()
+        self.assertEqual(self.feed.calls[-1][2], 50)
+        s = t.snapshot(range_mi="50")
+        self.assertEqual([a["id"] for a in s["all"]], ["hex0", "hex1"])
+        self.assertEqual(s["all_range_mi"], 50)
+        # the Closest view still only considers the configured range
+        self.assertEqual(s["closest"]["id"], "hex0")
+        self.assertEqual(s["others"], [])
+        s = t.snapshot(range_mi="10")
+        self.assertEqual([a["id"] for a in s["all"]], ["hex0"])
+
+    def test_range_is_clamped_to_100(self):
+        t = self.make(range_mi=25)
+        self.feed.result = []
+        t.snapshot(range_mi="9999")
+        t.poll_once()
+        self.assertEqual(self.feed.calls[-1][2], 100)
+
+    def test_wide_query_expires(self):
+        t = self.make(range_mi=25)
+        self.feed.result = []
+        t.snapshot(range_mi="50")
+        self.clock.t += 10_000
+        t.poll_once()
+        self.assertEqual(self.feed.calls[-1][2], 25)
+
+    def test_all_hides_aircraft_until_wide_query_has_run(self):
+        t = self.make(range_mi=25)
+        self.feed.result = [plane(0, 4.0)]
+        t.poll_once()
+        s = t.snapshot(range_mi="50")
+        self.assertEqual(s["all_range_mi"], 25)        # honest about what was actually fetched
+
+
+class RateLimiterTests(unittest.TestCase):
+    def test_spaces_calls_by_interval(self):
+        now = [100.0]
+        slept = []
+
+        def sleep(d):
+            slept.append(round(d, 3))
+            now[0] += d
+
+        rl = RateLimiter(1.0, clock=lambda: now[0], sleep=sleep)
+        rl.wait()
+        now[0] += 0.4
+        rl.wait()
+        now[0] += 5
+        rl.wait()
+        rl.wait()
+        self.assertEqual(slept, [0.6, 1.0])
+
+    def test_feed_waits_on_limiter(self):
+        from flightboard.feed import Feed
+        calls = []
+
+        class L:
+            def wait(self):
+                calls.append("wait")
+
+        f = Feed(get=lambda url: calls.append("get") or {"aircraft": []}, limiter=L())
+        f.fetch(1, 2, 25, 500)
+        self.assertEqual(calls, ["wait", "get"])

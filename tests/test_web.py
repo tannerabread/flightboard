@@ -10,7 +10,10 @@ from flightboard.web import make_server, resolve_static, strip_prefix
 
 
 class FakeTracker:
-    def snapshot(self):
+    ranges = []
+
+    def snapshot(self, range_mi=None):
+        self.ranges.append(range_mi)
         return {"status": "ok", "closest": None, "others": []}
 
 
@@ -52,6 +55,12 @@ class WebTests(unittest.TestCase):
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertTrue(headers["Content-Type"].startswith("application/json"))
         self.assertEqual(json.loads(body)["status"], "ok")
+
+    def test_state_range_param_is_passed_on(self):
+        FakeTracker.ranges.clear()
+        self.get("/api/state?range=50")
+        self.get("/api/state")
+        self.assertEqual(FakeTracker.ranges, ["50", None])
 
     def test_index_and_static(self):
         status, headers, body = self.get("/")

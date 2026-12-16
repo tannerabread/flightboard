@@ -90,11 +90,14 @@ def select_aircraft(payload, home_lat, home_lon, min_altitude_ft):
 
 
 class Feed:
-    def __init__(self, get=get_json):
+    def __init__(self, get=get_json, limiter=None):
         self._get = get
+        self._limiter = limiter
 
     def fetch(self, lat, lon, range_mi, min_altitude_ft):
         """Return eligible aircraft sorted by distance. Raises HttpError/ValueError."""
         radius_nm = min(MAX_RADIUS_NM, max(1, int(round(geo.mi_to_nm(range_mi)))))
         url = f"{BASE_URL}/lat/{lat:.4f}/lon/{lon:.4f}/dist/{radius_nm}"
+        if self._limiter:
+            self._limiter.wait()
         return select_aircraft(self._get(url), lat, lon, min_altitude_ft)

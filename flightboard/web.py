@@ -4,7 +4,7 @@ import mimetypes
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 DEFAULT_WEB_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
@@ -53,10 +53,12 @@ def make_handler(tracker, web_dir=DEFAULT_WEB_DIR):
                 self.wfile.write(body)
 
         def _route(self, head):
-            path = urlsplit(self.path).path
+            parts = urlsplit(self.path)
+            path = parts.path
             path = strip_prefix(path, self.headers.get("X-Forwarded-Prefix"))
             if path.rstrip("/") == "/api/state":
-                body = json.dumps(tracker.snapshot(), separators=(",", ":"), allow_nan=False).encode()
+                rng = parse_qs(parts.query).get("range", [None])[0]
+                body = json.dumps(tracker.snapshot(range_mi=rng), separators=(",", ":"), allow_nan=False).encode()
                 return self._send(200, body, "application/json", head)
             file = resolve_static(web_dir, path)
             if file is None:
