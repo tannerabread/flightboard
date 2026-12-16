@@ -268,3 +268,27 @@ class VisitorIntegrationTests(TrackerTests):
         self.assertEqual(v["latest"]["type_code"], "B748")
         self.assertEqual(v["latest"]["flight"], "DL 1432")   # enriched from the route lookup
         self.assertNotIn("hex1", json.dumps(v))
+
+
+class AlertIntegrationTests(TrackerTests):
+    def test_state_alert_from_a_low_aircraft_about_to_pass_overhead(self):
+        t = self.make()
+        low = plane(5, 3.0, callsign="CS50")
+        low.update({"altitude_ft": 4000, "speed_kt": 240, "heading_deg": 90, "bearing_deg": 270})
+        self.feed.result = [low]
+        t.poll_once()
+        a = t.snapshot()["alert"]
+        self.assertEqual((a["kind"], a["direction"]), ("lookup", "W"))
+        self.assertNotIn("hex5", json.dumps(a))
+
+    def test_no_alert_for_cruising_traffic_and_iss_wins(self):
+        t = self.make()
+        self.feed.result = [plane(0, 3.0)]
+        t.poll_once()
+        self.assertIsNone(t.snapshot()["alert"])
+        low = plane(5, 3.0)
+        low.update({"altitude_ft": 4000, "speed_kt": 240, "heading_deg": 90, "bearing_deg": 270})
+        self.feed.result = [low]
+        t.poll_once()
+        t.iss.alert = lambda home: {"kind": "iss", "key": "iss-1"}
+        self.assertEqual(t.snapshot()["alert"]["kind"], "iss")

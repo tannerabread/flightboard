@@ -7,6 +7,7 @@ import time
 from . import location as location_mod
 from .feed import Feed
 from .iss import Iss
+from .lookup import LookUp
 from .follow import POLL_SECONDS as FOLLOW_SECONDS, Follow
 from .httpclient import HttpError
 from .location import Location
@@ -49,6 +50,7 @@ class Tracker:
         self._resolve_location = resolve_location
         self.visitors = VisitorLog(clock=clock)
         self.iss = Iss(clock=clock)
+        self.lookup = LookUp(clock=clock)
         self.follow = follow or Follow(path=follow_path, limiter=self.limiter, routes=self.routes, clock=clock)
         self._lock = threading.Lock()
         self._updated = None
@@ -96,6 +98,7 @@ class Tracker:
         by_id = {a["id"]: a for a in shown}
         near = [by_id.get(a["id"], a) for a in near]
         self.visitors.observe(near, enrich=self._enrich)   # counts only; see visitors.py
+        self.lookup.update(found, enrich=self._enrich)      # ids stay in memory as salted digests
         with self._lock:
             self._updated = int(self._clock())
             self._closest = near[0] if near else None
@@ -203,7 +206,7 @@ class Tracker:
 
     def _alert(self):
         """The full-screen takeover, if any. The space station wins over a plane."""
-        return self.iss.alert(self._home())
+        return self.iss.alert(self._home()) or self.lookup.current()
 
     @staticmethod
     def _within(aircraft, range_mi):
