@@ -253,3 +253,18 @@ class RateLimiterTests(unittest.TestCase):
         f = Feed(get=lambda url: calls.append("get") or {"aircraft": []}, limiter=L())
         f.fetch(1, 2, 25, 500)
         self.assertEqual(calls, ["wait", "get"])
+
+
+class VisitorIntegrationTests(TrackerTests):
+    def test_state_has_visitor_block_and_counts_rare_types(self):
+        t = self.make()
+        rare = plane(1, 4.0, callsign="CKS5")
+        rare["type_code"] = "B748"
+        self.feed.result = [plane(0, 2.0), rare]
+        t.poll_once()
+        t.poll_once()
+        v = t.snapshot()["visitor"]
+        self.assertEqual(v["total"], 1)
+        self.assertEqual(v["latest"]["type_code"], "B748")
+        self.assertEqual(v["latest"]["flight"], "DL 1432")   # enriched from the route lookup
+        self.assertNotIn("hex1", json.dumps(v))

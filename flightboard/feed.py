@@ -70,6 +70,7 @@ def normalise(raw, home_lat, home_lon, min_altitude_ft):
         "lat": lat,
         "lon": lon,
         "route": None,
+        "military": isinstance(raw.get("dbFlags"), int) and not isinstance(raw.get("dbFlags"), bool) and bool(raw["dbFlags"] & 1),
     }
 
 

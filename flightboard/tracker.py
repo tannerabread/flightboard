@@ -10,6 +10,7 @@ from .httpclient import HttpError
 from .location import Location
 from .ratelimit import RateLimiter
 from .routes import RouteResolver
+from .visitors import VisitorLog
 
 MAX_OTHERS = 6
 MIN_RANGE_MI, MAX_RANGE_MI = 1, 100  # what the "everything nearby" view may ask for
@@ -44,6 +45,7 @@ class Tracker:
         self.location = location or Location()
         self._clock = clock
         self._resolve_location = resolve_location
+        self.visitors = VisitorLog(clock=clock)
         self._lock = threading.Lock()
         self._updated = None
         self._closest = None
@@ -89,6 +91,7 @@ class Tracker:
         shown = self._enrich(found[:ENRICH_ALL])
         by_id = {a["id"]: a for a in shown}
         near = [by_id.get(a["id"], a) for a in near]
+        self.visitors.observe(near, enrich=self._enrich)   # counts only; see visitors.py
         with self._lock:
             self._updated = int(self._clock())
             self._closest = near[0] if near else None
@@ -150,6 +153,7 @@ class Tracker:
             "others": [],
             "all": [],
             "all_range_mi": shown_range,
+            "visitor": self.visitors.snapshot(),
         }
         if loc is None:
             state["status"] = "starting"
