@@ -189,11 +189,11 @@ class Iss:
             if top["el"] >= p["max_elevation"] - 0.5:
                 p["max_elevation"], p["max_time"] = round(top["el"]), top["t"]
         if p["start"] > first_t:
-            c = _crossing(self._positions(home, around(p["start"])), rising=True)
+            c = _crossing(self._positions(home, around(p["start"] - STEP // 2)), rising=True)   # crossing lies in (start-60, start]
             if c is not None:
                 p["start"] = c
         if p["end"] < last_t:
-            c = _crossing(self._positions(home, around(p["end"])), rising=False)
+            c = _crossing(self._positions(home, around(p["end"] + STEP // 2)), rising=False)   # crossing lies in [end, end+60)
             if c is not None:
                 p["end"] = c
         p["max_time"] = min(max(p["max_time"], p["start"]), p["end"])

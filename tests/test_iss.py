@@ -181,6 +181,22 @@ class IssClassTests(unittest.TestCase):
                   and int(u.split("timestamps=")[1].split(",")[1]) - int(u.split("timestamps=")[1].split(",")[0]) == 12]
         self.assertEqual(len(refine), 3)                            # peak, start, end
 
+    def test_start_refined_when_rise_is_between_last_below_and_first_above_sample(self):
+        s = self.make()
+        cross = self.clock.t + 1203 - 0          # rises through 10 deg here, 57 s before the first 60 s sample above it
+        peak_t = cross + 240
+        prof = lambda t: 10 + (t - cross) * 0.3 if t < peak_t else 10 + (2 * peak_t - cross - t) * 0.3
+
+        def get(url):
+            stamps = [int(x) for x in url.split("timestamps=")[1].split("&")[0].split(",")]
+            return [fake_position(HOME, t, prof(t) if abs(t - peak_t) < 260 else -30) for t in stamps]
+
+        s._get = get
+        s.refresh_predictions(HOME)
+        p = s.snapshot(HOME)["next"]
+        self.assertAlmostEqual(p["start"], cross, delta=8)
+        self.assertAlmostEqual(p["end"], 2 * peak_t - cross, delta=8)
+
     def test_refinement_failure_keeps_coarse_pass(self):
         s = self.make()
         orig = s._get
