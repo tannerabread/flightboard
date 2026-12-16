@@ -6,6 +6,7 @@ import time
 
 from . import location as location_mod
 from .feed import Feed
+from .iss import Iss
 from .follow import POLL_SECONDS as FOLLOW_SECONDS, Follow
 from .httpclient import HttpError
 from .location import Location
@@ -47,6 +48,7 @@ class Tracker:
         self._clock = clock
         self._resolve_location = resolve_location
         self.visitors = VisitorLog(clock=clock)
+        self.iss = Iss(clock=clock)
         self.follow = follow or Follow(path=follow_path, limiter=self.limiter, routes=self.routes, clock=clock)
         self._lock = threading.Lock()
         self._updated = None
@@ -130,9 +132,13 @@ class Tracker:
             self.follow.wake.wait(FOLLOW_SECONDS)   # a new flight wakes the loop at once
             self.follow.wake.clear()
 
+    def _home(self):
+        loc = self.location.get()
+        return (loc[0], loc[1]) if loc else None
+
     def start(self):
         for target in (lambda: self._resolve_location(self.config, self.location, stop=self._stop),
-                       self._poll_loop, self._follow_loop):
+                       self._poll_loop, self._follow_loop, lambda: self.iss.run(self._home, self._stop)):
             t = threading.Thread(target=target, daemon=True)
             t.start()
             self._threads.append(t)
@@ -167,6 +173,8 @@ class Tracker:
             "all_range_mi": shown_range,
             "visitor": self.visitors.snapshot(),
             "follow": self.follow.snapshot(),
+            "iss": self.iss.snapshot(self._home()),
+            "alert": self._alert(),
         }
         if loc is None:
             state["status"] = "starting"
@@ -192,6 +200,10 @@ class Tracker:
         # until the bigger query has run, the list only covers what was fetched
         state["all_range_mi"] = min(shown_range, _clean(all_range)) if all_range else shown_range
         return state
+
+    def _alert(self):
+        """The full-screen takeover, if any. The space station wins over a plane."""
+        return self.iss.alert(self._home())
 
     @staticmethod
     def _within(aircraft, range_mi):
