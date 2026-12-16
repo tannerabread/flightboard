@@ -19,7 +19,7 @@
   /* ---- model ---------------------------------------------------------
      mode: 'aircraft' | 'idle' | 'starting' | 'error'
      reconnecting: server reported an error, or we can't reach the server */
-  var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false, now: null, visitor: null };
+  var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false, now: null, visitor: null, follow: null };
   var lastGoodAt = 0;
 
   function applyState(s) {
@@ -28,6 +28,7 @@
     model.others = Array.isArray(s.others) ? s.others.slice(0, 6) : [];
     model.rangeMi = FB.num(s.range_mi) || 25;
     model.now = FB.num(s.now);
+    model.follow = s.follow && typeof s.follow === 'object' ? s.follow : null;
     model.visitor = s.visitor && typeof s.visitor === 'object' ? s.visitor : null;
     model.all = Array.isArray(s.all) ? s.all : [];
     model.allRange = FB.num(s.all_range_mi) || model.rangeMi;
@@ -70,6 +71,23 @@
     pollNow();
   };
   function wantsAll() { var v = FB.viewOrder[viewIdx]; return v === 'nearby' || v === 'profile'; }
+
+  /* ---- following a flight: the keypad view calls these; the next poll carries the result ---- */
+  FB.followApi = {
+    start: function (flight) {
+      if (params.get('demo')) { applyDemoFollow(flight); return Promise.resolve(); }
+      return fetch('api/follow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ flight: flight }) })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { model.follow = j.follow || null; render(); });
+    },
+    stop: function () {
+      model.follow = null; render();
+      if (params.get('demo')) { demoFollow = null; return; }
+      fetch('api/follow', { method: 'DELETE' }).catch(function () { /* the next poll shows the truth */ });
+    }
+  };
+  var demoFollow = params.get('follow') ? 'DL1432' : null;
+  function applyDemoFollow(flight) { demoFollow = flight; model.follow = FB.demo.follow(flight); render(); }
 
   /* ---- views x themes ---------------------------------------------------
      A view is one screen (Closest, Everything nearby, ...). Each view exists in every theme.
@@ -211,16 +229,18 @@
     try { fn(arg); } catch (e) { if (window.console) console.error(e); }
   }
 
+  function withFollow(st) { st.follow = demoFollow ? FB.demo.follow(demoFollow) : null; return st; }
+
   function demoLoop() {
     var hold = params.get('hold');
     var n = FB.demo.count;
     if (hold !== null && /^\d+$/.test(hold)) {
-      safely(applyState, FB.demo.state(Math.min(parseInt(hold, 10), n - 1)));
+      safely(applyState, withFollow(FB.demo.state(Math.min(parseInt(hold, 10), n - 1))));
       return;
     }
     var tick = 0;
     (function next() {
-      safely(applyState, FB.demo.state(Math.floor(tick / 2) % n, tick));  // new sample every ~8 s, numbers drift every 4 s
+      safely(applyState, withFollow(FB.demo.state(Math.floor(tick / 2) % n, tick)));  // new sample every ~8 s, numbers drift every 4 s
       tick++;
       setTimeout(next, 4000);
     })();

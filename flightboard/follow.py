@@ -152,6 +152,7 @@ class Follow:
         self._callsign = None
         self._pos = None
         self._route = None
+        self._airline = None
         self._status = None
         self._load()
 
@@ -196,7 +197,7 @@ class Follow:
             self._flight, self._started = parsed, int(self._clock())
             self._last_seen = self._started
             self._callsign = parsed[0] + parsed[1] if len(parsed[0]) == 3 else None
-            self._pos = self._route = None
+            self._pos = self._route = self._airline = None
             self._status = "searching"
             self._save()
         self.wake.set()
@@ -242,7 +243,7 @@ class Follow:
         except (HttpError, ValueError):
             self._set_status("error")
             return
-        route = None
+        route = info = None
         if self._routes is not None:
             info = self._routes.resolve_many([callsign]).get(callsign)
             route = info["route"] if info else None
@@ -250,6 +251,7 @@ class Follow:
             if self._flight != flight:   # changed or stopped while we were polling
                 return
             self._route = route
+            self._airline = info.get("airline") if info else None
             if pos is not None:
                 self._pos = pos
                 self._last_seen = int(self._clock())
@@ -270,7 +272,7 @@ class Follow:
             code, number = self._flight
             pos, route, now = self._pos, self._route, self._clock()
             out = {"flight": code + number, "display": display_flight(code, number), "callsign": self._callsign,
-                   "status": self._status, "started": self._started, "last_seen": self._last_seen,
+                   "airline": self._airline, "status": self._status, "started": self._started, "last_seen": self._last_seen,
                    "aircraft": None, "route": route, "stage": "not_seen", "progress": None,
                    "flown_mi": None, "to_go_mi": None, "total_mi": None, "eta": None, "eta_label": "estimate"}
             if pos:

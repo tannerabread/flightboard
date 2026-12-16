@@ -151,6 +151,7 @@ class FollowTests(unittest.TestCase):
         self.assertTrue(0.4 < s["progress"] < 0.65)
         self.assertEqual(s["flown_mi"] + s["to_go_mi"] - s["total_mi"] < 80, True)
         self.assertEqual(s["eta_label"], "estimate")
+        self.assertEqual(s["airline"], "Delta")
         self.assertGreater(s["eta"], self.clock.t + 900)
         self.assertEqual(self.limiter.waited, 1)
         self.assertNotIn("abc", json.dumps(s))

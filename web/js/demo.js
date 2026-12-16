@@ -173,7 +173,20 @@
     return st;
   }
 
+  /* a followed flight: always the ATL-SEA 737 about 62% of the way, so the screen can be checked offline */
+  function follow(flight) {
+    var A = AP.ATL, B = AP.SEA, f = 0.62;
+    var pos = G.gcPoint(A.lat, A.lon, B.lat, B.lon, f), ahead = G.gcPoint(A.lat, A.lon, B.lat, B.lon, f + 0.01);
+    var now = Math.floor(Date.now() / 1000), disp = String(flight).replace(/^([A-Z0-9]{2,3}?)(\d+)$/, '$1 $2');
+    return { flight: String(flight), display: disp, callsign: 'DAL1432', airline: 'Delta Air Lines', status: 'tracking', started: now - 9000, last_seen: now - 6,
+      aircraft: { lat: pos.lat, lon: pos.lon, altitude_ft: 34000, on_ground: false, speed_kt: 452, heading_deg: Math.round(G.bearing(pos.lat, pos.lon, ahead.lat, ahead.lon)),
+        vertical: 'level', type_code: 'B739', type_name: 'Boeing 737-900', category: 'narrow' },
+      route: route('ATL', 'SEA'), stage: 'cruising', progress: f, flown_mi: 1352, to_go_mi: 829, total_mi: 2181,
+      eta: now + 98 * 60, eta_label: 'estimate' };
+  }
+
   FB.demo = {
+    follow: follow,
     count: S.length,
     compass: function (deg) {
       var P = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
