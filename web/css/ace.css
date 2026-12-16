@@ -20,8 +20,8 @@
 
 /* theme dots + reconnect mark on cream paper */
 #stage[data-theme="ace"] #dots { bottom: 17px; gap: 16px; }
-#stage[data-theme="ace"] #dots i { width: 12px; height: 12px; background: transparent; border: 3px solid #1b1b1b; }
-#stage[data-theme="ace"] #dots i.on { background: #1b1b1b; box-shadow: none; }
+#stage[data-theme="ace"] #dots i { width: 12px; height: 12px; background: transparent; border: 3px solid rgba(27,27,27,.55); box-shadow: none; }
+#stage[data-theme="ace"] #dots i.on { background: #1b1b1b; border-color: #1b1b1b; box-shadow: none; }
 #stage[data-theme="ace"] #reconnect { left: 360px; top: 26px; color: #7a1a12; opacity: 0; }
 #stage[data-theme="ace"].reconnecting #reconnect { opacity: 1; }
 

@@ -45,14 +45,17 @@ body.mouse-active, body.mouse-active * { cursor: default; }
 /* theme dots */
 #dots {
   position: absolute; left: 50%; bottom: 5px; z-index: 6; transform: translateX(-50%);
-  display: flex; gap: 10px; opacity: 0; transition: opacity .5s; pointer-events: none;
+  display: flex; gap: 11px; opacity: .8; transition: opacity .5s; pointer-events: none;
 }
 #dots.show { opacity: 1; transition-duration: .15s; }
-#dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); }
+#dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.34); box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
 #dots i.on { background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.7); }
 #stage[data-theme="splitflap"] #dots i.on { background: #ffb627; box-shadow: 0 0 6px #ffb627; }
 #stage[data-theme="card"] #dots i.on { background: #22d3ee; box-shadow: 0 0 6px #22d3ee; }
 #stage[data-theme="radar"] #dots i.on { background: #5dff9d; box-shadow: 0 0 6px #5dff9d; }
+#stage[data-theme="splitflap"] #dots i:not(.on) { background: rgba(255,182,39,.38); }
+#stage[data-theme="card"] #dots i:not(.on) { background: rgba(34,211,238,.34); }
+#stage[data-theme="radar"] #dots i:not(.on) { background: rgba(93,255,157,.34); }
 
 /* theme enter animation (cheap: opacity + transform only) */
 .fb-enter { animation: fb-enter .45s ease-out both; }
