@@ -120,13 +120,14 @@
   V.define('cube', 'CUBE CORNER', function (sh, theme) {
     var body = sh.body, host = E('div', 'cu-host', body);
     var tabs = V.segment(body, 'cu-tabs', PAGES, page, function (v) { setPage(v, true); });
+    var shown = null;   // page this theme's copy last drew; `page` is shared by all four themes
     function setPage(v, save) {
-      page = v; tabs.set(v); sh.title(TITLES[v]);
+      page = shown = v; tabs.set(v); sh.title(TITLES[v]);
       host.className = 'cu-host p-' + v; host.textContent = '';
       (v === 'beginner' ? beginner : v === 'oll' ? oll : pll)(host);
       if (save) { try { localStorage.setItem('flightboard.cubepage', v); } catch (e) { /* private mode */ } }
     }
     setPage(page, false);
-    return { render: function () { if (FB.cubePage !== page) { FB.cubePage = page; } }, show: function () { tabs.set(page); } };
+    return { render: function () { if (FB.cubePage !== page) { FB.cubePage = page; } }, show: function () { if (shown !== page) setPage(page, false); else tabs.set(page); } };
   });
 })();
