@@ -98,19 +98,20 @@
     }
 
     function renderLive(m, f) {
-      var ac = f.aircraft, d = FB.describe({ flight: f.display, callsign: f.callsign, airline: f.airline, route: f.route, lat: ac && ac.lat, lon: ac && ac.lon,
+      var ac = f.aircraft, d = FB.describe({ flight: f.display, callsign: f.callsign, airline: f.airline, route: f.route_mismatch ? null : f.route, lat: ac && ac.lat, lon: ac && ac.lon,
         heading_deg: ac ? ac.heading_deg : null, category: ac ? ac.category : 'jet', type_code: ac && ac.type_code, type_name: ac && ac.type_name });
       var nowS = m.now || Math.floor(Date.now() / 1000);
       fl.setText(f.display);
       fsub.setText([d.airline, d.typeLabel].filter(Boolean).join(' · ') || (f.callsign || ''));
-      var rt = d.route;
+      var rt = d.route, mism = !!f.route_mismatch;
+      rp.classList.toggle('mism', mism);
       oc.setText(rt ? rt.o.code : '···'); dc.setText(rt ? rt.d.code : '···');
       ocity.setText(rt ? rt.o.city || '' : ''); dcity.setText(rt ? rt.d.city || '' : '');
       var p = f.progress;
       fill.style.width = (p === null ? 0 : Math.round(p * 1000) / 10) + '%';
       pct.style.left = 'calc(' + (p === null ? 0 : p * 100) + '% * 0.94 + 18px)'; pct.style.display = p === null ? 'none' : '';
       FB.setText(pct, p === null ? '' : Math.round(p * 100) + '%');
-      FB.setText(flown, p === null ? (rt ? 'Distance unknown' : 'Route unknown') : FB.fmt.int(f.flown_mi) + ' mi flown');
+      FB.setText(flown, mism ? "Route data doesn't match where this plane is" : p === null ? (rt ? 'Distance unknown' : 'Route unknown') : FB.fmt.int(f.flown_mi) + ' mi flown');
       FB.setText(togo, p === null ? '' : FB.fmt.int(f.to_go_mi) + ' mi to go');
       FB.setText(mpct, p === null ? '' : Math.round(p * 100) + '% FLOWN');
       /* stage steps */
@@ -118,7 +119,9 @@
       steps.forEach(function (s, i) { s.classList.toggle('done', airborne && i < idx || (i === 0 && airborne)); s.classList.toggle('now', airborne && i === idx); });
       /* landing estimate */
       var lt = f.stage === 'not_airborne' ? 'On the ground' : f.stage === 'not_seen' ? 'Not seen yet' : null;
-      if (f.eta && airborne) {
+      if (mism && airborne) {
+        lcap.textContent = 'STATUS'; lbig.setText('In the air'); lsub.setText('Landing estimate unavailable');
+      } else if (f.eta && airborne) {
         var parts = hm(f.eta - nowS);
         lcap.textContent = 'LANDS IN'; lbig.setText(f.eta - nowS < 90 ? 'any minute' : parts[0] + parts[1]);
         var at = new Date(f.eta * 1000);

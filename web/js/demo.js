@@ -192,6 +192,10 @@
 
   /* a followed flight: always the ATL-SEA 737 about 62% of the way, so the screen can be checked offline */
   function follow(flight) {
+    if (flight === 'MISMATCH') {   /* adsbdb route that does not fit the plane's position */
+      var f0 = follow('DL1432'); f0.route_mismatch = true; f0.progress = f0.flown_mi = f0.to_go_mi = f0.total_mi = f0.eta = null;
+      f0.aircraft.lat = 29.51; f0.aircraft.lon = -93.7; f0.aircraft.heading_deg = 272; return f0;
+    }
     var A = AP.ATL, B = AP.SEA, f = 0.62;
     var pos = G.gcPoint(A.lat, A.lon, B.lat, B.lon, f), ahead = G.gcPoint(A.lat, A.lon, B.lat, B.lon, f + 0.01);
     var now = Math.floor(Date.now() / 1000), disp = String(flight).replace(/^([A-Z0-9]{2,3}?)(\d+)$/, '$1 $2');

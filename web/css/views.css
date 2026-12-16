@@ -476,3 +476,7 @@
 
 .th-ace .view-cube .vw-title { font-size: 24px; line-height: 30px; }
 .th-ace .cu-tabs { left: 640px; }
+
+.fw-route.mism .fw-code, .fw-route.mism .fw-arrow, .fw-route.mism .fw-city, .fw-route.mism .fw-bar, .fw-route.mism .fw-pct { display: none; }
+.fw-route.mism .fw-flown { left: 18px !important; top: 56px !important; font-size: 22px; line-height: 30px; white-space: normal; width: 500px; color: #fbbf24; }
+.th-ace .fw-route.mism .fw-flown { color: #8e1f17; }

@@ -89,7 +89,7 @@
       fetch('api/follow', { method: 'DELETE' }).catch(function () { /* the next poll shows the truth */ });
     }
   };
-  var demoFollow = params.get('follow') ? 'DL1432' : null;
+  var demoFollow = params.get('follow') === 'mismatch' ? 'MISMATCH' : params.get('follow') ? 'DL1432' : null;
   function applyDemoFollow(flight) { demoFollow = flight; model.follow = FB.demo.follow(flight); render(); }
 
   /* ---- views x themes ---------------------------------------------------

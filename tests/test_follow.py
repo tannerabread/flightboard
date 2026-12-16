@@ -158,6 +158,35 @@ class FollowTests(unittest.TestCase):
         self.f.poll_once()                       # airline lookup is not repeated
         self.assertEqual(sum("/airline/" in u for u in self.urls), 1)
 
+    def test_mismatched_route_hides_progress_and_eta(self):
+        # the live case: plane over the Gulf of Mexico while the route said ORD -> ICT
+        ORD = {"lat": 41.98, "lon": -87.9, "iata": "ORD"}
+        ICT = {"lat": 37.65, "lon": -97.43, "iata": "ICT"}
+
+        class R:
+            def resolve_many(self, cs):
+                return {c: {"route": {"origin": ORD, "destination": ICT}, "flight": "G7 4564", "airline": "GoJet"} for c in cs}
+
+        self.feed = {"aircraft": [{"hex": "a", "lat": 29.51, "lon": -93.70, "alt_baro": 36000, "gs": 450, "track": 272, "baro_rate": 0}]}
+        f = fl.Follow(path=None, get=lambda u: self.get(u), routes=R(), clock=self.clock)
+        f.set("DAL1")
+        f.poll_once()
+        s = f.snapshot()
+        self.assertTrue(s["route_mismatch"])
+        self.assertEqual((s["progress"], s["flown_mi"], s["to_go_mi"], s["eta"]), (None, None, None, None))
+        self.assertEqual(s["aircraft"]["lat"], 29.51)          # live position still shown
+        self.assertFalse(self.f.snapshot() and self.f.snapshot().get("route_mismatch"))
+
+    def test_plausible_route_is_not_flagged(self):
+        self.f.set("DL1432")
+        self.f.poll_once()
+        self.assertFalse(self.f.snapshot()["route_mismatch"])
+
+    def test_route_plausible_rule(self):
+        self.assertTrue(fl.route_plausible((0.5, 1000, 1000, 2000, 0)))
+        self.assertTrue(fl.route_plausible((0.5, 1100, 1100, 2000, 0)))
+        self.assertFalse(fl.route_plausible((1.0, 920, 602, 587, 0)))
+
     def test_icao_code_skips_airline_lookup(self):
         self.f.set("DAL1432")
         self.f.poll_once()

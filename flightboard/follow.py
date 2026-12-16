@@ -69,6 +69,12 @@ def progress_numbers(origin, dest, lat, lon):
     return progress, geo.nm_to_mi(flown_nm), geo.nm_to_mi(to_go_nm), geo.nm_to_mi(total_nm), to_go_nm
 
 
+def route_plausible(nums):
+    """False when origin->plane->destination is much longer than origin->destination (wrong route for this plane)."""
+    _, flown, to_go, total, _ = nums
+    return flown + to_go <= 1.25 * total + 15
+
+
 def eta_estimate(now, to_go_nm, speed_kt):
     """Unix time of the estimated landing: remaining distance at current ground speed + 15 min approach buffer."""
     if speed_kt is None or speed_kt < 50 or to_go_nm is None:
@@ -274,14 +280,17 @@ class Follow:
             out = {"flight": code + number, "display": display_flight(code, number), "callsign": self._callsign,
                    "airline": self._airline, "status": self._status, "started": self._started, "last_seen": self._last_seen,
                    "aircraft": None, "route": route, "stage": "not_seen", "progress": None,
-                   "flown_mi": None, "to_go_mi": None, "total_mi": None, "eta": None, "eta_label": "estimate"}
+                   "flown_mi": None, "to_go_mi": None, "total_mi": None, "eta": None, "eta_label": "estimate",
+                   "route_mismatch": False}
             if pos:
                 out["aircraft"] = dict(pos)
                 out["stage"] = stage_of(pos["altitude_ft"], pos["vertical"], pos["on_ground"])
                 if route and route.get("origin") and route.get("destination") and not pos["on_ground"]:
                     nums = progress_numbers(route["origin"], route["destination"], pos["lat"], pos["lon"])
-                    if nums:
-                        out["progress"] = round(nums[0], 4)
+                    if nums and not route_plausible(nums):
+                        out["route_mismatch"] = True      # adsbdb's route does not fit where the plane is
+                    elif nums:
+                        out["progress"] = round(min(1.0, max(0.0, nums[0])), 4)
                         out["flown_mi"], out["to_go_mi"], out["total_mi"] = (int(round(v)) for v in nums[1:4])
                         out["eta"] = eta_estimate(now, nums[4], pos["speed_kt"])
             return out
