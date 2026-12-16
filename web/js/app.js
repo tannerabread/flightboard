@@ -19,7 +19,7 @@
   /* ---- model ---------------------------------------------------------
      mode: 'aircraft' | 'idle' | 'starting' | 'error'
      reconnecting: server reported an error, or we can't reach the server */
-  var model = { mode: 'starting', message: null, closest: null, others: [], rangeMi: 25, reconnecting: false };
+  var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false };
   var lastGoodAt = 0;
 
   function applyState(s) {
@@ -27,6 +27,8 @@
     var closest = s.closest && typeof s.closest === 'object' ? s.closest : null;
     model.others = Array.isArray(s.others) ? s.others.slice(0, 6) : [];
     model.rangeMi = FB.num(s.range_mi) || 25;
+    model.all = Array.isArray(s.all) ? s.all : [];
+    model.allRange = FB.num(s.all_range_mi) || model.rangeMi;
     model.message = typeof s.message === 'string' ? s.message : null;
     model.reconnecting = s.status === 'error';
     if (closest) {
@@ -45,7 +47,7 @@
   function failed() {
     model.reconnecting = true;
     if (model.mode === 'aircraft' && Date.now() - lastGoodAt > KEEP_STALE_MS) {
-      model.mode = 'error'; model.closest = null; model.others = [];
+      model.mode = 'error'; model.closest = null; model.others = []; model.all = [];
     }
     if (model.mode === 'error' || model.mode === 'starting') {
       model.mode = 'error';
@@ -53,6 +55,19 @@
     }
     render();
   }
+
+  /* ---- shared setting: how far "everything nearby" looks (miles), remembered ---- */
+  var RANGES = [10, 25, 50], rangeMi = 25;
+  try { var r0 = parseInt(localStorage.getItem('flightboard.range'), 10); if (RANGES.indexOf(r0) >= 0) rangeMi = r0; } catch (e) { /* ignore */ }
+  FB.getRange = function () { return rangeMi; };
+  FB.setRange = function (v) {
+    if (RANGES.indexOf(v) < 0) return;
+    rangeMi = v;
+    try { localStorage.setItem('flightboard.range', String(v)); } catch (e) { /* private mode */ }
+    render();
+    pollNow();
+  };
+  function wantsAll() { var v = FB.viewOrder[viewIdx]; return v === 'nearby' || v === 'profile'; }
 
   /* ---- views x themes ---------------------------------------------------
      A view is one screen (Closest, Everything nearby, ...). Each view exists in every theme.
@@ -101,6 +116,7 @@
     clockText = null; updateClock();
     render();
     if (opts.flash) flashDots();
+    if (wantsAll()) pollNow();
   }
 
   function showView(idx, opts) {
@@ -175,15 +191,18 @@
 
   /* ---- data source ---------------------------------------------------------- */
   function pollLoop() {
+    inflight = true;
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timeout = setTimeout(function () { if (ctl) ctl.abort(); }, FETCH_TIMEOUT_MS);
-    fetch('api/state', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    fetch('api/state' + (wantsAll() ? '?range=' + rangeMi : ''), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (s) { clearTimeout(timeout); return { ok: true, s: s }; },
             function () { clearTimeout(timeout); return { ok: false }; })
       .then(function (res) { safely(res.ok ? applyState : failed, res.s); })
-      .then(function () { setTimeout(pollLoop, POLL_MS); });   // always, even if a render threw
+      .then(function () { inflight = false; pollTimer = setTimeout(pollLoop, POLL_MS); });   // always, even if a render threw
   }
+  var pollTimer = 0, polling = false, inflight = false;
+  function pollNow() { if (!polling || inflight) return; clearTimeout(pollTimer); pollLoop(); }
 
   /* a theme throwing while rendering must never stop the data loop on an unattended kiosk */
   function safely(fn, arg) {
@@ -221,5 +240,5 @@
   viewIdx = startView < 0 ? 0 : startView;
   /* a view failing to start must not stop the data loop (nobody is there to reload the page) */
   try { show({ flash: true }); } catch (e) { if (window.console) console.error(e); }
-  if (params.get('demo')) demoLoop(); else pollLoop();
+  if (params.get('demo')) demoLoop(); else { polling = true; pollLoop(); }
 })();

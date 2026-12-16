@@ -82,6 +82,28 @@
       others: [] }
   ];
 
+  /* extra demo traffic for the "everything nearby" views: d = miles beyond the sample's closest aircraft */
+  function x(id, cs, fl, al, tc, tn, cat, alt, spd, hdg, vert, d, b, r) {
+    return { d: d, b: b, a: { id: id, callsign: cs, flight: fl, airline: al, type_code: tc, type_name: tn, category: cat,
+      altitude_ft: alt, speed_kt: spd, heading_deg: hdg, vertical: vert, route: r ? route(r[0], r[1]) : null } };
+  }
+  var EXTRA = [
+    x('dx1', 'N123XY', null, null, 'C172', 'Cessna 172 Skyhawk', 'light', 3500, 105, 220, 'level', 2.5, 205, null),
+    x('dx2', 'UAL1621', 'UA 1621', 'United Airlines', 'A320', 'Airbus A320', 'narrow', 36000, 440, 110, 'level', 4.4, 112, ['ORD', 'DEN']),
+    x('dx3', null, null, null, 'R44', 'Robinson R44', 'heli', 1200, 88, 300, 'level', 5.9, 318, null),
+    x('dx4', 'SWA2210', 'WN 2210', 'Southwest Airlines', 'B738', 'Boeing 737-800', 'narrow', 38000, 450, 255, 'level', 7.6, 245, ['MDW', 'LAS']),
+    x('dx5', 'AAL873', 'AA 873', 'American Airlines', 'A321', 'Airbus A321', 'narrow', 31000, 430, 20, 'climbing', 9.8, 160, ['CLT', 'DEN']),
+    x('dx6', 'FDX1207', 'FX 1207', 'FedEx', 'B763', 'Boeing 767-300', 'wide', 37000, 460, 235, 'level', 12.1, 42, ['MEM', 'TEB']),
+    x('dx7', 'JBU915', 'B6 915', 'JetBlue', 'BCS3', 'Airbus A220-300', 'narrow', 28000, 420, 330, 'descending', 14.5, 135, ['TEB', 'LAS']),
+    x('dx8', 'EJA417', null, null, 'C68A', 'Cessna Citation Latitude', 'bizjet', 41000, 447, 190, 'level', 16.7, 275, ['TEB', 'PBI']),
+    x('dx9', 'ASA331', 'AS 331', 'Alaska Airlines', 'B39M', 'Boeing 737 MAX 9', 'narrow', 35000, 470, 100, 'level', 19.2, 340, ['SEA', 'CLT']),
+    x('dx10', 'N88BQ', null, null, 'P28A', 'Piper Cherokee', 'light', 4500, 110, 10, 'level', 24, 65, null),
+    x('dx11', 'DAL2308', 'DL 2308', 'Delta Air Lines', 'A321', 'Airbus A321', 'narrow', 11000, 300, 90, 'descending', 29, 150, ['SLC', 'BOI']),
+    x('dx12', 'SKW4710', 'UA 4710', 'United Express', 'E75L', 'Embraer E175', 'regional', 24000, 398, 280, 'climbing', 33, 225, ['SLC', 'BOI']),
+    x('dx13', 'JAL61', 'JL 61', 'Japan Airlines', 'B77W', 'Boeing 777-300ER', 'wide', 39000, 520, 70, 'level', 38, 300, ['LAX', 'NRT']),
+    x('dx14', 'ENY3120', 'AA 3120', 'American Eagle', 'AT76', 'ATR 72-600', 'turboprop', 17000, 262, 160, 'descending', 44, 10, ['CLT', 'CHS'])
+  ];
+
   function acft(base, pos, dist, bearing) {
     var a = {
       id: null, callsign: null, flight: null, airline: null, type_code: null, type_name: null, category: 'other',
@@ -125,6 +147,15 @@
       var oc = JSON.parse(JSON.stringify(o));
       st.others.push(acft(oc, p, o.dist, o.bearing));
     });
+    st.all_range_mi = 50;
+    st.all = [st.closest].concat(st.others);
+    EXTRA.forEach(function (e) {
+      var d = s.dist + e.d;
+      if (d > 49) return;
+      var ex = JSON.parse(JSON.stringify(e.a));
+      st.all.push(acft(ex, G.dest(home.lat, home.lon, e.b, d), Math.round(d * 10) / 10, e.b));
+    });
+    st.all.sort(function (a, b) { return a.distance_mi - b.distance_mi; });
     return st;
   }
 
