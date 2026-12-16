@@ -1,0 +1,132 @@
+/* Cube corner: three pages in one view (BEGINNER, OLL, PLL), data in cube-data.js.
+   Pages are chosen with the tabs in the header; a horizontal swipe still changes the view. */
+(function () {
+  'use strict';
+  var FB = window.FB, E = FB.el, V = FB.vx, D = FB.cubeData;
+  var PAGES = [{ v: 'beginner', label: 'BEGINNER' }, { v: 'oll', label: 'OLL' }, { v: 'pll', label: 'PLL' }];
+  var TITLES = { beginner: 'CUBE CORNER · BEGINNER METHOD', oll: 'CUBE CORNER · 2-LOOK OLL', pll: 'CUBE CORNER · 2-LOOK PLL' };
+  var BARS = { G: '#5bb974', O: '#f0923e', B: '#5b8def', R: '#e05a4f' };
+  var page = 'beginner';
+  try { var p0 = localStorage.getItem('flightboard.cubepage'); if (p0 === 'oll' || p0 === 'pll') page = p0; } catch (e) { /* ignore */ }
+
+  /* ---- algorithm rows ---- */
+  function algRow(parent, parts, cls) {
+    var row = E('div', 'cu-row ' + (cls || ''), parent), hasLabel = false;
+    parts.forEach(function (p) {
+      if (typeof p === 'string') { E('span', 'cu-t', row, p); return; }
+      var chip = E('span', 'cu-chip k-' + p[0], row, p[1]);
+      if (p[2]) {
+        var side = p[3] === 'side';
+        E('em', 'cu-lab' + (side ? ' side' : ''), chip, p[2]);
+        if (!side) hasLabel = true;
+      }
+    });
+    if (hasLabel) row.classList.add('has-lab');
+    return row;
+  }
+
+  function arrowIcon(parent) {
+    var s = FB.svg('svg', { 'class': 'cu-rep', viewBox: '0 0 14 14' }, parent);
+    FB.svg('path', { d: 'M11.5,7 A4.5,4.5 0 1 1 7,2.5', fill: 'none', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, s);
+    FB.svg('path', { d: 'M7,0.2 L10.2,2.6 L7,5 Z', stroke: 'none' }, s);
+  }
+
+  /* ---- beginner ---- */
+  var BW = [190, 214, 326, 226, 300, 336, 332];
+  function beginner(host) {
+    D.beginner.forEach(function (s, i) {
+      var c = E('div', 'cu-card vw-panel', host); c.style.width = BW[i] + 'px'; c.style.height = (i < 4 ? 238 : 214) + 'px';
+      if (i === 4) c.style.marginTop = '0';
+      var h = E('div', 'cu-ch', c); E('b', 'cu-n', h, String(s.n)); E('span', 'cu-name', h, s.title);
+      E('p', 'cu-goal', c, s.goal);
+      var mid = E('div', 'cu-mid', c);
+      if (s.note) E('div', 'cu-dash', mid, s.note);
+      (s.rows || []).forEach(function (r) {
+        if (Array.isArray(r)) algRow(mid, r);
+        else { E('div', 'cu-cap', mid, r.cap); algRow(mid, r.parts); }
+      });
+      if (s.hint) { var hp = E('p', 'cu-hint', c); arrowIcon(hp); E('span', '', hp, s.hint); }
+      if (s.foot) E('p', 'cu-foot', c, s.foot);
+    });
+  }
+
+  /* ---- OLL ---- */
+  function ollSvg(c) {
+    var h = ['<rect class="cu-bg" width="108" height="108" rx="14"/>'], i, x;
+    for (i = 0; i < 9; i++) h.push('<rect class="' + (c.grid[i] ? 'cu-y' : 'cu-n0') + '" x="' + (21 + 23 * (i % 3)) + '" y="' + (21 + 23 * Math.floor(i / 3)) + '" width="20" height="20" rx="3"/>');
+    for (i = 0; i < 3; i++) {
+      x = 21 + 23 * i;
+      h.push('<rect class="' + (c.edges.t[i] ? 'cu-y' : 'cu-e0') + '" x="' + x + '" y="12" width="20" height="6" rx="2"/>');
+      h.push('<rect class="' + (c.edges.b[i] ? 'cu-y' : 'cu-e0') + '" x="' + x + '" y="90" width="20" height="6" rx="2"/>');
+      h.push('<rect class="' + (c.edges.l[i] ? 'cu-y' : 'cu-e0') + '" x="12" y="' + x + '" width="6" height="20" rx="2"/>');
+      h.push('<rect class="' + (c.edges.r[i] ? 'cu-y' : 'cu-e0') + '" x="90" y="' + x + '" width="6" height="20" rx="2"/>');
+    }
+    return h.join('');
+  }
+
+  function oll(host) {
+    D.oll.sections.forEach(function (sec, si) {
+      var cases = D.oll.cases.filter(function (c) { return c.sec === si; });
+      var head = E('div', 'cu-sec s' + si, host); E('span', '', head, sec[0]); E('span', 'r', head, sec[1]);
+      var grid = E('div', 'cu-ogrid', host);
+      cases.forEach(function (c) {
+        var p = E('div', 'cu-ocase vw-panel', grid);
+        FB.svg('svg', { 'class': 'cu-od', viewBox: '0 0 108 108' }, p).innerHTML = ollSvg(c);
+        var b = E('div', 'cu-obody', p); E('div', 'cu-oname', b, c.name);
+        c.lines.forEach(function (l) { algRow(b, l); });
+      });
+    });
+  }
+
+  /* ---- PLL ---- */
+  function head(x1, y1, x2, y2, cls) {
+    var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux;
+    function tri(tx, ty, sx, sy) {
+      return '<polygon class="' + cls + '" points="' + V.r1(tx) + ',' + V.r1(ty) + ' ' + V.r1(tx + sx * -10 + px * -5.5) + ',' + V.r1(ty + sy * -10 + py * -5.5) + ' ' + V.r1(tx + sx * -10 + px * 5.5) + ',' + V.r1(ty + sy * -10 + py * 5.5) + '"/>';
+    }
+    return tri(x2, y2, ux, uy) + tri(x1, y1, -ux, -uy);
+  }
+  function pllSvg(c) {
+    var h = [], i, b = c.bars, xs = [10.84, 36.04, 61.24];
+    for (i = 0; i < 3; i++) {
+      h.push('<rect x="' + xs[i] + '" y="0" width="23.5" height="5" rx="2" fill="' + BARS[b.t[i]] + '"/>');
+      h.push('<rect x="90.6" y="' + xs[i] + '" width="5" height="23.5" rx="2" fill="' + BARS[b.r[i]] + '"/>');
+      h.push('<rect x="' + xs[i] + '" y="90.6" width="23.5" height="5" rx="2" fill="' + BARS[b.b[i]] + '"/>');
+      h.push('<rect x="0" y="' + xs[i] + '" width="5" height="23.5" rx="2" fill="' + BARS[b.l[i]] + '"/>');
+    }
+    h.push('<g transform="translate(10,10) scale(0.84)"><rect class="cu-bg" x="-2" y="-2" width="94" height="94" rx="8"/>');
+    for (i = 0; i < 9; i++) h.push('<rect class="cu-y" x="' + (1 + 30 * (i % 3)) + '" y="' + (1 + 30 * Math.floor(i / 3)) + '" width="28" height="28" rx="5"/>');
+    c.arrows.forEach(function (a) { h.push('<line class="cu-cas" x1="' + a[1] + '" y1="' + a[2] + '" x2="' + a[3] + '" y2="' + a[4] + '"/>' + head(a[1], a[2], a[3], a[4], 'cu-cas')); });
+    c.arrows.forEach(function (a) { h.push('<line class="cu-ar ' + a[0] + '" x1="' + a[1] + '" y1="' + a[2] + '" x2="' + a[3] + '" y2="' + a[4] + '"/>' + head(a[1], a[2], a[3], a[4], 'cu-ah ' + a[0])); });
+    h.push('</g>');
+    return h.join('');
+  }
+  function pll(host) {
+    D.pll.sections.forEach(function (sec, si) {
+      var head = E('div', 'cu-sec s' + si, host); E('span', '', head, sec[0]); E('span', 'r', head, sec[1]);
+      var grid = E('div', 'cu-pgrid', host);
+      D.pll.cases.filter(function (c) { return c.sec === si; }).forEach(function (c) {
+        var p = E('div', 'cu-pcase vw-panel', grid); p.style.height = c.h + 'px';
+        var d = E('div', 'cu-pd', p); if (c.h < 130) d.style.top = '5px';
+        FB.svg('svg', { viewBox: '0 0 96 96', 'class': 'cu-psvg' }, d).innerHTML = pllSvg(c);
+        E('span', 'cu-front', d, String(c.front).replace(/\s*▼/, ''));
+        var b = E('div', 'cu-pbody', p);
+        E('div', 'cu-oname', b, c.name); E('span', 'cu-tag', b, c.tag); E('div', 'cu-desc', b, c.desc);
+        c.lines.forEach(function (l) { algRow(b, l); });
+      });
+    });
+  }
+
+  V.define('cube', 'CUBE CORNER', function (sh, theme) {
+    var body = sh.body, host = E('div', 'cu-host', body);
+    var tabs = V.segment(body, 'cu-tabs', PAGES, page, function (v) { setPage(v, true); });
+    function setPage(v, save) {
+      page = v; tabs.set(v); sh.title(TITLES[v]);
+      host.className = 'cu-host p-' + v; host.textContent = '';
+      (v === 'beginner' ? beginner : v === 'oll' ? oll : pll)(host);
+      if (save) { try { localStorage.setItem('flightboard.cubepage', v); } catch (e) { /* private mode */ } }
+    }
+    setPage(page, false);
+    return { render: function () { if (FB.cubePage !== page) { FB.cubePage = page; } }, show: function () { tabs.set(page); } };
+  });
+})();
