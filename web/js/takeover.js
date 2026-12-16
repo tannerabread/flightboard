@@ -89,7 +89,7 @@
 
   function details(a) {
     if (a.kind === 'iss') {
-      return { who: 'International Space Station', sub: 'is passing over you', i0: 'ISS · Space Station', i1: 'Crew of 7 · 250 miles up', i2: a.from + ' → ' + a.to,
+      return { who: 'International Space Station', sub: 'is passing over you', i0: 'ISS · Space Station', i1: a.altitude_mi ? FB.fmt.int(a.altitude_mi) + ' miles up' : '', i2: a.from + ' → ' + a.to,
         rows: [['ALTITUDE', a.altitude_mi ? FB.fmt.int(a.altitude_mi) + 'mi' : '—'], ['SPEED', a.speed_mph ? FB.fmt.int(a.speed_mph) + 'mph' : '—'], ['PEAKS AT', a.max_elevation + '°']] };
     }
     var d = FB.describe(a.aircraft || {});
