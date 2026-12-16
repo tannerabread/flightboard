@@ -1,10 +1,11 @@
-"""adsb.lol client: fetch aircraft near a point and normalise them."""
+"""adsb.fi open data client: fetch aircraft near a point and normalise them."""
 import math
 
 from . import aircraft_types, geo
 from .httpclient import get_json
 
-BASE_URL = "https://api.adsb.lol/v2/point"
+BASE_URL = "https://opendata.adsb.fi/api/v2"
+MAX_RADIUS_NM = 250  # adsb.fi caps the search radius
 
 
 def _num(v):
@@ -19,7 +20,7 @@ def _rounded(v):
 
 
 def normalise(raw, home_lat, home_lon, min_altitude_ft):
-    """Turn one raw adsb.lol record into (distance_mi, Aircraft) or None if ineligible."""
+    """Turn one raw feed record into (distance_mi, Aircraft) or None if ineligible."""
     if not isinstance(raw, dict):
         return None
     hex_id = raw.get("hex")
@@ -74,7 +75,9 @@ def normalise(raw, home_lat, home_lon, min_altitude_ft):
 
 def select_aircraft(payload, home_lat, home_lon, min_altitude_ft):
     """Normalise and filter a raw payload; result sorted closest first."""
-    records = payload.get("ac") if isinstance(payload, dict) else None
+    records = None
+    if isinstance(payload, dict):  # adsb.fi says "aircraft"; ADSBx-style feeds such as adsb.lol say "ac"
+        records = payload.get("aircraft", payload.get("ac"))
     if not isinstance(records, list):
         raise ValueError("unexpected response shape")
     found = []
@@ -92,6 +95,6 @@ class Feed:
 
     def fetch(self, lat, lon, range_mi, min_altitude_ft):
         """Return eligible aircraft sorted by distance. Raises HttpError/ValueError."""
-        radius_nm = max(1, int(round(geo.mi_to_nm(range_mi))))
-        url = f"{BASE_URL}/{lat:.4f}/{lon:.4f}/{radius_nm}"
+        radius_nm = min(MAX_RADIUS_NM, max(1, int(round(geo.mi_to_nm(range_mi)))))
+        url = f"{BASE_URL}/lat/{lat:.4f}/lon/{lon:.4f}/dist/{radius_nm}"
         return select_aircraft(self._get(url), lat, lon, min_altitude_ft)

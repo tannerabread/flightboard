@@ -6,7 +6,7 @@ route, and serves everything as JSON plus a static web UI from `web/`.
 
 Python 3.11+, standard library only. No `pip install` needed.
 
-Data sources: [adsb.lol](https://api.adsb.lol) (aircraft), [adsbdb](https://api.adsbdb.com)
+Data sources: [adsb.fi open data](https://github.com/adsbfi/opendata) (aircraft; personal, non-commercial use, 1 request/second), [adsbdb](https://api.adsbdb.com)
 (route by callsign only), and [ipwho.is](https://ipwho.is) (location by IP, only
 when no coordinates are configured).
 
@@ -27,7 +27,7 @@ Tests: `python3 -m unittest discover -s tests -v`
 | `latitude`, `longitude` | `null` | Home position. If both are set they are used; otherwise the location is looked up by IP once at startup (retrying with backoff). |
 | `range_mi` | `25` | Search radius, statute miles. |
 | `min_altitude_ft` | `500` | Ignore aircraft below this altitude. Aircraft on the ground are always ignored. |
-| `poll_seconds` | `10` | Seconds between adsb.lol polls. |
+| `poll_seconds` | `10` | Seconds between aircraft polls (adsb.fi allows 1 request/second). |
 | `port` | `8080` | Listen port. |
 
 ## API

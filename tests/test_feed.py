@@ -105,10 +105,21 @@ class FeedTests(unittest.TestCase):
 
         def fake(url):
             urls.append(url)
-            return {"ac": [ac("a", 3)]}
+            return {"aircraft": [ac("a", 3)]}
 
         got = Feed(fake).fetch(33.6407, -84.4277, 25, 500)
-        self.assertEqual(urls, ["https://api.adsb.lol/v2/point/33.6407/-84.4277/22"])
+        self.assertEqual(urls, ["https://opendata.adsb.fi/api/v2/lat/33.6407/lon/-84.4277/dist/22"])
+        self.assertEqual(len(got), 1)
+
+    def test_accepts_ac_key_and_caps_radius(self):
+        urls = []
+
+        def fake(url):
+            urls.append(url)
+            return {"ac": [ac("a", 3)]}
+
+        got = Feed(fake).fetch(1, 2, 1000, 500)
+        self.assertTrue(urls[0].endswith("/dist/250"))
         self.assertEqual(len(got), 1)
 
     def test_fetch_propagates_errors(self):
