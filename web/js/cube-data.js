@@ -7,7 +7,7 @@
 
    OLL cases: grid = the 3x3 top (1 = yellow), edges = the yellow-or-not side bars (t/r/b/l, 3 each).
    PLL cases: bars = the coloured side bars (G green, O orange, B blue, R red; t/r/b/l, 3 each, top is all yellow),
-              arrows = [colour c|v, x1, y1, x2, y2] on a 0..90 grid (one cell = 30). The algorithms and diagrams were
+              arrows = [colour c|v, x1, y1, x2, y2, "one"?] ("one" = head at x2,y2 only, for a 3-cycle; otherwise a double-headed swap) on a 0..90 grid (one cell = 30). The algorithms and diagrams were
               verified in a cube simulator: copy, do not "fix". */
 (function () {
   'use strict';
@@ -41,8 +41,8 @@
     cases: [
       {"h": 160, "bars": {"t": ["B", "B", "O"], "r": ["G", "R", "B"], "b": ["G", "G", "O"], "l": ["R", "O", "R"]}, "arrows": [["v", 75.0, 69.0, 75.0, 21.0], ["c", 21.0, 45.0, 69.0, 45.0]], "front": "FRONT ▼", "name": "T perm", "tag": "T-PERM", "desc": "headlights on the left · ignore the edges", "lines": [[["sexy", "(R U R' U')", "sexy"], "R' F R2 U' R'"], ["U'", ["grp", "(R U R')"], "F'"]], "sec": 0},
       {"h": 160, "bars": {"t": ["G", "R", "B"], "r": ["O", "O", "R"], "b": ["G", "G", "B"], "l": ["O", "B", "R"]}, "arrows": [["v", 70.8, 70.8, 19.2, 19.2], ["c", 40.8, 19.2, 19.2, 40.8]], "front": "FRONT ▼", "name": "Diagonal", "tag": "Y-PERM", "desc": "no headlights anywhere", "lines": [["F", ["grp", "(R U' R' U')"], ["grp", "(R U R')"], "F'"], [["sexy", "(R U R' U')", "sexy"], ["sledge", "(R' F R F')", "sledge"]]], "sec": 0},
-      {"h": 118, "bars": {"t": ["B", "B", "B"], "r": ["O", "R", "O"], "b": ["G", "O", "G"], "l": ["R", "G", "R"]}, "arrows": [["c", 49.2, 70.8, 70.8, 49.2], ["c", 69.0, 45.0, 21.0, 45.0], ["c", 19.2, 49.2, 40.8, 70.8]], "front": "FRONT ▼", "name": "Ua", "tag": "3-CYCLE", "desc": "solved side at back", "lines": [["R U' R U R U R U' R' U' R2"]], "sec": 1},
-      {"h": 118, "bars": {"t": ["B", "B", "B"], "r": ["O", "G", "O"], "b": ["G", "R", "G"], "l": ["R", "O", "R"]}, "arrows": [["c", 40.8, 70.8, 19.2, 49.2], ["c", 21.0, 45.0, 69.0, 45.0], ["c", 70.8, 49.2, 49.2, 70.8]], "front": "FRONT ▼", "name": "Ub", "tag": "3-CYCLE", "desc": "solved side at back · reverse of Ua", "lines": [["R2 U", ["grp", "(R U R')"], "U' R' U' R' U R'"]], "sec": 1},
+      {"h": 118, "bars": {"t": ["B", "B", "B"], "r": ["O", "R", "O"], "b": ["G", "O", "G"], "l": ["R", "G", "R"]}, "arrows": [["c", 49.2, 70.8, 70.8, 49.2, "one"], ["c", 69.0, 45.0, 21.0, 45.0, "one"], ["c", 19.2, 49.2, 40.8, 70.8, "one"]], "front": "FRONT ▼", "name": "Ua", "tag": "3-CYCLE", "desc": "solved side at back", "lines": [["R U' R U R U R U' R' U' R2"]], "sec": 1},
+      {"h": 118, "bars": {"t": ["B", "B", "B"], "r": ["O", "G", "O"], "b": ["G", "R", "G"], "l": ["R", "O", "R"]}, "arrows": [["c", 40.8, 70.8, 19.2, 49.2, "one"], ["c", 21.0, 45.0, 69.0, 45.0, "one"], ["c", 70.8, 49.2, 49.2, 70.8, "one"]], "front": "FRONT ▼", "name": "Ub", "tag": "3-CYCLE", "desc": "solved side at back · reverse of Ua", "lines": [["R2 U", ["grp", "(R U R')"], "U' R' U' R' U R'"]], "sec": 1},
       {"h": 118, "bars": {"t": ["B", "G", "B"], "r": ["O", "R", "O"], "b": ["G", "B", "G"], "l": ["R", "O", "R"]}, "arrows": [["c", 45.0, 69.0, 45.0, 21.0], ["c", 21.0, 45.0, 69.0, 45.0]], "front": "FRONT ▼", "name": "H", "tag": "2 SWAPS", "desc": "no solved side · opposite edges swap", "lines": [["M2 U M2 U2 M2 U M2"]], "sec": 1},
       {"h": 118, "bars": {"t": ["B", "O", "B"], "r": ["O", "B", "O"], "b": ["G", "R", "G"], "l": ["R", "G", "R"]}, "arrows": [["c", 40.8, 70.8, 19.2, 49.2], ["c", 70.8, 40.8, 49.2, 19.2]], "front": "FRONT ▼", "name": "Z", "tag": "2 SWAPS", "desc": "no solved side · neighbours swap in pairs", "lines": [["M' U M2 U M2 U M' U2 M2 U'"]], "sec": 1}
     ]

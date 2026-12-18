@@ -79,12 +79,12 @@
   }
 
   /* ---- PLL ---- */
-  function head(x1, y1, x2, y2, cls) {
+  function head(x1, y1, x2, y2, cls, oneWay) {
     var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux;
     function tri(tx, ty, sx, sy) {
       return '<polygon class="' + cls + '" points="' + V.r1(tx) + ',' + V.r1(ty) + ' ' + V.r1(tx + sx * -10 + px * -5.5) + ',' + V.r1(ty + sy * -10 + py * -5.5) + ' ' + V.r1(tx + sx * -10 + px * 5.5) + ',' + V.r1(ty + sy * -10 + py * 5.5) + '"/>';
     }
-    return tri(x2, y2, ux, uy) + tri(x1, y1, -ux, -uy);
+    return tri(x2, y2, ux, uy) + (oneWay ? '' : tri(x1, y1, -ux, -uy));
   }
   function pllSvg(c) {
     var h = [], i, b = c.bars, xs = [10.84, 36.04, 61.24];
@@ -96,8 +96,8 @@
     }
     h.push('<g transform="translate(10,10) scale(0.84)"><rect class="cu-bg" x="-2" y="-2" width="94" height="94" rx="8"/>');
     for (i = 0; i < 9; i++) h.push('<rect class="cu-y" x="' + (1 + 30 * (i % 3)) + '" y="' + (1 + 30 * Math.floor(i / 3)) + '" width="28" height="28" rx="5"/>');
-    c.arrows.forEach(function (a) { h.push('<line class="cu-cas" x1="' + a[1] + '" y1="' + a[2] + '" x2="' + a[3] + '" y2="' + a[4] + '"/>' + head(a[1], a[2], a[3], a[4], 'cu-cas')); });
-    c.arrows.forEach(function (a) { h.push('<line class="cu-ar ' + a[0] + '" x1="' + a[1] + '" y1="' + a[2] + '" x2="' + a[3] + '" y2="' + a[4] + '"/>' + head(a[1], a[2], a[3], a[4], 'cu-ah ' + a[0])); });
+    c.arrows.forEach(function (a) { h.push('<line class="cu-cas" x1="' + a[1] + '" y1="' + a[2] + '" x2="' + a[3] + '" y2="' + a[4] + '"/>' + head(a[1], a[2], a[3], a[4], 'cu-cas', a[5] === 'one')); });
+    c.arrows.forEach(function (a) { h.push('<line class="cu-ar ' + a[0] + '" x1="' + a[1] + '" y1="' + a[2] + '" x2="' + a[3] + '" y2="' + a[4] + '"/>' + head(a[1], a[2], a[3], a[4], 'cu-ah ' + a[0], a[5] === 'one')); });
     h.push('</g>');
     return h.join('');
   }
