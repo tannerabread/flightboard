@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var FB = window.FB, E = FB.el, V = FB.vx;
-  var ROWS = 10;
+  var MAX_ROWS = 60;   // the list scrolls; this only caps how many rows are built
   var RANGES = [{ v: 10, label: '10' }, { v: 25, label: '25' }, { v: 50, label: '50' }];
 
   V.define('nearby', { splitflap: 'IN THE AREA', card: 'IN THE AREA', radar: 'IN THE AREA', ace: 'EVERYTHING NEARBY' }, function (sh, theme) {
@@ -21,6 +21,42 @@
       : [['FLIGHT', 0], ['ROUTE', 1], ['ALT', 2], ['AWAY', 3]];
     cols.forEach(function (c) { E('span', 'c' + c[1], head, c[0]); });
     var list = E('div', 'nb-list', body);
+    var more = E('button', 'nb-more', body); more.type = 'button'; more.hidden = true;
+    more.addEventListener('click', function () {   // fallback to dragging: one tap = one page further (or back to the top)
+      var atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
+      scrollTo(atEnd ? 0 : list.scrollTop + list.clientHeight - 40);
+    });
+    list.addEventListener('scroll', updateMore);
+
+    /* Drag to scroll. The page turns off native touch scrolling (touch-action: none) and the stage captures the
+       pointer for view swipes, so the list follows the finger itself. A mostly-vertical drag scrolls; the stage
+       only changes view on a mostly-horizontal swipe, so the two never fight. */
+    var drag = null;
+    list.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { id: e.pointerId, y: e.clientY, x: e.clientX, top: list.scrollTop, on: false };
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      var dy = e.clientY - drag.y, dx = e.clientX - drag.x;
+      var k = list.getBoundingClientRect().height / list.offsetHeight || 1;   // stage is scaled to the screen
+      if (!drag.on && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) drag.on = true;
+      if (drag.on) list.scrollTop = drag.top - dy / k;
+    });
+    function endDrag(e) { if (drag && drag.id === e.pointerId) drag = null; }
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    function scrollTo(y) {
+      if (typeof list.scrollTo === 'function') list.scrollTo({ top: y, behavior: 'smooth' }); else list.scrollTop = y;
+    }
+    function updateMore() {
+      var rows = list.children, h = list.clientHeight, top = list.scrollTop, below = 0;
+      for (var i = 0; i < rows.length; i++) if (rows[i].offsetTop + rows[i].offsetHeight / 2 > top + h) below++;
+      var scrollable = list.scrollHeight > h + 2;
+      more.hidden = !scrollable;
+      if (scrollable) more.textContent = below ? '↓ ' + below + ' more' : '↑ back to top';
+    }
     empty = V.el(body, 'nb-empty', 'Skies are quiet');
 
     function tiles(parent, text, n) {
@@ -51,7 +87,7 @@
       render: function (m) {
         var range = FB.getRange(), items = V.inRange(m, range);
         seg.set(range);
-        var shown = items.slice(0, ROWS);
+        var shown = items.slice(0, MAX_ROWS);
         var n = items.length;
         sh.sub(m.mode === 'aircraft' || n ? n + ' aircraft within ' + range + ' mi' : 'No aircraft within ' + range + ' mi');
         var sig = range + '|' + shown.map(function (d) {
@@ -62,8 +98,11 @@
         else if (n === 0) empty.textContent = 'Skies are quiet';
         if (sig !== last) {
           last = sig;
+          var keep = list.scrollTop;
           list.textContent = '';
           shown.forEach(makeRow);
+          list.scrollTop = keep;   // a data refresh must not jump the list back to the top
+          updateMore();
         }
         if (svg) V.planeMap(svg, { size: 456, range: range, theme: theme, list: items, iconScale: range > 25 ? 0.85 : 1 });
       }
