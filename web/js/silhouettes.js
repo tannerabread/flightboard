@@ -1,7 +1,7 @@
 /* Hand-drawn aircraft silhouettes.
    Side views (nose to the right) share one 398x120 viewBox so they swap freely;
    top-view icons (nose along +x, ~26 units across) are used on maps and the radar.
-   Colours come from CSS variables (see css/silhouette.css) so each theme tints them. */
+   Colors come from CSS variables (see css/silhouette.css) so each theme tints them. */
 (function () {
   'use strict';
   var FB = window.FB = window.FB || {};

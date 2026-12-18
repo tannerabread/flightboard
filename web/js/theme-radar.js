@@ -85,7 +85,7 @@
     setText(t1, FB.upper(label)); setText(t2, dtxt);
     if (hi) {
       var right = x < CX + 100;
-      // below the centre the HOME caption and ring labels live to the right: put the text underneath instead
+      // below the center the HOME caption and ring labels live to the right: put the text underneath instead
       var low = y > CY - 10 && Math.hypot(x - CX, y - CY) < 120, dy = low ? 24 : -22;
       t1.setAttribute('x', right ? 26 : -26); t1.setAttribute('y', dy); t2.setAttribute('x', right ? 26 : -26); t2.setAttribute('y', dy + 17);
       t1.setAttribute('text-anchor', right ? 'start' : 'end'); t2.setAttribute('text-anchor', right ? 'start' : 'end');

@@ -1,5 +1,5 @@
 /* Sky profile: a side-on cross-section. x = east-west offset from home, y = altitude (0-45,000 ft).
-   Planes face the way they are travelling; the nearest is highlighted. */
+   Planes face the way they are traveling; the nearest is highlighted. */
 (function () {
   'use strict';
   var FB = window.FB, E = FB.el, V = FB.vx;

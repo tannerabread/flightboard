@@ -65,7 +65,7 @@
 .th-card .nrow .aw { right: 20px; top: 61px; font: 13px/1 var(--mono); letter-spacing: 2px; color: var(--c-dim); }
 .th-card .nextp .none { left: 0; top: 130px; width: 100%; text-align: center; font-size: 18px; color: var(--c-dim); }
 
-/* map colours */
+/* map colors */
 .th-card .map .m-land { fill: #1a2658; stroke: #34478f; stroke-width: 1.4; }
 .th-card .map .m-done { stroke: var(--c-cyan); stroke-width: 4.5; }
 .th-card .map .m-todo { stroke: var(--c-violet); stroke-width: 3.5; stroke-dasharray: 8 7; }

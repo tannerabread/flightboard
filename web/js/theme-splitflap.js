@@ -4,7 +4,7 @@
   var FB = window.FB, E = FB.el, setText = FB.setText;
   var T = FB.themes.splitflap = {};
   var PRESET = { A: { w: 46, gap: 4, fs: 58 }, B: { w: 30, gap: 3, fs: 36 }, C: { w: 23, gap: 3, fs: 28 }, D: { w: 22, gap: 3, fs: 24 } };
-  var STAGGER = 34;   // ms between neighbouring tiles
+  var STAGGER = 34;   // ms between neighboring tiles
   var root, els = {}, map, lastId = null, lastMode = null, clockStr = '';
   var rows = [];      // every FlapRow, so the clock/idle rows can be driven the same way
 

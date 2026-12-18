@@ -84,7 +84,7 @@
     var availW = Math.max(10, W - pad.l - pad.r), availH = Math.max(10, H - pad.t - pad.b);
     var kx = Math.max(0.3, Math.cos(Math.max(-75, Math.min(75, cLat)) * Math.PI / 180));
     var wDeg = (maxLon - minLon) * kx, hDeg = maxLat - minLat;
-    if (!route) {   // regional view centred on the aircraft
+    if (!route) {   // regional view centered on the aircraft
       hDeg = REGION_H_DEG; wDeg = hDeg * availW / availH;
     } else {
       wDeg = Math.max(wDeg, MIN_W_DEG * kx); hDeg = Math.max(hDeg, MIN_H_DEG);
