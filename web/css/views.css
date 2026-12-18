@@ -514,3 +514,7 @@
 .th-ace .p-beginner .cu-card.low { height: 200px; } .th-ace .p-beginner .cu-card.top { height: 238px; }
 .th-ace .p-beginner .cu-pics { gap: 2px; }
 .th-ace .p-beginner .cu-pic figcaption { line-height: 13px; }
+
+/* beginner sentences read better in a proportional font, even in the mono themes (moves and headings stay mono) */
+.p-beginner .cu-goal, .p-beginner .cu-foot, .p-beginner .cu-cap, .p-beginner .cu-pic figcaption, .cu-intro span { font-family: var(--sans); }
+.cu-card .cu-name { min-width: 0; }

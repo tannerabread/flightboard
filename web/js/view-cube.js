@@ -67,6 +67,34 @@
     });
   }
 
+  /* Shrink a beginner card's text until it fits. Fonts differ by machine (DejaVu Sans Mono on the Pi, Menlo on a
+     Mac, something narrower elsewhere), so fixed sizes that fit one browser can clip in another. Runs only while
+     the card is visible, because a hidden card measures 0. */
+  var FIT_SEL = '.cu-goal, .cu-foot, .cu-cap, .cu-name, .cu-pic figcaption, .cu-row, .cu-lab';
+  function overflows(card) {
+    var body = card.querySelector('.cu-body'), name = card.querySelector('.cu-name');
+    return body.scrollHeight > body.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1 ||
+      (name && name.scrollWidth > name.clientWidth + 1) ||
+      [].some.call(card.querySelectorAll('.cu-row'), function (r) { return r.scrollWidth > r.clientWidth + 1; });
+  }
+  function fitBeginner(host) {
+    if (!host.offsetWidth) return;
+    [].forEach.call(host.querySelectorAll('.cu-card, .cu-intro'), function (card) {
+      var els = [].slice.call(card.querySelectorAll(FIT_SEL));
+      if (card.classList.contains('cu-intro')) els = [card];
+      els.forEach(function (el) {          // remember each element's own CSS size once, then work from that
+        if (!el._fs) { el.style.fontSize = ''; el.style.lineHeight = ''; var cs = getComputedStyle(el); el._fs = parseFloat(cs.fontSize); el._lh = parseFloat(cs.lineHeight) || el._fs * 1.2; }
+      });
+      var fits = card.classList.contains('cu-intro')
+        ? function () { return card.scrollHeight <= card.clientHeight + 1 && card.offsetHeight <= 44; }
+        : function () { return !overflows(card); };
+      for (var k = 1; k >= 0.7; k -= 0.04) {
+        els.forEach(function (el) { el.style.fontSize = (el._fs * k).toFixed(2) + 'px'; el.style.lineHeight = (el._lh * k).toFixed(2) + 'px'; });
+        if (fits()) break;
+      }
+    });
+  }
+
   /* ---- OLL ---- */
   function ollSvg(c) {
     var h = ['<rect class="cu-bg" width="108" height="108" rx="14"/>'], i, x;
@@ -137,14 +165,19 @@
   V.define('cube', 'CUBE CORNER', function (sh, theme) {
     var body = sh.body, host = E('div', 'cu-host', body);
     var tabs = V.segment(body, 'cu-tabs', PAGES, page, function (v) { setPage(v, true); });
-    var shown = null;   // page this theme's copy last drew; `page` is shared by all four themes
+    var shown = null;
+    function refit() {
+      requestAnimationFrame(function () { if (page === 'beginner') fitBeginner(host); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (page === 'beginner') fitBeginner(host); });
+    }   // page this theme's copy last drew; `page` is shared by all four themes
     function setPage(v, save) {
       page = shown = v; tabs.set(v); sh.title(TITLES[v]);
       host.className = 'cu-host p-' + v; host.textContent = '';
       (v === 'beginner' ? beginner : v === 'oll' ? oll : pll)(host);
+      if (v === 'beginner') refit();
       if (save) { try { localStorage.setItem('flightboard.cubepage', v); } catch (e) { /* private mode */ } }
     }
     setPage(page, false);
-    return { render: function () { if (FB.cubePage !== page) { FB.cubePage = page; } }, show: function () { if (shown !== page) setPage(page, false); else tabs.set(page); } };
+    return { render: function () { if (FB.cubePage !== page) { FB.cubePage = page; } }, show: function () { if (shown !== page) setPage(page, false); else { tabs.set(page); if (page === 'beginner') refit(); } } };
   });
 })();
