@@ -417,25 +417,35 @@
 .th-ace .cu-lab { color: #8e1f17 !important; }
 .th-sf .cu-chip.k-grp { background: #181818; }
 /* beginner */
-.p-beginner { display: flex; flex-wrap: wrap; gap: 10px 12px; }
-.cu-card { position: relative !important; display: flex; flex-direction: column; padding: 16px; }
-.cu-ch { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.cu-n { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--accent); color: #031018; font: bold 16px/28px var(--sans); text-align: center; }
-.th-sf .cu-n { background: #ffb627; color: #0e0e0e; } .th-rd .cu-n { background: #5dff9d; color: #031009; } .th-ace .cu-n { background: #d8362b; color: #fffdf5; border: 3px solid #1b1b1b; line-height: 22px; }
-.cu-name { font: bold 16px/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.th-rd .cu-name, .th-sf .cu-name { font-family: var(--mono); }
-.cu-goal { font-size: 13px; line-height: 17px; color: var(--soft); margin-bottom: 12px; }
-.th-ace .cu-goal { color: #1b1b1b; }
-.cu-mid { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.cu-dash { border: 1.5px dashed var(--dim); border-radius: 12px; padding: 18px 8px; text-align: center; font-size: 15px; color: var(--soft); line-height: 21px; }
-.cu-cap { font: 13px/1 var(--mono); letter-spacing: 1.2px; color: var(--dim); margin-bottom: -2px; }
-.cu-hint, .cu-foot { font-size: 13px; line-height: 15px; color: var(--soft); }
-.cu-hint { display: flex; gap: 6px; align-items: flex-start; } .cu-hint span { display: block; }
-.cu-foot { margin-top: 6px; color: var(--dim); }
-.th-ace .cu-hint, .th-ace .cu-foot { color: #1b1b1b; }
-.cu-rep { flex: none; width: 13px; height: 13px; margin-top: 1px; stroke: var(--accent2); fill: var(--accent2); }
-.th-ace .cu-rep { stroke: #d8362b; fill: #d8362b; }
-.p-beginner .cu-row { font-size: 17px; }
+.p-beginner { display: flex; flex-wrap: wrap; gap: 8px; top: 68px; }
+.cu-intro { position: relative !important; width: 992px; padding: 3px 12px; font-size: 13px; line-height: 16px; color: var(--soft); border-radius: 10px; }
+.cu-intro b { color: var(--accent); letter-spacing: 1.5px; margin-right: 8px; font-size: 12px; }
+.th-ace .cu-intro { color: #1b1b1b; }
+.cu-card { position: relative !important; display: flex; flex-direction: column; padding: 9px 12px 8px; }
+.cu-card.top { height: 244px; } .cu-card.low { height: 202px; }
+.cu-ch { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.cu-n { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--accent); color: #031018; font: bold 14px/24px var(--sans); text-align: center; }
+.th-sf .cu-n { background: #ffb627; color: #0e0e0e; } .th-rd .cu-n { background: #5dff9d; color: #031009; } .th-ace .cu-n { background: #d8362b; color: #fffdf5; border: 3px solid #1b1b1b; line-height: 18px; }
+.cu-name { font: bold 15px/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-rd .cu-name, .th-sf .cu-name { font-family: var(--mono); font-size: 14px; }
+.cu-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.cu-goal { font-size: 13px; line-height: 16px; color: var(--soft); }
+.th-ace .cu-goal, .th-ace .cu-foot { color: #1b1b1b; }
+.cu-cap { font-size: 13px; line-height: 14px; color: var(--dim); margin-bottom: -2px; }
+.cu-foot { font-size: 13px; line-height: 15px; color: var(--dim); margin-top: auto; }
+.th-ace .cu-cap { color: #4a4a4a; }
+.p-beginner .cu-row { font-size: 16px; line-height: 26px; min-height: 26px; gap: 6px; }
+.p-beginner .cu-chip { height: 26px; padding: 0 5px; border-radius: 8px; }
+.p-beginner .cu-lab { top: 26px; font-size: 12px; }
+.p-beginner .cu-row.has-lab { margin-bottom: 13px; }
+.cu-pics { display: flex; justify-content: space-between; gap: 6px; align-items: flex-start; }
+.cu-pic { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.cu-pic figcaption { font-size: 13px; line-height: 14px; color: var(--soft); }
+.th-ace .cu-pic figcaption { color: #1b1b1b; }
+.cu-pic.fl { float: right; margin: 0 0 2px 8px; }
+.cu-mini { display: block; }
+.cu-fr { fill: var(--dim); } .th-ace .cu-fr { fill: #1b1b1b; }
+.cu-w { fill: #f2f2f2; }
 /* sections */
 .cu-sec { display: flex; justify-content: space-between; font: bold 13px/18px var(--mono); letter-spacing: 2px; color: var(--soft); margin: 0 4px 4px; }
 .cu-sec .r { font-weight: normal; color: var(--dim); }
@@ -491,3 +501,16 @@
 .cu-pcase.short .cu-pd { width: 84px; left: 26px; }
 .cu-pcase.short .cu-psvg { width: 84px; height: 84px; }
 .cu-pcase.short .cu-front { margin-top: 5px; }
+/* beginner text in Flying Ace: regular weight keeps the long sentences inside the cards (headings and moves stay bold) */
+.th-ace .p-beginner .cu-goal, .th-ace .p-beginner .cu-foot, .th-ace .p-beginner .cu-cap, .th-ace .cu-pic figcaption, .th-ace .cu-intro span { font-weight: 500; }
+.cu-w { stroke: #8a8a8a; stroke-width: 1; }
+.th-ace .cu-w { fill: #fff; stroke: #1b1b1b; stroke-width: 1.5; }
+
+.th-rd .view-cube .vw-title { font-size: 24px; line-height: 30px; }
+.th-ace .p-beginner .cu-card { padding: 7px 10px 6px; }
+.th-ace .p-beginner .cu-ch { margin-bottom: 2px; }
+.th-rd.view-cube .vw-title { font-size: 24px; line-height: 30px; }
+.th-ace.view-cube .vw-title { font-size: 24px; line-height: 30px; }
+.th-ace .p-beginner .cu-card.low { height: 200px; } .th-ace .p-beginner .cu-card.top { height: 238px; }
+.th-ace .p-beginner .cu-pics { gap: 2px; }
+.th-ace .p-beginner .cu-pic figcaption { line-height: 13px; }

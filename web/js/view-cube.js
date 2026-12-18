@@ -25,36 +25,53 @@
     return row;
   }
 
-  function arrowIcon(parent) {
-    var s = FB.svg('svg', { 'class': 'cu-rep', viewBox: '0 0 14 14' }, parent);
-    FB.svg('path', { d: 'M11.5,7 A4.5,4.5 0 1 1 7,2.5', fill: 'none', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, s);
-    FB.svg('path', { d: 'M7,0.2 L10.2,2.6 L7,5 Z', stroke: 'none' }, s);
+  /* ---- beginner ---- */
+  var PIC_H = 50;   // px height of the small pictures
+  function miniSvg(pic, parent) {
+    var inner, vb, tri;
+    if (pic.bars) { inner = pllSvg({ bars: pic.bars, arrows: pic.arrows || [] }); vb = [0, 0, 96, 106]; tri = [48, 99]; }
+    else if (pic.edges) { inner = ollSvg(pic); vb = [8, 8, 92, 100]; tri = [54, 99]; }
+    else { inner = ollSvg(pic); vb = [16, 16, 76, 88]; tri = [54, 92]; }
+    var w = Math.round(PIC_H * vb[2] / vb[3]);
+    var svg = FB.svg('svg', { viewBox: vb.join(' '), width: w, height: PIC_H, 'class': 'cu-mini' }, parent);
+    svg.innerHTML = inner + '<polygon class="cu-fr" points="' + (tri[0] - 5) + ',' + tri[1] + ' ' + (tri[0] + 5) + ',' + tri[1] + ' ' + tri[0] + ',' + (tri[1] + 6) + '"/>';
+    return w;
+  }
+  function pictureEl(parent, pic) {
+    var el = E('figure', 'cu-pic', parent), w = miniSvg(pic, el);
+    parent = parent.classList.contains('cu-pics') ? parent : { className: '' };
+    var cap = E('figcaption', '', el, pic.label);
+    cap.style.maxWidth = (parent.className === 'cu-pics' ? 112 : 92) + 'px';
+    return el;
   }
 
-  /* ---- beginner ---- */
-  var BW = [190, 214, 326, 226, 300, 336, 332];
   function beginner(host) {
-    D.beginner.forEach(function (s, i) {
-      var c = E('div', 'cu-card vw-panel', host); c.style.width = BW[i] + 'px'; c.style.height = (i < 4 ? 238 : 214) + 'px';
-      if (i === 4) c.style.marginTop = '0';
+    var B = D.beginner;
+    var intro = E('div', 'cu-intro vw-panel', host);
+    E('b', '', intro, B.intro[0]); E('span', '', intro, B.intro[1]);
+    B.steps.forEach(function (s, i) {
+      var c = E('div', 'cu-card vw-panel ' + (i < 4 ? 'top' : 'low'), host); c.style.width = s.w + 'px';
       var h = E('div', 'cu-ch', c); E('b', 'cu-n', h, String(s.n)); E('span', 'cu-name', h, s.title);
-      E('p', 'cu-goal', c, s.goal);
-      var mid = E('div', 'cu-mid', c);
-      if (s.note) E('div', 'cu-dash', mid, s.note);
-      (s.rows || []).forEach(function (r) {
-        if (Array.isArray(r)) algRow(mid, r);
-        else { E('div', 'cu-cap', mid, r.cap); algRow(mid, r.parts); }
+      var body = E('div', 'cu-body', c);
+      s.blocks.forEach(function (bl) {
+        if (bl.t === 'p') {
+          var p = E('p', 'cu-goal', body);
+          if (bl.pic) { var f = pictureEl(p, bl.pic); f.classList.add('fl'); }
+          p.appendChild(document.createTextNode(bl.s));
+        }
+        else if (bl.t === 'cap') E('div', 'cu-cap', body, bl.s);
+        else if (bl.t === 'foot') E('p', 'cu-foot', body, bl.s);
+        else if (bl.t === 'alg') bl.rows.forEach(function (r) { algRow(body, r); });
+        else if (bl.t === 'pics') { var row = E('div', 'cu-pics', body); bl.list.forEach(function (pc) { pictureEl(row, pc); }); }
       });
-      if (s.hint) { var hp = E('p', 'cu-hint', c); arrowIcon(hp); E('span', '', hp, s.hint); }
-      if (s.foot) E('p', 'cu-foot', c, s.foot);
     });
   }
 
   /* ---- OLL ---- */
   function ollSvg(c) {
     var h = ['<rect class="cu-bg" width="108" height="108" rx="14"/>'], i, x;
-    for (i = 0; i < 9; i++) h.push('<rect class="' + (c.grid[i] ? 'cu-y' : 'cu-n0') + '" x="' + (21 + 23 * (i % 3)) + '" y="' + (21 + 23 * Math.floor(i / 3)) + '" width="20" height="20" rx="3"/>');
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 9; i++) h.push('<rect class="' + (c.grid[i] === 2 ? 'cu-w' : c.grid[i] ? 'cu-y' : 'cu-n0') + '" x="' + (21 + 23 * (i % 3)) + '" y="' + (21 + 23 * Math.floor(i / 3)) + '" width="20" height="20" rx="3"/>');
+    for (i = 0; c.edges && i < 3; i++) {
       x = 21 + 23 * i;
       h.push('<rect class="' + (c.edges.t[i] ? 'cu-y' : 'cu-e0') + '" x="' + x + '" y="12" width="20" height="6" rx="2"/>');
       h.push('<rect class="' + (c.edges.b[i] ? 'cu-y' : 'cu-e0') + '" x="' + x + '" y="90" width="20" height="6" rx="2"/>');
