@@ -8,7 +8,7 @@ from . import location as location_mod
 from .feed import Feed
 from .iss import Iss
 from .lookup import LookUp
-from .follow import POLL_SECONDS as FOLLOW_SECONDS, Follow
+from .follow import POLL_SECONDS as FOLLOW_SECONDS, Follow, progress_numbers, route_plausible
 from .httpclient import HttpError
 from .location import Location
 from .ratelimit import RateLimiter
@@ -36,6 +36,24 @@ def clamp_range(value, default):
 
 def _clean(n):
     return int(n) if float(n).is_integer() else n
+
+
+def _route_fits(a):
+    """True unless the looked-up route clearly does not fit where the plane is.
+
+    adsbdb maps a callsign to a route, and airlines reuse flight numbers, so the route can be out of date
+    (seen live: ASH4004 listed as SDF->IAD while flying IAH->GSP over Louisiana). The same rule as Follow:
+    origin->plane->destination must not be much longer than origin->destination. Without coordinates the
+    route is kept, because there is nothing to check it against.
+    """
+    r = a.get("route")
+    if not r or not isinstance(r.get("origin"), dict) or not isinstance(r.get("destination"), dict):
+        return True
+    lat, lon = a.get("lat"), a.get("lon")
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (lat, lon)):
+        return True
+    nums = progress_numbers(r["origin"], r["destination"], a.get("lat"), a.get("lon"))
+    return nums is None or route_plausible(nums)
 
 
 class Tracker:
@@ -73,6 +91,8 @@ class Tracker:
             info = found.get((a["callsign"] or "").upper())
             if info:
                 a["route"], a["flight"], a["airline"] = info["route"], info["flight"], info["airline"]
+                if not _route_fits(a):
+                    a["route"] = None   # adsbdb's route for this callsign is stale or wrong for this plane
             out.append(a)
         return out
 

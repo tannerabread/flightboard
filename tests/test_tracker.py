@@ -292,3 +292,20 @@ class AlertIntegrationTests(TrackerTests):
         t.poll_once()
         t.iss.alert = lambda home: {"kind": "iss", "key": "iss-1"}
         self.assertEqual(t.snapshot()["alert"]["kind"], "iss")
+
+
+class RouteFitTests(unittest.TestCase):
+    def test_stale_route_is_dropped(self):
+        from flightboard.tracker import _route_fits
+        sdf = {"iata": "SDF", "lat": 38.17, "lon": -85.74}
+        iad = {"iata": "IAD", "lat": 38.94, "lon": -77.46}
+        iah = {"iata": "IAH", "lat": 29.98, "lon": -95.34}
+        gsp = {"iata": "GSP", "lat": 34.90, "lon": -82.22}
+        over_lafayette = {"lat": 30.2, "lon": -92.0}
+        self.assertFalse(_route_fits(dict(over_lafayette, route={"origin": sdf, "destination": iad})))
+        self.assertTrue(_route_fits(dict(over_lafayette, route={"origin": iah, "destination": gsp})))
+
+    def test_route_without_coordinates_is_kept(self):
+        from flightboard.tracker import _route_fits
+        self.assertTrue(_route_fits({"lat": 30.2, "lon": -92.0, "route": {"origin": {"iata": "ATL"}, "destination": {"iata": "SEA"}}}))
+        self.assertTrue(_route_fits({"lat": None, "lon": None, "route": {"origin": {"lat": 1, "lon": 1}, "destination": {"lat": 2, "lon": 2}}}))
