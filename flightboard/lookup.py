@@ -78,7 +78,8 @@ class LookUp:
                 "direction_deg": round(p["az"]) % 360, "direction": geo.compass(p["az"]), "elevation_deg": round(p["el"]),
                 "flight": a.get("flight") or a.get("callsign"), "airline": a.get("airline"), "type_name": a.get("type_name"),
                 "altitude_ft": a.get("altitude_ft"), "distance_mi": a.get("distance_mi"), "speed_kt": a.get("speed_kt"),
-                "aircraft": {"route": a.get("route"), "category": a.get("category"), "type_code": a.get("type_code")},
+                "aircraft": {"route": a.get("route"), "category": a.get("category"), "type_code": a.get("type_code"), "type_desc": a.get("type_desc"),
+                             "wtc": a.get("wtc"), "emitter": a.get("emitter"), "heading_deg": a.get("heading_deg")},
                 "from": geo.compass(path[0][0]), "to": geo.compass(path[-1][0]), "from_deg": path[0][0], "to_deg": path[-1][0],
                 "path": path}
 

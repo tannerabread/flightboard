@@ -110,7 +110,8 @@ class VisitorLog:
                 entry[2] += 1
                 visit = {"type_code": a.get("type_code"), "type_name": name, "tier": tier,
                          "flight": a.get("flight") or a.get("callsign"), "airline": a.get("airline"),
-                         "category": a.get("category"), "route": a.get("route"),
+                         "category": a.get("category"), "type_desc": a.get("type_desc"), "wtc": a.get("wtc"),
+                         "emitter": a.get("emitter"), "heading_deg": a.get("heading_deg"), "route": a.get("route"),
                          "altitude_ft": a.get("altitude_ft"), "distance_mi": a.get("distance_mi"),
                          "seen_at": now, "facts": dict(facts) if facts else None}
                 self._visits.append(visit)

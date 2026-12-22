@@ -13,7 +13,7 @@ import threading
 import time
 import urllib.parse
 
-from . import aircraft_types, geo
+from . import aircraft_types, geo, type_db
 from .feed import BASE_URL as FEED_URL, _num
 from .httpclient import HttpError, get_json
 
@@ -102,11 +102,16 @@ def parse_position(payload):
         type_code = raw.get("t")
         type_code = type_code.strip().upper() if isinstance(type_code, str) and type_code.strip() else None
         type_name, category = aircraft_types.lookup(type_code, raw.get("category"))
+        db = type_db.lookup(type_code)
+        if type_name is None and db:
+            type_name = db[0]
         hd = None if heading is None else int(round(heading)) % 360
         return {"lat": lat, "lon": lon, "altitude_ft": None if alt is None else int(round(alt)), "on_ground": on_ground,
                 "speed_kt": None if _num(raw.get("gs")) is None else int(round(raw["gs"])),
                 "heading_deg": hd, "vertical": geo.vertical_state(_num(raw.get("baro_rate"))),
-                "type_code": type_code, "type_name": type_name, "category": category}
+                "type_code": type_code, "type_name": type_name, "category": category,
+                "type_desc": db[1] if db else None, "wtc": db[2] if db else None,
+                "emitter": raw.get("category") if isinstance(raw.get("category"), str) and raw.get("category") else None}
     return None
 
 

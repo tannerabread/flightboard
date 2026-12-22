@@ -1,7 +1,7 @@
 """adsb.fi open data client: fetch aircraft near a point and normalise them."""
 import math
 
-from . import aircraft_types, geo
+from . import aircraft_types, geo, type_db
 from .httpclient import get_json
 
 BASE_URL = "https://opendata.adsb.fi/api/v2"
@@ -49,6 +49,11 @@ def normalise(raw, home_lat, home_lon, min_altitude_ft):
     type_code = raw.get("t")
     type_code = type_code.strip().upper() if isinstance(type_code, str) and type_code.strip() else None
     type_name, category = aircraft_types.lookup(type_code, raw.get("category"))
+    emitter = raw.get("category") if isinstance(raw.get("category"), str) and raw.get("category") else None
+    db = type_db.lookup(type_code)
+    type_desc, wtc = (db[1], db[2]) if db else (None, None)
+    if type_name is None and db:
+        type_name = db[0]
 
     distance_mi = geo.nm_to_mi(dst_nm)
     return distance_mi, {
@@ -59,6 +64,9 @@ def normalise(raw, home_lat, home_lon, min_altitude_ft):
         "type_code": type_code,
         "type_name": type_name,
         "category": category,
+        "type_desc": type_desc,
+        "wtc": wtc,
+        "emitter": emitter,
         "altitude_ft": int(round(alt)),
         "speed_kt": _rounded(_num(raw.get("gs"))),
         "heading_deg": heading,
