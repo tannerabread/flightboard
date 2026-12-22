@@ -79,7 +79,7 @@
 .th-sf .map .m-orig { fill: #111; stroke: var(--amber); stroke-width: 3.5; }
 .th-sf .map .m-dest { fill: var(--amber); }
 .th-sf .map .m-label { fill: var(--amber); stroke: rgba(17,17,17,.9); stroke-width: 3.5px; }
-.th-sf .map .m-plane { fill: var(--cream); stroke: #111; stroke-width: 1; }
+.th-sf .map .m-plane { --pl-fill: var(--cream); --pl-line: #111; }
 
 /* silhouette tint: warm cream plane with amber tail */
 .th-sf .sil {
@@ -94,3 +94,5 @@
 .th-sf .idle .center .fr { position: static; }
 .th-sf .idle .c1 { top: 186px; } .th-sf .idle .c2 { top: 300px; } .th-sf .idle .c3 { top: 352px; }
 .th-sf .idle .note { left: 36px; width: 952px; top: 470px; text-align: center; font-size: 13px; letter-spacing: 2px; color: var(--dim); }
+
+.th-sf .lg-plane { --pl-fill: #f4efe1; --pl-line: #111; }

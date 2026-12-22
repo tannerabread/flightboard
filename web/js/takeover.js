@@ -12,7 +12,11 @@
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function word(compass) { var d = FB.fmt.direction(compass); return d ? FB.upper(d).replace(/(NORTH|SOUTH)(EAST|WEST)/, '$1-$2') : ''; }
   var STATION = 'M-15,-2 H15 V2 H-15Z M-2.5,-11 H2.5 V11 H-2.5Z M-14,-10 H-7 V10 H-14Z M7,-10 H14 V10 H7Z';
-  function icon(a) { return a.kind === 'iss' ? STATION : FB.topIcon('jet'); }
+  /* the thing in the sky: the station's cross, or the aircraft as its tar1090 top-down shape */
+  function objMarkup(a, rot, k) {
+    if (a.kind === 'iss') return '<path class="tk-obj" d="' + STATION + '"/>';
+    return '<g class="tk-obj" transform="rotate(' + rot + ')">' + FB.planeMarkup(a.aircraft || {}, k) + '</g>';
+  }
   function hint(el) {
     return el >= 80 ? 'almost straight overhead' : el >= 55 ? 'high up, close to overhead' : el >= 35 ? 'about halfway up the sky' : el >= 15 ? 'low in the sky' : 'close to the horizon';
   }
@@ -65,7 +69,7 @@
     line(P.slice(0, bi + 1).concat([now]), 'tk-done'); line([now].concat(P.slice(bi + 1)), 'tk-todo');
     h.push('<circle class="tk-you" cx="' + CX + '" cy="' + CY + '" r="8"/><circle class="tk-youdot" cx="' + CX + '" cy="' + CY + '" r="3"/><text class="tk-yl" x="' + CX + '" y="' + (CY - 14) + '">YOU</text>');
     h.push('<circle class="tk-from" cx="' + V.r1(P[0][0]) + '" cy="' + V.r1(P[0][1]) + '" r="5"/>');
-    h.push('<circle class="tk-halo" cx="' + V.r1(now[0]) + '" cy="' + V.r1(now[1]) + '" r="17"/><g transform="translate(' + V.r1(now[0]) + ' ' + V.r1(now[1]) + ') rotate(' + (a.kind === 'iss' ? 0 : V.r1(headingAt(P, bi) - 90)) + ') scale(1.3)"><path class="tk-obj" d="' + icon(a) + '"/></g>');
+    h.push('<circle class="tk-halo" cx="' + V.r1(now[0]) + '" cy="' + V.r1(now[1]) + '" r="17"/><g transform="translate(' + V.r1(now[0]) + ' ' + V.r1(now[1]) + ')">' + (a.kind === 'iss' ? '<g transform="scale(1.3)">' + objMarkup(a, 0, 1) + '</g>' : objMarkup(a, V.r1(headingAt(P, bi)), 1.5)) + '</g>');
     els.dome.innerHTML = h.join('');
   }
   function headingAt(P, i) {
@@ -83,7 +87,7 @@
       '<text class="tk-deg" x="' + (ox + 62) + '" y="' + (oy - 14) + '">' + a.elevation_deg + '°</text>',
       '<path class="tk-home" d="M' + (ox - 14) + ',' + oy + ' L' + (ox - 14) + ',' + (oy - 14) + ' L' + ox + ',' + (oy - 26) + ' L' + (ox + 14) + ',' + (oy - 14) + ' L' + (ox + 14) + ',' + oy + '"/>',
       '<text class="tk-hl" x="' + ox + '" y="' + (oy + 22) + '">HOME</text>',
-      '<g transform="translate(' + V.r1(x) + ' ' + V.r1(y) + ')"><circle class="tk-halo" r="14"/><path class="tk-obj" transform="scale(1)" d="' + icon(a) + '"/></g>'];
+      '<g transform="translate(' + V.r1(x) + ' ' + V.r1(y) + ')"><circle class="tk-halo" r="14"/>' + objMarkup(a, 0, 1.1) + '</g>'];
     els.side.innerHTML = h.join('');
   }
 

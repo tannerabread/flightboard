@@ -52,8 +52,8 @@
     var m = { id: id, g: g, rot: 0, hasRot: false };
     m.halo = S('circle', { 'class': 'halo', r: 21 }, g);
     m.rotG = S('g', { 'class': 'rot' }, g);
-    m.trail = S('path', { 'class': 'trail', d: 'M-14,0 L-50,0' }, m.rotG);
-    m.ico = S('path', { 'class': 'ico' }, m.rotG);
+    m.trail = S('path', { 'class': 'trail', d: 'M0,16 L0,52' }, m.rotG);
+    m.ico = S('g', { 'class': 'ico' }, m.rotG);
     m.dot = S('circle', { 'class': 'dot', r: 5 }, g);
     m.t1 = S('text', { 'class': 't1' }, g);
     m.t2 = S('text', { 'class': 't2' }, g);
@@ -72,12 +72,13 @@
     var hasH = d.headingDeg !== null;
     m.ico.style.display = hasH ? '' : 'none'; m.trail.style.display = hasH ? '' : 'none'; m.dot.style.display = hasH ? 'none' : '';
     if (hasH) {
-      var target = d.headingDeg - 90;
+      var target = d.headingDeg;
       if (!m.hasRot) { m.rot = target; m.hasRot = true; }
       else { var delta = ((target - m.rot) % 360 + 540) % 360 - 180; m.rot += delta; }   // shortest turn
       m.rotG.style.transition = fresh ? 'none' : '';
       m.rotG.style.transform = 'rotate(' + r1(m.rot) + 'deg) scale(' + (hi ? 1.3 : 1) + ')';
-      m.ico.setAttribute('d', FB.topIcon(d.category));
+      var shapeKey = FB.planeName(d.raw);
+      if (m.shapeKey !== shapeKey) { m.shapeKey = shapeKey; m.ico.innerHTML = FB.planeMarkup(d.raw, 1.0); }
     }
     var label = d.flight || d.callsign || d.typeCode || d.typeName || 'UNKNOWN';
     var dtxt = d.dist === null ? '' : d.dist + ' mi' + (hi && d.compass ? ' ' + d.compass : '');

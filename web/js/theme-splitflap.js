@@ -146,9 +146,7 @@
     els.l1 = leg('l1'); els.l2 = leg('l2'); els.l3 = leg('l3');
     FB.svg('circle', { r: 6, fill: '#111', stroke: '#ffb627', 'stroke-width': 2.5 }, els.l1.svg);
     FB.svg('circle', { r: 6, fill: '#ffb627' }, els.l2.svg);
-    els.l3.icon = FB.svg('path', { fill: '#f4efe1' }, FB.svg('g', null, els.l3.svg));
-    els.l3.icon.setAttribute('d', FB.topIcon('narrow'));
-    els.l3.g = els.l3.icon.parentNode;
+    els.l3.g = FB.svg('g', { 'class': 'lg-plane' }, els.l3.svg);
 
     /* ---- idle / starting / error layer ---- */
     var idle = els.idle = E('div', 'layer idle', root);
@@ -249,8 +247,9 @@
       setText(els.l1.text, rt.o.code + '  ' + FB.upper(rt.o.city || ''));
       setText(els.l2.text, rt.d.code + '  ' + FB.upper(rt.d.city || ''));
     }
-    els.l3.g.setAttribute('transform', 'rotate(' + ((d.headingDeg === null ? 0 : d.headingDeg) - 90) + ') scale(.7)');
-    els.l3.icon.setAttribute('d', FB.topIcon(d.category));
+    els.l3.g.setAttribute('transform', 'rotate(' + (d.headingDeg === null ? 0 : d.headingDeg) + ')');
+    var lk = FB.planeName(d.raw) + (d.raw.type_code || '');
+    if (els.l3.key !== lk) { els.l3.key = lk; els.l3.g.innerHTML = FB.planeMarkup(d.raw, 0.5); }
     setText(els.l3.text, FB.upper((d.callsign || d.flight || d.title) + ' NOW' + (d.dist !== null ? ', ' + d.dist + ' MI' + (d.compass ? ' ' + d.compass : '') : '')));
   };
 })();

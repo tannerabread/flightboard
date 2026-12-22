@@ -28,14 +28,15 @@
 /* aircraft markers */
 .th-rd .rm { transition: transform 1.4s ease-in-out; animation: rd-pop .6s ease-out both; }
 .th-rd .rm .rot { transition: transform 1.4s ease-in-out; }
-.th-rd .rm .ico { fill: var(--amber); }
+.th-rd .rm .ico { --pl-fill: var(--amber); --pl-line: #030f09; }
 .th-rd .rm .dot { fill: var(--amber); }
 .th-rd .rm .trail { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 3 5; opacity: .7; }
 .th-rd .rm .t1 { font-size: 14px; font-weight: bold; fill: var(--amber); }
 .th-rd .rm .t2 { font-size: 12px; fill: var(--amber); }
 .th-rd .rm .halo { display: none; fill: none; stroke: #5dff9d; stroke-width: 1.5; }
 .th-rd .rm.hi .halo { display: inline; }
-.th-rd .rm.hi .ico, .th-rd .rm.hi .dot { fill: #5dff9d; filter: drop-shadow(0 0 3px #5dff9d); }
+.th-rd .rm.hi .ico { --pl-fill: #5dff9d; filter: drop-shadow(0 0 3px #5dff9d); }
+.th-rd .rm.hi .dot { fill: #5dff9d; filter: drop-shadow(0 0 3px #5dff9d); }
 .th-rd .rm.hi .trail { stroke: #5dff9d; }
 .th-rd .rm.hi .t1 { font-size: 17px; fill: #5dff9d; }
 .th-rd .rm.hi .t2 { font-size: 13px; fill: #5dff9d; }
@@ -63,7 +64,7 @@
 .th-rd .map .m-orig { fill: #030f09; stroke: #5dff9d; stroke-width: 3.5; }
 .th-rd .map .m-dest { fill: #5dff9d; }
 .th-rd .map .m-label { fill: #5dff9d; stroke: rgba(3,15,9,.85); stroke-width: 3px; }
-.th-rd .map .m-plane { fill: #ffb347; stroke: none; }
+.th-rd .map .m-plane { --pl-fill: #ffb347; --pl-line: #030f09; }
 .th-rd .sil {
   --s-body: #07210f; --s-line: #5dff9d; --s-sw: 1.6; --s-wing: #07210f; --s-stab: #07210f; --s-fin: #07210f; --s-fin2: transparent;
   --s-eng: #07210f; --s-pylon: #07210f; --s-win: #5dff9d; --s-acc: transparent; --s-dark: #5dff9d; --s-glass: #5dff9d;

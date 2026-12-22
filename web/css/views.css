@@ -60,19 +60,20 @@
 .mp-homedot { fill: var(--accent); }
 .mp-homelab { font: 11px var(--mono); fill: var(--accent); text-anchor: middle; }
 .mp-axis { stroke: var(--edge); stroke-width: 1; }
-.mp-plane { fill: #fff; stroke: #5a3fd0; stroke-width: 1.2; }
-.mp-plane.hi { fill: var(--accent); stroke: none; filter: drop-shadow(0 0 4px var(--accent)); }
+.mp-plane { --pl-fill: #fff; --pl-line: #5a3fd0; }
+.mp-plane circle { fill: var(--pl-fill); }
+.mp-plane.hi { --pl-fill: var(--accent); --pl-line: transparent; filter: drop-shadow(0 0 4px var(--accent)); }
 .mp-lbl { font: bold 12px var(--sans); fill: var(--fg); }
 .mp-lbl.hi { fill: var(--accent); font-size: 14px; }
-.th-rd .mp-plane { fill: #ffb347; stroke: none; }
-.th-rd .mp-plane.hi { fill: #5dff9d; filter: drop-shadow(0 0 3px #5dff9d); }
+.th-rd .mp-plane { --pl-fill: #ffb347; --pl-line: #030f09; }
+.th-rd .mp-plane.hi { --pl-fill: #5dff9d; --pl-line: #030f09; filter: drop-shadow(0 0 3px #5dff9d); }
 .th-rd .mp-lbl { font-family: var(--mono); fill: #ffb347; }
 .th-rd .mp-lbl.hi { fill: #5dff9d; }
 .th-ace .mp-ring { stroke: #fffdf5; stroke-width: 2.5; stroke-dasharray: 9 8; }
 .th-ace .mp-rl { fill: #1b1b1b; font-weight: bold; font-size: 12px; }
 .th-ace .mp-n { fill: #1b1b1b; font-size: 15px; }
-.th-ace .mp-plane { fill: #fffdf5; stroke: #1b1b1b; stroke-width: 1.8; }
-.th-ace .mp-plane.hi { fill: #d8362b; stroke: #1b1b1b; stroke-width: 1.8; filter: none; }
+.th-ace .mp-plane { --pl-fill: #fffdf5; --pl-line: #1b1b1b; }
+.th-ace .mp-plane.hi { --pl-fill: #d8362b; --pl-line: #1b1b1b; filter: none; }
 .th-ace .mp-lbl { fill: #1b1b1b; font-size: 12px; paint-order: stroke; stroke: #fffdf5; stroke-width: 4px; stroke-linejoin: round; }
 .th-ace .mp-lbl.hi { fill: #8e1f17; font-size: 14px; }
 
@@ -518,3 +519,10 @@
 /* beginner sentences read better in a proportional font, even in the mono themes (moves and headings stay mono) */
 .p-beginner .cu-goal, .p-beginner .cu-foot, .p-beginner .cu-cap, .p-beginner .cu-pic figcaption, .cu-intro span { font-family: var(--sans); }
 .cu-card .cu-name { min-width: 0; }
+
+/* takeover aircraft: tar1090 shape colours */
+.tk-obj { --pl-fill: #fff; --pl-line: #0e1536; }
+.th-sf .tk-obj { --pl-fill: #f4efe1; --pl-line: #050505; }
+.th-rd .tk-obj { --pl-fill: #ffb347; --pl-line: #04170c; }
+.th-ace .tk-obj { --pl-fill: #d8362b; --pl-line: #1b1b1b; }
+g.tk-obj { fill: none; stroke: none; }

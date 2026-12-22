@@ -104,6 +104,12 @@
     x('dx14', 'ENY3120', 'AA 3120', 'American Eagle', 'AT76', 'ATR 72-600', 'turboprop', 17000, 262, 160, 'descending', 44, 10, ['CLT', 'CHS'])
   ];
 
+  /* what the server would add from the type table + feed: description, wake category, ADS-B emitter category */
+  var DT = { B739: ['L2J', 'M', 'A3'], B738: ['L2J', 'M', 'A3'], B38M: ['L2J', 'M', 'A3'], B39M: ['L2J', 'M', 'A3'], A320: ['L2J', 'M', 'A3'],
+    A321: ['L2J', 'M', 'A3'], BCS3: ['L2J', 'M', 'A3'], B77W: ['L2J', 'H', 'A5'], B789: ['L2J', 'H', 'A5'], B763: ['L2J', 'H', 'A5'],
+    A388: ['L4J', 'H', 'A5'], B748: ['L4J', 'H', 'A5'], C172: ['L1P', 'L', 'A1'], P28A: ['L1P', 'L', 'A1'], R44: ['H1P', 'L', 'A7'],
+    AT76: ['L2T', 'M', 'A2'], C68A: ['L2J', 'M', 'A2'], E75L: ['L2J', 'M', 'A2'] };
+
   function acft(base, pos, dist, bearing) {
     var a = {
       id: null, callsign: null, flight: null, airline: null, type_code: null, type_name: null, category: 'other',
@@ -111,6 +117,8 @@
       distance_mi: dist, bearing_deg: bearing, bearing_compass: FB.demo.compass(bearing), lat: pos.lat, lon: pos.lon, route: null
     };
     for (var k in base) a[k] = base[k];
+    var dt = DT[a.type_code];
+    a.type_desc = dt ? dt[0] : null; a.wtc = dt ? dt[1] : null; a.emitter = dt ? dt[2] : null;
     if (a.heading_deg !== null) a.heading_compass = FB.demo.compass(a.heading_deg);
     delete a.dist; delete a.bearing;
     return a;
@@ -121,7 +129,7 @@
   /* samples 4 and 8 have no visitor yet (the "none yet" screen); the others show a 747-8 freighter */
   function visitor(i, now) {
     if (i === 4 || i === 8) return { latest: null, counts: [], total: 0, watch: WATCH };
-    return { latest: { type_code: 'B748', type_name: 'Boeing 747-8', tier: 'rare', flight: 'PO 61', airline: 'Polar Air Cargo', category: 'wide',
+    return { latest: { type_code: 'B748', type_name: 'Boeing 747-8', tier: 'rare', flight: 'PO 61', airline: 'Polar Air Cargo', category: 'wide', type_desc: 'L4J', wtc: 'H', emitter: 'A5', heading_deg: 300,
         route: { origin: AP.ATL, destination: AP.SEA }, altitude_ft: 36000, distance_mi: 14.2, seen_at: now - 840,
         facts: { wingspan_ft: 224.4, length_ft: 250.3, engines: 4, first_flight: 2010 } },
       counts: [{ type_code: 'B748', type_name: 'Boeing 747-8', tier: 'rare', count: 2 }, { type_code: 'A388', type_name: 'Airbus A380-800', tier: 'rare', count: 1 }],
@@ -201,7 +209,7 @@
     var now = Math.floor(Date.now() / 1000), disp = String(flight).replace(/^([A-Z0-9]{2,3}?)(\d+)$/, '$1 $2');
     return { flight: String(flight), display: disp, callsign: 'DAL1432', airline: 'Delta Air Lines', status: 'tracking', started: now - 9000, last_seen: now - 6,
       aircraft: { lat: pos.lat, lon: pos.lon, altitude_ft: 34000, on_ground: false, speed_kt: 452, heading_deg: Math.round(G.bearing(pos.lat, pos.lon, ahead.lat, ahead.lon)),
-        vertical: 'level', type_code: 'B739', type_name: 'Boeing 737-900', category: 'narrow' },
+        vertical: 'level', type_code: 'B739', type_name: 'Boeing 737-900', category: 'narrow', type_desc: 'L2J', wtc: 'M', emitter: 'A3' },
       route: route('ATL', 'SEA'), stage: 'cruising', progress: f, flown_mi: 1352, to_go_mi: 829, total_mi: 2181,
       eta: now + 98 * 60, eta_label: 'estimate' };
   }
@@ -216,7 +224,7 @@
     }
     return { kind: 'lookup', key: 'demo-lookup', title: 'LOOK UP!', eta_at: now + 40, until: now + 90, starts: now, direction_deg: 135, direction: 'SE', elevation_deg: 66,
       flight: 'DL 1432', airline: 'Delta Air Lines', type_name: 'Boeing 737-900', altitude_ft: 9500, distance_mi: 0.7, speed_kt: 452,
-      aircraft: { route: route('ATL', 'SEA'), category: 'narrow' }, from: 'SE', to: 'NW', from_deg: 135, to_deg: 315,
+      aircraft: { route: route('ATL', 'SEA'), category: 'narrow', type_code: 'B739', type_desc: 'L2J', wtc: 'M', emitter: 'A3', heading_deg: 300 }, from: 'SE', to: 'NW', from_deg: 135, to_deg: 315,
       path: [[135, 6], [135, 25], [135, 45], [135, 66], [315, 72], [315, 50], [315, 28], [315, 8]] };
   }
 

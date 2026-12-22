@@ -72,7 +72,7 @@
 .th-card .map .m-orig { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 3.5; }
 .th-card .map .m-dest { fill: var(--c-violet); }
 .th-card .map .m-label { fill: #fff; stroke: rgba(16,26,60,.8); stroke-width: 3.5px; }
-.th-card .map .m-plane { fill: #fff; stroke: var(--c-cyan); stroke-width: .9; }
+.th-card .map .m-plane { --pl-fill: #fff; --pl-line: #22d3ee; }
 
 /* idle / starting / error */
 .th-card .msg .big { left: 62px; top: 214px; width: 900px; text-align: center; }
