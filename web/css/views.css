@@ -354,6 +354,7 @@
 .th-sf .tk-frame { border-color: #ffb627; }
 .tk-tag { font: 15px/1 var(--mono); letter-spacing: 3px; color: var(--accent2); }
 .th-card .tk-tag { color: #fbbf24; } .th-ace .tk-tag { color: #8e1f17; }
+.tk-big span { display: inline-block; white-space: nowrap; }
 .tk-big { font: bold 80px/1 var(--vfont, var(--sans)); color: var(--accent); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); letter-spacing: 1px; }
 .th-ace .tk-big { color: #d8362b; text-shadow: 4px 4px 0 #1b1b1b; } .th-sf .tk-big { color: #ffb627; text-shadow: none; }
 .tk-who span, .tk-sub span, .tk-look span, .tk-up span, .tk-hint span, .tk-i0 span, .tk-i1 span, .tk-i2 span { display: inline-block; white-space: nowrap; }

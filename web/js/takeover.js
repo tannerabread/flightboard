@@ -29,7 +29,7 @@
     root.addEventListener('click', function () { if (shown) { dismissed[shown] = true; update(lastModel); } });
     E('div', 'tk-frame', root);
     els.tag = V.el(root, 'tk-tag', '', 36, 26);
-    els.big = V.el(root, 'tk-big', 'LOOK UP!', 32, 44);
+    els.big = V.cell(root, 'tk-big', 'LOOK UP!', 32, 40, 400, 92, 80, 36);
     els.who = V.cell(root, 'tk-who', '', 420, 46, 340, 40, 34, 16);
     els.sub = V.cell(root, 'tk-sub', '', 420, 88, 340, 22, 18, 11);
     var cb = E('div', 'tk-count vw-panel', root);
@@ -109,6 +109,7 @@
     var th = document.getElementById('stage').getAttribute('data-theme');
     if (!root || th !== theme) build(th);
     root.hidden = false;
+    if (!els.big._fit) { els.big._fit = true; els.big.firstChild._t = null; els.big.setText('LOOK UP!'); }   // fit once the box has a size
     if (shown !== a.key) { shown = a.key; sig = ''; firstSeen[a.key] = t; }
     var s = [a.key, a.direction_deg, a.elevation_deg, a.eta_at, a.until].join('|');
     if (s !== sig) {
