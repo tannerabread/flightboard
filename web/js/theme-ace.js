@@ -95,7 +95,7 @@
     E('b', '', nr, 'ROUTE UNKNOWN'); E('span', '', nr, 'NOT EVERY FLIGHT SAYS WHERE IT IS GOING');
     [['alt', 'stat alt', 'ALTITUDE', 'FT'], ['spd', 'stat spd', 'SPEED', 'MPH'], ['dist', 'stat dist', 'DISTANCE', 'MI AWAY']].forEach(function (s) {
       var c = card(s[1], live);
-      E('div', 'lab', c, s[2]); els[s[0]] = fitBox(c); E('div', 'unit', c, s[3]);
+      E('div', 'lab', c, s[2]); els[s[0]] = fitBox(c); els[s[0] + 'Unit'] = E('div', 'unit', c, s[3]);
     });
 
     /* message card (idle / starting / error) */
@@ -188,6 +188,7 @@
     fitText(els.alt, d.alt || '\u2014', 40, 22);
     fitText(els.spd, FB.fmt.mph(d.raw.speed_kt) || '\u2014', 40, 22);
     fitText(els.dist, d.distance === null ? '\u2014' : d.distance.toFixed(1), 40, 22);
+    setText(els.distUnit, d.compass ? 'MI ' + d.compass : 'MI AWAY');   // which way to look, like the other themes
 
     FB.silhouette(els.sil, d.category);
     var tn = d.typeName ? FB.upper(d.typeName) + '!' : 'LOOK! A PLANE!';
