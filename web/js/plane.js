@@ -73,10 +73,16 @@
   FB.planeSvg = function (a, o) {
     o = o || {};
     var d = dims(a, 1), fit = o.fit || [200, 200], r = (o.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
-    var bw1 = d.w * c + d.h * s, bh1 = d.w * s + d.h * c, k = Math.min(fit[0] / bw1, fit[1] / bh1), bw = Math.ceil(bw1 * k) + 4, bh = Math.ceil(bh1 * k) + 4;
+    var bw1 = d.w * c + d.h * s, bh1 = d.w * s + d.h * c, k = Math.min(fit[0] / bw1, fit[1] / bh1) * (o.boost || 1), bw = Math.ceil(bw1 * k) + 4, bh = Math.ceil(bh1 * k) + 4;
     return '<svg class="pl-hero" xmlns="http://www.w3.org/2000/svg" viewBox="' + r2(-bw / 2) + ' ' + r2(-bh / 2) + ' ' + bw + ' ' + bh + '" width="' + bw + '" height="' + bh + '">' +
-      '<g transform="rotate(' + r2(o.rot || 0) + ')">' + FB.planeMarkup(a, k, o) + '</g></svg>';
+      '<g class="pl-rot" transform="rotate(' + r2(o.rot || 0) + ')">' + FB.planeMarkup(a, k, o) + '</g></svg>';
   };
+
+  function union(list) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
+    return list.length ? { width: x1 - x0, height: y1 - y0 } : null;
+  }
 
   /* Put the hero picture for aircraft `a` into element `el` (only redraws when something visible changed).
      Heading unknown -> a fixed three-quarter angle. */
@@ -87,6 +93,13 @@
     if (el._hero === key) return;
     el._hero = key;
     el.innerHTML = FB.planeSvg(a, { fit: fit, rot: rot, line: o.line });
+    /* the shape's viewBox has margins, so measure what was really drawn and scale it up to fill the area */
+    var svg = el.firstChild, sr = svg && svg.getBoundingClientRect(), r = svg && union(svg.querySelectorAll('.pl-b'));
+    if (r && r.width > 4 && sr.width > 4) {
+      var unit = sr.width / parseFloat(svg.getAttribute('width')), w = r.width / unit, h = r.height / unit;
+      var boost = Math.min(fit[0] / w, fit[1] / h);
+      if (isFinite(boost) && Math.abs(boost - 1) > 0.03) el.innerHTML = FB.planeSvg(a, { fit: fit, rot: rot, line: o.line, boost: boost });
+    }
   };
 
   /* shared defaults (themes override --pl-fill / --pl-line) */

@@ -33,7 +33,6 @@
     E('b', '', nr, 'Route unknown'); E('span', '', nr, 'Not every flight shares where it is going');
 
     var plane = E('div', 'panel planep', live);
-    abs('shadow', plane); abs('lines', plane);
     els.type = abs('type', plane);
     els.sil = E('div', 'hero', plane);
 
@@ -109,7 +108,7 @@
       els.route.classList.toggle('tight', rt.o.code.length > 3 || rt.d.code.length > 3);
     }
 
-    FB.setHero(els.sil, d.raw, [430, 138], { line: 1.5 });
+    FB.setHero(els.sil, d.raw, [520, 142], { line: 1.5 });
     setText(els.type, FB.upper(d.typeLabel || 'Unknown type'));
 
     fitBox(els.altVal, d.alt || '—', 36, 22);

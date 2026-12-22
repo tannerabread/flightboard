@@ -3,5 +3,5 @@
 .pl-b { fill: var(--pl-fill, #eef2fb); stroke: var(--pl-line, #0e1536); stroke-linejoin: round; paint-order: stroke; }
 .pl-a { fill: none; stroke: var(--pl-line, #0e1536); stroke-linecap: round; }
 
-.hero { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hero { display: flex; align-items: center; justify-content: center; overflow: visible; }
 .hero svg { display: block; flex: none; }

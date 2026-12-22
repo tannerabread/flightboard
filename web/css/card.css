@@ -33,12 +33,9 @@
 .th-card .noroute span { display: block; margin-top: 16px; font-size: 20px; color: var(--c-dim); }
 
 .th-card .panel { position: absolute; background: var(--c-panel); border: 1.5px solid var(--c-edge); border-radius: 20px; overflow: hidden; }
-.th-card .planep { left: 24px; top: 320px; width: 536px; height: 150px; }
+.th-card .planep { left: 24px; top: 320px; width: 536px; height: 158px; }
 .th-card .planep .type { right: 20px; top: 14px; font: 14px/1 var(--mono); letter-spacing: 2px; color: var(--c-cyan); max-width: 380px; overflow: hidden; text-overflow: ellipsis; }
-.th-card .planep .shadow { left: 56px; top: 126px; width: 420px; height: 12px; border-radius: 50%; background: var(--c-cyan); opacity: .12; }
-.th-card .planep .lines { left: 16px; top: 72px; width: 22px; height: 15px; border-top: 2px solid rgba(34,211,238,.35); border-bottom: 0; }
-.th-card .planep .lines::after { content: ""; position: absolute; left: 0; top: 13px; width: 14px; border-top: 2px solid rgba(34,211,238,.35); }
-.th-card .planep .hero { position: absolute; left: 49px; top: 8px; width: 438px; height: 140px; --pl-fill: #eef2fb; --pl-line: #5b74c9; }
+.th-card .planep .hero { position: absolute; left: 8px; top: 8px; width: 520px; height: 144px; --pl-fill: #eef2fb; --pl-line: #5b74c9; }
 
 .th-card .stat { position: absolute; top: 484px; width: 168px; height: 92px; border-radius: 16px; background: var(--c-panel); }
 .th-card .stat .bar { position: absolute; left: 16px; top: 0; width: 40px; height: 4px; border-radius: 2px; background: var(--c-cyan); }
