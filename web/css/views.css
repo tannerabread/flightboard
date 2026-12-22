@@ -149,24 +149,24 @@
 .pf-xl { font: 12px var(--mono); fill: var(--dim); text-anchor: middle; }
 .pf-xl.home { fill: var(--accent); font-weight: bold; }
 .pf-house { fill: none; stroke: var(--accent); stroke-width: 1.8; }
-.pf-plane { fill: #fff; stroke: none; }
-.pf-plane.hi { fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.pf-plane { --pl-fill: #fff; --pl-line: #0b1230; }
+.pf-plane.hi { --pl-fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
 .pf-halo { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .pf-lbl { font: bold 13px var(--sans); fill: var(--fg); text-anchor: middle; }
 .pf-alt { font: 11.5px var(--mono); fill: var(--soft); text-anchor: middle; }
 .pf-lbl.hi { fill: var(--accent); font-size: 16px; } .pf-alt.hi { fill: var(--accent); font-size: 13px; }
 .th-sf .pf-plot { background: #050505; border-width: 0; }
-.th-sf .pf-plane { fill: #f4efe1; } .th-sf .pf-lbl { fill: #f4efe1; font-family: var(--mono); } .th-sf .pf-lbl.hi, .th-sf .pf-alt.hi { fill: #ffb627; }
+.th-sf .pf-plane { --pl-fill: #f4efe1; --pl-line: #050505; } .th-sf .pf-lbl { fill: #f4efe1; font-family: var(--mono); } .th-sf .pf-lbl.hi, .th-sf .pf-alt.hi { fill: #ffb627; }
 .th-sf .pf-alt { fill: #8c8372; }
 .th-card .pf-plot { border-width: 1.5px; background: #0d1634; }
-.th-card .pf-plane { fill: #a78bfa; } .th-card .pf-plane.hi { fill: #22d3ee; }
+.th-card .pf-plane { --pl-fill: #a78bfa; --pl-line: #0e1536; } .th-card .pf-plane.hi { --pl-fill: #22d3ee; }
 .th-card .pf-lbl { fill: #fff; }
 .th-rd .pf-plot { border-width: 0; background: linear-gradient(#04170c, #04170c); }
-.th-rd .pf-plane { fill: #ffb347; } .th-rd .pf-plane.hi { fill: #5dff9d; filter: drop-shadow(0 0 3px #5dff9d); }
+.th-rd .pf-plane { --pl-fill: #ffb347; --pl-line: #030f09; } .th-rd .pf-plane.hi { --pl-fill: #5dff9d; filter: drop-shadow(0 0 3px #5dff9d); }
 .th-rd .pf-lbl, .th-rd .pf-alt { fill: #ffb347; font-family: var(--mono); } .th-rd .pf-lbl.hi, .th-rd .pf-alt.hi { fill: #5dff9d; }
 .th-rd .pf-grid { stroke: #1f7a48; }
 .th-ace .pf-plot { background: #9fd3ea; }
-.th-ace .pf-plane { fill: #fffdf5; stroke: #1b1b1b; stroke-width: 2; } .th-ace .pf-plane.hi { fill: #d8362b; filter: none; }
+.th-ace .pf-plane { --pl-fill: #fffdf5; --pl-line: #1b1b1b; } .th-ace .pf-plane.hi { --pl-fill: #d8362b; filter: none; }
 .th-ace .pf-halo { stroke: #1b1b1b; stroke-width: 2.5; stroke-dasharray: 5 4; }
 .th-ace .pf-grid { stroke: #fffdf5; stroke-width: 2; stroke-dasharray: 8 7; }
 .th-ace .pf-yl, .th-ace .pf-xl { fill: #1b1b1b; font-weight: bold; }

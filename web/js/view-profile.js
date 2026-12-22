@@ -5,8 +5,6 @@
   var FB = window.FB, E = FB.el, V = FB.vx;
   var W = 700, H = 480, PX0 = 84, PX1 = 664, PY0 = 12, PY1 = 438, MAXALT = 45000;
   var RANGES = [{ v: 10, label: '10' }, { v: 25, label: '25' }, { v: 50, label: '50' }];
-  /* side-on jet, nose toward +x (about 44 x 24 px) */
-  var SIDE = 'M20,0 C20,-3.2 16,-4.6 11,-4.6 L-14,-4.6 L-21,-16 L-26,-16 L-23,-4.6 L-26,-4.6 L-26,2.4 L20,2.4 C20,2.4 20,1.2 20,0 Z M5,2.4 L-9,12 L-4,12 L14,2.4 Z';
 
   V.define('profile', 'SKY PROFILE', function (sh, theme) {
     var body = sh.body, last = '';
@@ -57,8 +55,9 @@
         if (!pts[i]) return;
         var alt = d.raw.altitude_ft, x = pts[i].x, y = pts[i].y, left = d.headingDeg !== null && Math.sin(d.headingDeg * Math.PI / 180) < 0;
         var near = i === 0, s = near ? 1.25 : 1;
-        var g = '<g transform="translate(' + V.r1(x) + ' ' + V.r1(y) + ') scale(' + (left ? -s : s) + ' ' + s + ')">' +
-          (near ? '<circle class="pf-halo" r="25"/>' : '') + '<path class="pf-plane' + (near ? ' hi' : '') + '" d="' + SIDE + '"/></g>';
+        /* the tar1090 top-down shape turned to face east (90) or west (270) along the direction of travel */
+        var g = '<g transform="translate(' + V.r1(x) + ' ' + V.r1(y) + ')">' + (near ? '<circle class="pf-halo" r="25"/>' : '') +
+          '<g class="pf-plane' + (near ? ' hi' : '') + '" transform="rotate(' + (left ? 270 : 90) + ')">' + FB.planeMarkup(d.raw, (near ? 1.9 : 1.55), { line: 1.2 }) + '</g></g>';
         near ? planes.push(g) : planes.unshift(g);
         var arrow = d.vertical === 'climbing' ? ' ↑' : d.vertical === 'descending' ? ' ↓' : '';
         var name = FB.upper(V.label(d)), at = FB.fmt.alt(alt) + ' ft' + arrow;
