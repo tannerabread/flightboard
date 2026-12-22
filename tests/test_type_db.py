@@ -8,7 +8,8 @@ class TypeDbTests(unittest.TestCase):
     def test_lookup(self):
         self.assertEqual(type_db.lookup("B748")[1:], ("L4J", "H"))
         self.assertEqual(type_db.lookup(" c172 ")[1], "L1P")
-        self.assertIsNone(type_db.lookup("ZZZZ"))
+        self.assertIsNone(type_db.lookup("QQQQ"))
+        self.assertEqual(type_db.lookup("ZZZZ")[1:], (None, None))   # table placeholders are treated as unknown
         self.assertIsNone(type_db.lookup(None))
         self.assertIsNone(type_db.lookup(7))
 
@@ -32,7 +33,7 @@ class FeedFieldsTests(unittest.TestCase):
         self.assertEqual((a["type_desc"], a["wtc"], a["emitter"]), ("L4J", "H", "A5"))
 
     def test_unknown_type_keeps_emitter_only(self):
-        a = self.norm(t="ZZZZ")
+        a = self.norm(t="QQQQ")
         self.assertEqual((a["type_desc"], a["wtc"], a["emitter"]), (None, None, "A5"))
 
     def test_no_type_no_category(self):

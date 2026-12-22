@@ -24,4 +24,9 @@ def lookup(type_code):
     row = _table().get(type_code.strip().upper())
     if not isinstance(row, list) or len(row) < 3:
         return None
-    return tuple(x or None for x in row[:3])
+    name, desc, wtc = (x or None for x in row[:3])
+    if desc == "-0-":      # the table's placeholder for "no description"
+        desc = None
+    if wtc == "-":
+        wtc = None
+    return name, desc, wtc
