@@ -192,3 +192,11 @@ Handy commands: `journalctl -u flightboard -f` (server log), `sudo systemctl res
 `pkill -f kiosk.sh` first, or press Alt+F4). Use a phone or laptop on the same network with
 `ssh pi@<pi-address>` for these. To change the port, edit `--port` in the service file and set
 `FLIGHTBOARD_URL` before running `kiosk.sh`.
+
+## Licenses and credits
+
+The aircraft shapes and the type -> shape mapping in `web/js/vendor/tar1090-markers.js` come from
+[tar1090](https://github.com/wiedehopf/tar1090) and are licensed **GPL v2 or later**
+(`LICENSES/tar1090-GPL-2.0.txt`). Because flightboard bundles them, **the flightboard code is distributed under
+GPL v2 or later** as well. Per-shape credits (including the C-130 shape by Peter Lowden, CC BY 4.0) and the source of the type
+database are in [CREDITS.md](CREDITS.md).
