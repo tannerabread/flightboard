@@ -97,12 +97,12 @@
 .th-ace .nb-more { background: #fffdf5; border: 3px solid #1b1b1b; color: #1b1b1b; height: 30px; }
 .nb-row { position: relative; height: 38px; font-size: 17px; border-bottom: 1px solid var(--edge); }
 .nb-row span { line-height: 38px; overflow: hidden; text-overflow: ellipsis; }
-.nb-row .c0 { left: 8px; width: 128px; font-weight: bold; font-size: 19px; }
-.nb-row .c1 { left: 140px; width: 130px; color: var(--accent); font-size: 15px; }
-.nb-row .c2 { left: 258px; width: 90px; text-align: right; color: var(--soft); font-size: 15px; }
-.nb-row .c3 { left: 352px; width: 100px; text-align: right; font-weight: bold; }
+.nb-row .c0 { left: 8px; width: 126px; font-weight: bold; font-size: 19px; }
+.nb-row .c1 { left: 136px; width: 102px; color: var(--accent); font-size: 15px; }
+.nb-row .c2 { left: 240px; width: 86px; text-align: right; color: var(--soft); font-size: 15px; }
+.nb-row .c3 { left: 330px; width: 124px; text-align: right; font-weight: bold; }
 .nb-row .c3 em { font-style: normal; color: var(--accent); font-size: 14px; }
-.nb-head .c0 { left: 8px; } .nb-head .c1 { left: 140px; } .nb-head .c2 { left: 258px; width: 90px; text-align: right; } .nb-head .c3 { left: 352px; width: 100px; text-align: right; }
+.nb-head .c0 { left: 8px; } .nb-head .c1 { left: 136px; } .nb-head .c2 { left: 240px; width: 86px; text-align: right; } .nb-head .c3 { left: 330px; width: 124px; text-align: right; }
 .nb-row.hi { color: var(--hot); }
 .th-card .nb-row.hi { background: #16224d; border: 1.5px solid var(--accent); border-radius: 10px; margin: -1px 0; }
 .th-rd .nb-row.hi { background: rgba(93,255,157,.16); border-left: 4px solid #5dff9d; }
