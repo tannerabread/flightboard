@@ -17,6 +17,9 @@
     bizjet: ['jet_nonswept', 1], light: ['cessna', 1], heli: ['helicopter', 1], other: ['airliner', 0.96] };
   var cache = {};
 
+  /* only the radar theme draws tar1090 shapes; the others keep their hand-drawn icons and silhouettes */
+  FB.isTar = function (el) { return !!(el && el.closest && el.closest('.th-rd')); };
+
   function str(v) { return typeof v === 'string' && v ? v : null; }
 
   FB.planeShape = function (a) {

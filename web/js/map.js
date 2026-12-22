@@ -142,7 +142,7 @@
         d = Object.assign({}, d, { headingDeg: G.bearing(a1.lat, a1.lon, a2.lat, a2.lon) });
       }
     }
-    if (pl) plane = { x: X(pl.lon), y: Y(pl.lat), hdg: d.headingDeg, raw: d.raw };
+    if (pl) plane = { x: X(pl.lon), y: Y(pl.lat), hdg: d.headingDeg, raw: d.raw, cat: d.category, tar: FB.isTar(this.svg) };
     this.draw(landD, ends, [doneD, todoD], W, H, plane, o, pad);
   };
 
@@ -177,8 +177,10 @@
       if (plane.hdg === null) {
         h.push('<circle class="m-plane m-dot" cx="' + r1(plane.x) + '" cy="' + r1(plane.y) + '" r="' + r1(s * 5) + '"/>');
       } else {
-        h.push('<g class="m-plane" transform="translate(' + r1(plane.x) + ' ' + r1(plane.y) + ') rotate(' + r1(plane.hdg) + ')">' +
+        if (plane.tar) h.push('<g class="m-plane" transform="translate(' + r1(plane.x) + ' ' + r1(plane.y) + ') rotate(' + r1(plane.hdg) + ')">' +
           FB.planeMarkup(plane.raw, s * 0.95) + '</g>');
+        else h.push('<g transform="translate(' + r1(plane.x) + ' ' + r1(plane.y) + ') rotate(' + r1(plane.hdg - 90) + ') scale(' + s + ')">' +
+          '<path class="m-plane" d="' + FB.topIcon(plane.cat) + '"/></g>');
       }
     }
     this.svg.innerHTML = h.join('');

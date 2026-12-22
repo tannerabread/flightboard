@@ -125,6 +125,7 @@
       var cls = 'mp-plane' + (hi ? ' hi' : '');
       var g = d.headingDeg === null
         ? '<circle class="' + cls + '" cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(4.5 * s) + '"/>'
+        : theme !== 'radar' ? '<g transform="translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + r1(d.headingDeg - 90) + ') scale(' + s + ')"><path class="' + cls + '" d="' + FB.topIcon(d.category) + '"/></g>'
         : '<g class="' + cls + '" transform="translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + r1(d.headingDeg) + ')">' + FB.planeMarkup(d.raw, s * 1.1) + '</g>';
       (hi ? planes.push(g) : planes.unshift(g));
       if (opts.labels !== false) {

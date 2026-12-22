@@ -60,20 +60,19 @@
 .mp-homedot { fill: var(--accent); }
 .mp-homelab { font: 11px var(--mono); fill: var(--accent); text-anchor: middle; }
 .mp-axis { stroke: var(--edge); stroke-width: 1; }
-.mp-plane { --pl-fill: #fff; --pl-line: #5a3fd0; }
-.mp-plane circle { fill: var(--pl-fill); }
-.mp-plane.hi { --pl-fill: var(--accent); --pl-line: transparent; filter: drop-shadow(0 0 4px var(--accent)); }
+.mp-plane { fill: #fff; stroke: #5a3fd0; stroke-width: 1.2; }
+.mp-plane.hi { fill: var(--accent); stroke: none; filter: drop-shadow(0 0 4px var(--accent)); }
 .mp-lbl { font: bold 12px var(--sans); fill: var(--fg); }
 .mp-lbl.hi { fill: var(--accent); font-size: 14px; }
-.th-rd .mp-plane { --pl-fill: #ffb347; --pl-line: #030f09; }
-.th-rd .mp-plane.hi { --pl-fill: #5dff9d; --pl-line: #030f09; filter: drop-shadow(0 0 3px #5dff9d); }
+.th-rd .mp-plane { fill: #ffb347; stroke: none; --pl-fill: #ffb347; --pl-line: #030f09; }
+.th-rd .mp-plane.hi { fill: #5dff9d; --pl-fill: #5dff9d; --pl-line: #030f09; filter: drop-shadow(0 0 3px #5dff9d); }
 .th-rd .mp-lbl { font-family: var(--mono); fill: #ffb347; }
 .th-rd .mp-lbl.hi { fill: #5dff9d; }
 .th-ace .mp-ring { stroke: #fffdf5; stroke-width: 2.5; stroke-dasharray: 9 8; }
 .th-ace .mp-rl { fill: #1b1b1b; font-weight: bold; font-size: 12px; }
 .th-ace .mp-n { fill: #1b1b1b; font-size: 15px; }
-.th-ace .mp-plane { --pl-fill: #fffdf5; --pl-line: #1b1b1b; }
-.th-ace .mp-plane.hi { --pl-fill: #d8362b; --pl-line: #1b1b1b; filter: none; }
+.th-ace .mp-plane { fill: #fffdf5; stroke: #1b1b1b; stroke-width: 1.8; }
+.th-ace .mp-plane.hi { fill: #d8362b; stroke: #1b1b1b; stroke-width: 1.8; filter: none; }
 .th-ace .mp-lbl { fill: #1b1b1b; font-size: 12px; paint-order: stroke; stroke: #fffdf5; stroke-width: 4px; stroke-linejoin: round; }
 .th-ace .mp-lbl.hi { fill: #8e1f17; font-size: 14px; }
 
@@ -210,10 +209,9 @@
 .vs-cap { position: absolute; }
 .vs-art { left: 24px; top: 232px; width: 676px; height: 200px; }
 .vs-art .vs-cr { text-align: right; color: var(--accent); font-size: 13px; letter-spacing: 2px; }
-.vs-art .hero.vs-sil { position: absolute; left: 58px; top: 12px; width: 564px; height: 188px; --pl-fill: #eef2fb; --pl-line: #5b74c9; }
-.th-sf .vs-art .hero { --pl-fill: #e9dfc6; --pl-line: #7a6a3c; }
-.th-rd .vs-art .hero { --pl-fill: #07210f; --pl-line: #5dff9d; }
-.th-ace .vs-art .hero { --pl-fill: #fffdf5; --pl-line: #1b1b1b; }
+.vs-art svg.sil.vs-sil { position: absolute; left: 70px; top: 34px; width: 540px; height: 156px; }
+.vs-art .hero.vs-sil { position: absolute; left: 58px; top: 12px; width: 564px; height: 188px; --pl-fill: #07210f; --pl-line: #5dff9d; }
+.th-ace .vs-sil { --s-body: #fffdf5; --s-line: #1b1b1b; --s-sw: 4; --s-wing: #fffdf5; --s-stab: #fffdf5; --s-fin: #d8362b; --s-fin2: #d8362b; --s-eng: #1f2a44; --s-pylon: #fffdf5; --s-win: #1f2a44; --s-acc: #d8362b; --s-dark: #1b1b1b; --s-glass: #9fd3ea; --s-prop: rgba(27,27,27,.25); --s-skid: #1b1b1b; --s-wheel: #1b1b1b; }
 .th-card .vs-art { background: radial-gradient(ellipse at 50% 60%, #1a2757 0%, #101a3c 70%); }
 .th-ace .vs-art { background: #9fd3ea; }
 .vs-now { left: 716px; top: 190px; width: 284px; height: 242px; }

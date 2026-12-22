@@ -7,5 +7,5 @@
 .map .m-orig { fill: #000; stroke: #fff; stroke-width: 4; }
 .map .m-dest { fill: #fff; }
 .map .m-label { font-family: var(--mono); font-weight: bold; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 3px; stroke-linejoin: round; }
-.map .m-plane { --pl-fill: #fff; --pl-line: #0e1536; }
+.map .m-plane { fill: #fff; --pl-fill: #fff; --pl-line: #0e1536; }
 .map .m-dot { fill: #fff; }

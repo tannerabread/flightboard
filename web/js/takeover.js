@@ -12,9 +12,10 @@
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function word(compass) { var d = FB.fmt.direction(compass); return d ? FB.upper(d).replace(/(NORTH|SOUTH)(EAST|WEST)/, '$1-$2') : ''; }
   var STATION = 'M-15,-2 H15 V2 H-15Z M-2.5,-11 H2.5 V11 H-2.5Z M-14,-10 H-7 V10 H-14Z M7,-10 H14 V10 H7Z';
-  /* the thing in the sky: the station's cross, or the aircraft as its tar1090 top-down shape */
+  /* the thing in the sky: the station's cross, or the aircraft (tar1090 shape in the radar theme, the plain jet icon elsewhere) */
   function objMarkup(a, rot, k) {
     if (a.kind === 'iss') return '<path class="tk-obj" d="' + STATION + '"/>';
+    if (theme !== 'radar') return '<path class="tk-obj" transform="rotate(' + (rot - 90) + ') scale(' + (k > 1.2 ? 1.3 : 1) + ')" d="' + FB.topIcon('jet') + '"/>';
     return '<g class="tk-obj" transform="rotate(' + rot + ')">' + FB.planeMarkup(a.aircraft || {}, k) + '</g>';
   }
   function hint(el) {
