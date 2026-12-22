@@ -1,27 +1,7 @@
-/* Aircraft silhouette tinting. Themes override the --s-* variables on .sil. */
-.sil {
-  display: block; overflow: visible;
-  --s-body: #eef2fb; --s-line: none; --s-sw: 0;
-  --s-wing: #c3cce2; --s-stab: #aab5d0; --s-fin: #2b4fb8; --s-fin2: #d2203a;
-  --s-eng: #a3aecb; --s-pylon: #8d99b8; --s-win: #3b4a7a; --s-acc: #d2203a;
-  --s-dark: #3a4570; --s-glass: #6f8bd0; --s-prop: rgba(160,175,210,.35); --s-skid: #8d99b8; --s-wheel: #3a4570;
-}
-.sil .p { stroke: var(--s-line); stroke-width: var(--s-sw); stroke-linejoin: round; }
-.sil .s-body { fill: var(--s-body); }
-.sil .s-wing { fill: var(--s-wing); }
-.sil .s-stab { fill: var(--s-stab); }
-.sil .s-fin { fill: var(--s-fin); }
-.sil .s-fin2 { fill: var(--s-fin2); }
-.sil .s-eng { fill: var(--s-eng); }
-.sil .s-pylon { fill: var(--s-pylon); }
-.sil .s-win { stroke: var(--s-win); fill: none; }
-.sil .s-acc { stroke: var(--s-acc); fill: none; }
-.sil .s-dark { fill: var(--s-dark); }
-.sil .s-glass { fill: var(--s-glass); }
-.sil .s-prop { fill: var(--s-prop); }
-.sil .s-wheel { fill: var(--s-wheel); }
-.sil .s-skid, .sil .s-strut { stroke: var(--s-skid); fill: none; stroke-linecap: round; }
-
+/* Aircraft pictures: tar1090 top-down shapes (see js/plane.js). */
 /* tar1090 top-down shapes (see plane.js): body and accent lines take their colours from the theme */
 .pl-b { fill: var(--pl-fill, #eef2fb); stroke: var(--pl-line, #0e1536); stroke-linejoin: round; paint-order: stroke; }
 .pl-a { fill: none; stroke: var(--pl-line, #0e1536); stroke-linecap: round; }
+
+.hero { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hero svg { display: block; flex: none; }

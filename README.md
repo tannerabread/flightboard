@@ -79,7 +79,7 @@ message, and keeps retrying.
 
 Seven **views**, in swipe order; every view exists in all four **themes** (mock-ups in `docs/mockups/`):
 
-1. **Closest**: the nearest aircraft (flight, route, silhouette, map).
+1. **Closest**: the nearest aircraft (flight, route, a top-down picture of the aircraft, map).
 2. **Everything nearby**: every aircraft in range, nearest first (about 10 rows) plus a map or scope; 10 / 25 / 50 mile selector.
 3. **Sky profile**: side-on cross-section (east-west offset against altitude), highest/lowest and climbing/descending counts.
 4. **Special visitor**: the latest rare, military or helicopter visitor of today with fact tiles, or "no special visitors yet today".
@@ -110,7 +110,7 @@ Notes:
 
 - The route map is drawn from `web/land.json`, a simplified copy of Natural Earth 1:110m land
   (public domain, <https://www.naturalearthdata.com>), converted by `tools/make_land.py`.
-- Aircraft pictures are drawn silhouettes, one per category; no photo or owner lookups are made.
+- Aircraft pictures are the top-down vector shapes from tar1090 (about 90 shapes, chosen per ICAO type, then by type class and the ADS-B emitter category); no photo or owner lookups are made.
 - The clock shows the browser's local time, so set the Pi's timezone (see below).
 
 ## Reverse proxy

@@ -35,7 +35,7 @@
     var plane = E('div', 'panel planep', live);
     abs('shadow', plane); abs('lines', plane);
     els.type = abs('type', plane);
-    els.sil = FB.silhouetteSvg(plane, '');
+    els.sil = E('div', 'hero', plane);
 
     [['alt', 24, 'ALTITUDE', ''], ['spd', 208, 'SPEED', 'v'], ['dist', 392, 'DISTANCE', '']].forEach(function (s) {
       var t = E('div', 'stat ' + s[3], live); t.style.left = s[1] + 'px';
@@ -109,7 +109,7 @@
       els.route.classList.toggle('tight', rt.o.code.length > 3 || rt.d.code.length > 3);
     }
 
-    FB.silhouette(els.sil, d.category);
+    FB.setHero(els.sil, d.raw, [430, 138], { line: 1.5 });
     setText(els.type, FB.upper(d.typeLabel || 'Unknown type'));
 
     fitBox(els.altVal, d.alt || '—', 36, 22);

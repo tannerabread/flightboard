@@ -125,7 +125,7 @@
       var v = abs('sv', rp); v.style.left = s[1] + 'px'; v.style.top = (s[2] + 16) + 'px'; E('span', '', v);
       els[s[3]] = v;
     });
-    els.sil = FB.silhouetteSvg(rp, '');
+    els.sil = E('div', 'hero', rp);
     els.mapl = abs('sl mapl', rp, 'ROUTE');
     var msvg = S('svg', { 'class': 'map', viewBox: '0 0 440 196' }, rp);
     map = FB.map.create(msvg);
@@ -219,7 +219,7 @@
     fitBox(els.hdg, d.headingText || '—', 30, 18);
     fitBox(els.dist, d.dist === null ? '—' : d.dist + ' mi' + (d.compass ? ' ' + d.compass : ''), 30, 18);
 
-    FB.silhouette(els.sil, d.category);
+    FB.setHero(els.sil, d.raw, [350, 104], { line: 1.4 });
     setText(els.mapl, d.route ? 'ROUTE' : 'POSITION');
     map.render(d, { w: 440, h: 196, pad: { t: 14, r: 44, b: 28, l: 34 }, icon: 1.35, label: 20 });
 

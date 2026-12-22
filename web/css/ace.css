@@ -35,14 +35,8 @@
 /* plane in the panel: soft-white comic silhouette with ink outline and a red tail */
 .th-ace .flyer { position: absolute; left: 0; top: 0; width: 466px; height: 460px; }
 .th-ace .flyer .speed { position: absolute; left: -5px; top: -5px; }
-.th-ace .flyer .plane { position: absolute; left: 28px; top: 97px; width: 400px; height: 120px; transform: rotate(-10deg); }
-.th-ace .plane .sil {
-  width: 400px; height: 120px;
-  --s-body: #fffdf5; --s-line: #1b1b1b; --s-sw: 4;
-  --s-wing: #fffdf5; --s-stab: #fffdf5; --s-fin: #d8362b; --s-fin2: #d8362b;
-  --s-eng: #1f2a44; --s-pylon: #fffdf5; --s-win: #1f2a44; --s-acc: #d8362b;
-  --s-dark: #1b1b1b; --s-glass: #9fd3ea; --s-prop: rgba(27,27,27,.25); --s-skid: #1b1b1b; --s-wheel: #1b1b1b;
-}
+.th-ace .flyer .plane { position: absolute; left: 20px; top: 48px; width: 426px; height: 222px; }
+.th-ace .plane .hero { width: 426px; height: 222px; --pl-fill: #fffdf5; --pl-line: #1b1b1b; }
 
 /* paper cards: ink border, offset shadow, slight tilt */
 .th-ace .card, .th-ace .stat { position: absolute; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--white); text-align: center; }

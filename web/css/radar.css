@@ -55,7 +55,7 @@
 .th-rd .sl { font-size: 12px; letter-spacing: 2px; color: var(--g2); }
 .th-rd .sv { width: 224px; height: 32px; overflow: hidden; }
 .th-rd .sv span { display: inline-block; font: bold 30px/32px var(--mono); color: var(--g1); white-space: nowrap; }
-.th-rd svg.sil { position: absolute; left: 560px; top: 274px; width: 358px; height: 108px; }
+.th-rd .hero { position: absolute; left: 560px; top: 272px; width: 358px; height: 108px; --pl-fill: #07210f; --pl-line: #5dff9d; }
 .th-rd .mapl { left: 560px; top: 378px; }
 .th-rd svg.map { position: absolute; left: 560px; top: 394px; width: 440px; height: 196px; }
 .th-rd .map .m-land { fill: #06200f; stroke: #2fbf6a; stroke-width: 1.4; }
@@ -65,11 +65,6 @@
 .th-rd .map .m-dest { fill: #5dff9d; }
 .th-rd .map .m-label { fill: #5dff9d; stroke: rgba(3,15,9,.85); stroke-width: 3px; }
 .th-rd .map .m-plane { --pl-fill: #ffb347; --pl-line: #030f09; }
-.th-rd .sil {
-  --s-body: #07210f; --s-line: #5dff9d; --s-sw: 1.6; --s-wing: #07210f; --s-stab: #07210f; --s-fin: #07210f; --s-fin2: transparent;
-  --s-eng: #07210f; --s-pylon: #07210f; --s-win: #5dff9d; --s-acc: transparent; --s-dark: #5dff9d; --s-glass: #5dff9d;
-  --s-prop: rgba(93,255,157,.3); --s-skid: #5dff9d; --s-wheel: #07210f;
-}
 .th-rd .nrule { position: absolute; left: 40px; top: 518px; width: 480px; height: 1px; background: var(--grid); }
 .th-rd .nl { left: 40px; top: 528px; font-size: 12px; letter-spacing: 2px; color: var(--g2); }
 .th-rd .nr { font-size: 19px; color: var(--amber); overflow: hidden; text-overflow: ellipsis; }

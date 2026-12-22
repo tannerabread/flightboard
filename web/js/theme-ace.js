@@ -74,7 +74,7 @@
     var flyer = els.flyer = E('div', 'flyer', panel);
     var lines = FB.svg('svg', { 'class': 'speed', viewBox: '24 88 466 460', width: 466, height: 460 }, flyer);
     lines.innerHTML = '<g stroke="#fffdf5" stroke-width="4" stroke-linecap="round"><line x1="40" y1="228" x2="78" y2="236"/><line x1="46" y1="262" x2="92" y2="272"/></g>';
-    els.sil = FB.silhouetteSvg(E('div', 'plane', flyer), '');
+    els.sil = E('div', 'hero', E('div', 'plane', flyer));
     els.caption = E('div', 'caption', panel, 'OVERHEAD NOW');
     var bub = E('div', 'bubble', panel);
     E('div', 'tail', bub);
@@ -190,7 +190,7 @@
     fitText(els.dist, d.distance === null ? '\u2014' : d.distance.toFixed(1), 40, 22);
     setText(els.distUnit, d.compass ? 'MI ' + d.compass : 'MI AWAY');   // which way to look, like the other themes
 
-    FB.silhouette(els.sil, d.category);
+    FB.setHero(els.sil, d.raw, [420, 215], { line: 3.5 });
     var tn = d.typeName ? FB.upper(d.typeName) + '!' : 'LOOK! A PLANE!';
     if (setText(els.bubble, tn)) fitBubble();
   };

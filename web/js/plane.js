@@ -59,17 +59,34 @@
   FB.planeMarkup = function (a, k, o) {
     o = o || {};
     var d = dims(a, k || 1);
+    var sw = o.sw || 0.5;
+    if (o.line) {      /* outline wanted in screen pixels */
+      var vb = d.sh.viewBox.split(/\s+/).map(Number), unit = Math.min(d.w / vb[2], d.h / vb[3]);
+      sw = Math.round(o.line / (2 * unit * (d.sh.strokeScale || 1)) * 1000) / 1000;
+    }
     return '<svg class="pl" x="' + r2(-d.w / 2) + '" y="' + r2(-d.h / 2) + '" width="' + r2(d.w) + '" height="' + r2(d.h) + '" viewBox="' + d.sh.viewBox + '"' +
-      (d.sh.noAspect ? ' preserveAspectRatio="none"' : '') + ' overflow="visible">' + inner(d.ps.name, o.sw || 0.5) + '</svg>';
+      (d.sh.noAspect ? ' preserveAspectRatio="none"' : '') + ' overflow="visible">' + inner(d.ps.name, sw) + '</svg>';
   };
 
-  /* standalone picture: the aircraft fills `o.size` px (its longest side) inside a square box, rotated by o.rot */
+  /* Standalone picture for the big "hero" spots. The aircraft is rotated by o.rot degrees and scaled so its rotated
+     bounding box fits o.fit = [width, height] px; o.line = outline in px. */
   FB.planeSvg = function (a, o) {
     o = o || {};
-    var d = dims(a, 1), size = o.size || 200, k = size / Math.max(d.w, d.h), box = Math.ceil(size * 1.42);
-    var g = FB.planeMarkup(a, k, o);
-    return '<svg class="pl-hero" xmlns="http://www.w3.org/2000/svg" viewBox="' + (-box / 2) + ' ' + (-box / 2) + ' ' + box + ' ' + box + '" width="' + box + '" height="' + box + '">' +
-      '<g transform="rotate(' + (o.rot || 0) + ')">' + g + '</g></svg>';
+    var d = dims(a, 1), fit = o.fit || [200, 200], r = (o.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+    var bw1 = d.w * c + d.h * s, bh1 = d.w * s + d.h * c, k = Math.min(fit[0] / bw1, fit[1] / bh1), bw = Math.ceil(bw1 * k) + 4, bh = Math.ceil(bh1 * k) + 4;
+    return '<svg class="pl-hero" xmlns="http://www.w3.org/2000/svg" viewBox="' + r2(-bw / 2) + ' ' + r2(-bh / 2) + ' ' + bw + ' ' + bh + '" width="' + bw + '" height="' + bh + '">' +
+      '<g transform="rotate(' + r2(o.rot || 0) + ')">' + FB.planeMarkup(a, k, o) + '</g></svg>';
+  };
+
+  /* Put the hero picture for aircraft `a` into element `el` (only redraws when something visible changed).
+     Heading unknown -> a fixed three-quarter angle. */
+  FB.setHero = function (el, a, fit, o) {
+    o = o || {};
+    var hd = a && typeof a.heading_deg === 'number' ? a.heading_deg : null, rot = o.rot !== undefined ? o.rot : (hd === null ? 35 : hd);
+    var ps = FB.planeShape(a), key = [ps.name, Math.round(rot / 2), fit[0], fit[1], o.line].join('|');
+    if (el._hero === key) return;
+    el._hero = key;
+    el.innerHTML = FB.planeSvg(a, { fit: fit, rot: rot, line: o.line });
   };
 
   /* shared defaults (themes override --pl-fill / --pl-line) */

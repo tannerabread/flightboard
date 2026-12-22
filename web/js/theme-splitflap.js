@@ -130,7 +130,7 @@
     var plane = E('div', 'panel planep', live);
     abs('lab', plane, 'AIRCRAFT');
     ['top:88px;width:32px', 'top:102px;width:22px'].forEach(function (s) { E('div', 'sl', plane).style.cssText = s; });
-    els.sil = FB.silhouetteSvg(plane, '');
+    els.sil = E('div', 'hero', plane);
     els.tn = abs('tn', plane); E('span', '', els.tn);
     els.ts = abs('ts', plane);
 
@@ -233,7 +233,7 @@
       r.c.set(od && od.distInt !== null ? od.distInt + ' MI' : '', dl + 80);
     });
 
-    FB.silhouette(els.sil, d.category);
+    FB.setHero(els.sil, d.raw, [320, 104], { line: 1.4 });
     fitBox(els.tn, FB.upper(d.typeLabel || 'UNKNOWN TYPE'), 20, 11);
     setText(els.ts, FB.upper(d.categoryLabel));
 

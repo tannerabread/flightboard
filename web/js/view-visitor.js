@@ -26,7 +26,7 @@
     var tlabel = V.el(tally, 'vs-tlabel', '', 70, 56);
     var art = E('div', 'vs-art vw-panel', vis);
     var capL = V.el(art, 'vs-cap vw-cap', '', 20, 14), capR = V.cell(art, 'vs-cap vs-cr', '', 300, 14, 340, 16, 13, 9);
-    var sil = FB.silhouetteSvg(art, 'vs-sil');
+    var sil = E('div', 'hero vs-sil', art);
     var now = E('div', 'vs-now vw-panel', vis);
     V.el(now, 'vs-cap vw-cap', 'RIGHT NOW', 18, 14);
     var nflight = V.cell(now, 'vs-flight', '', 18, 40, 250, 40, 32, 16);
@@ -66,7 +66,7 @@
         FB.setText(seen, 'Seen ' + ago(m.now, l.seen_at) + (l.type_code ? ' · ' + l.type_code : ''));
         var same = (v.counts || []).filter(function (c) { return c.type_code === l.type_code; })[0];
         FB.setText(tcount, same ? same.count : 1); FB.setText(tlabel, 'of this type · ' + (v.total || 1) + ' in all');
-        FB.silhouette(sil, l.category || 'other');
+        FB.setHero(sil, { type_code: l.type_code, type_desc: l.type_desc, wtc: l.wtc, emitter: l.emitter, category: l.category, heading_deg: l.heading_deg }, [560, 188], { line: 2 });
         FB.setText(capL, l.category === 'heli' ? 'HELICOPTER' : (l.tier === 'military' ? 'MILITARY' : 'AIRCRAFT'));
         capR.setText(FB.upper(nm));
         var d = FB.describe({ flight: l.flight, callsign: l.flight, airline: l.airline, route: l.route, type_code: l.type_code });
