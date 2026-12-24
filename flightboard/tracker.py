@@ -214,14 +214,14 @@ class Tracker:
             state["status"] = "starting"
             state["message"] = "Waiting for the first aircraft update…"
             return state
+        state["all"] = self._within(all_ac, shown_range)
+        # until the bigger query has run, the list only covers what was fetched
+        state["all_range_mi"] = min(shown_range, _clean(all_range)) if all_range else shown_range
         if closest is None:
             state["status"] = "no_aircraft"
             state["message"] = f"No aircraft within {state['range_mi']} miles"
             return state
         state["closest"], state["others"] = copy.deepcopy(closest), copy.deepcopy(others)
-        state["all"] = self._within(all_ac, shown_range)
-        # until the bigger query has run, the list only covers what was fetched
-        state["all_range_mi"] = min(shown_range, _clean(all_range)) if all_range else shown_range
         return state
 
     def _alert(self):

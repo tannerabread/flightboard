@@ -201,6 +201,16 @@ class RangeTests(TrackerTests):
         s = t.snapshot(range_mi="10")
         self.assertEqual([a["id"] for a in s["all"]], ["hex0"])
 
+    def test_wider_selection_survives_empty_closest_radius(self):
+        t = self.make(range_mi=25)
+        t.snapshot(range_mi=50)
+        self.feed.result = [plane(1, 40.0)]
+        t.poll_once()
+        s = t.snapshot(range_mi=50)
+        self.assertEqual([a["id"] for a in s["all"]], ["hex1"])
+        self.assertEqual((s["status"], s["closest"]), ("no_aircraft", None))
+        self.assertEqual(t.snapshot()["all"], [])
+
     def test_range_is_clamped_to_100(self):
         t = self.make(range_mi=25)
         self.feed.result = []
