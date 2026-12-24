@@ -27,7 +27,7 @@
     var nmax = V.cell(nx, 'is-nline', '', 18, 112, 440, 22, 17, 11), ndir = V.cell(nx, 'is-nline', '', 18, 138, 440, 22, 17, 11);
     var nvis = E('div', 'is-vis', nx);
     var list = E('div', 'is-list vw-panel', body);
-    V.el(list, 'vw-cap', 'THEN', 18, 14);
+    V.el(list, 'vw-cap', 'UPCOMING', 18, 14);
     var lrows = [0, 1, 2].map(function (i) { var r = E('div', 'is-lrow', list); r.style.top = (38 + i * 34) + 'px'; return [E('span', 'a', r), E('span', 'b', r), E('span', 'c', r)]; });
     var none = V.el(nx, 'is-none', 'No passes in the next 12 hours', 18, 70);
 
