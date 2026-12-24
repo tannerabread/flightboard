@@ -5,6 +5,7 @@
   var params = new URLSearchParams(location.search);
   var stage = document.getElementById('stage');
   var themesEl = document.getElementById('themes');
+  var closestBtn = document.getElementById('closestbtn');
   var dotsEl = document.getElementById('dots');
   var POLL_MS = 5000, FETCH_TIMEOUT_MS = 4500, KEEP_STALE_MS = 90000;
 
@@ -151,6 +152,7 @@
     var plane = selection && liveAircraft(selection.id);
     if (!plane) selection = null;
     var selected = plane && FB.viewOrder[viewIdx] === 'closest';
+    closestBtn.hidden = !selected;
     if (active && active.render) active.render(selected ? firstPageModel(plane) : model);
     if (FB.takeover) FB.takeover.update(model);
   }
@@ -307,6 +309,7 @@
   FB.showView = function (i) { showView(i, { flash: true }); };
 
   /* ---- boot ------------------------------------------------------------------ */
+  closestBtn.addEventListener('click', function () { selection = null; render(); });
   var themeBtn = document.getElementById('themebtn');
   themeBtn.addEventListener('click', stepTheme);
   var startTheme = FB.order.indexOf(params.get('theme') || recall('theme'));

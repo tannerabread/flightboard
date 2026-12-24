@@ -61,6 +61,18 @@ body.mouse-active, body.mouse-active * { cursor: default; }
 .fb-enter { animation: fb-enter .45s ease-out both; }
 @keyframes fb-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+/* Return to automatic nearest, between the selection label and the status/clock. */
+#closestbtn {
+  position: absolute; z-index: 7; width: 96px; height: 44px;
+  border: 0; border-radius: 8px; color: #090d20; font: bold 18px var(--sans); cursor: inherit;
+}
+#closestbtn:active { filter: brightness(.8); }
+#stage[data-theme="card"] #closestbtn { left: 148px; top: 15px; background: #22d3ee; }
+#stage[data-theme="splitflap"] #closestbtn { left: 156px; top: 24px; background: #ffb627; }
+#stage[data-theme="radar"] #closestbtn { left: 674px; top: 6px; width: 92px; background: #5dff9d; }
+#stage[data-theme="radar"] #closestbtn:not([hidden]) + #reconnect { letter-spacing: 1px; }
+#stage[data-theme="ace"] #closestbtn { left: 720px; top: 2px; background: #fffdf5; border: 3px solid #1b1b1b; }
+
 /* theme button: always visible, small icon inside a 44px touch target, bottom-right corner */
 #themebtn {
   position: absolute; right: 0; bottom: 0; z-index: 7; width: 44px; height: 44px;

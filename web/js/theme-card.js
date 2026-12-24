@@ -14,7 +14,7 @@
 
   T.init = function (r) {
     root = r; root.classList.add('th-card');
-    abs('dot', root); abs('toplabel', root, 'NEAREST AIRCRAFT'); els.clock = abs('clock', root, '');
+    abs('dot', root); els.header = abs('toplabel', root); els.clock = abs('clock', root, '');
 
     var live = els.live = E('div', 'layer', root);
     var fb = els.flightbox = abs('flightbox', live); E('span', '', fb);
@@ -51,7 +51,7 @@
     els.mapLab = abs('lab', mp, 'ROUTE'); els.hdg = abs('hdg', mp);
 
     var np = E('div', 'panel nextp', live);
-    abs('lab', np, 'NEXT CLOSEST');
+    els.nextLabel = abs('lab', np);
     els.rows = [0, 1].map(function (i) {
       var row = E('div', 'nrow', np); row.style.top = (46 + i * 104) + 'px';
       var fl = abs('fl', row); E('span', '', fl);
@@ -80,6 +80,8 @@
 
   T.render = function (m) {
     var aircraft = m.mode === 'aircraft';
+    setText(els.header, m.selected ? 'SELECTED' : 'NEAREST AIRCRAFT');
+    setText(els.nextLabel, m.selected ? 'OTHER AIRCRAFT' : 'NEXT CLOSEST');
     els.live.hidden = !aircraft; els.msg.hidden = aircraft;
     els.clock.hidden = !aircraft;                       // message screens show the big clock instead
     setText(els.clock, clockStr); setText(els.bigclock, clockStr);

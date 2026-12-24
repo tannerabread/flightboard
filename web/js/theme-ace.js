@@ -160,7 +160,7 @@
       return;
     }
     var d = FB.describe(m.closest);
-    setText(els.caption, 'OVERHEAD NOW');
+    setText(els.caption, m.selected ? 'SELECTED' : 'OVERHEAD NOW');
     if (lastMode !== 'aircraft' || lastId !== d.id) flyIn();
     lastMode = 'aircraft'; lastId = d.id;
 

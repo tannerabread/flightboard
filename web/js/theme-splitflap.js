@@ -94,7 +94,7 @@
     /* ---- aircraft layer ---- */
     var live = els.live = E('div', 'layer', root);
     E('div', 'board', live);
-    abs('hdr', live, 'NEAREST TO HOME');
+    els.header = abs('hdr', live);
     els.clock = new FlapRow(live, 'D', 'cream', 8, 200, 8); els.clock.el.style.left = '416px'; els.clock.el.style.top = '26px';
 
     els.flight = new FlapRow(live, 'A', 'cream', 7, 364, 10); els.flight.el.style.left = '36px'; els.flight.el.style.top = '76px';
@@ -118,7 +118,7 @@
     stat('HEADING', 36, 322, 'hdg', 7, 304, 'amber'); stat('FROM HOME', 348, 322, 'dist', 6, 264, 'amber');
     stat('AIRCRAFT', 36, 390, 'model', 7, 304, 'cream'); stat('MAKER', 348, 390, 'maker', 6, 264, 'cream');
 
-    abs('lab', live, 'NEXT CLOSEST').style.cssText = 'left:36px;top:457px';
+    els.nextLabel = abs('lab', live); els.nextLabel.style.cssText = 'left:36px;top:457px';
     E('div', 'rule', live);
     els.next = [0, 1].map(function (i) {
       var top = 482 + i * 44;
@@ -181,6 +181,8 @@
 
   T.render = function (m) {
     var aircraft = m.mode === 'aircraft';
+    setText(els.header, m.selected ? 'SELECTED' : 'NEAREST TO HOME');
+    setText(els.nextLabel, m.selected ? 'OTHER AIRCRAFT' : 'NEXT CLOSEST');
     els.live.hidden = !aircraft; els.idle.hidden = aircraft;
     els.clock.set(pad8(clockStr), 0, true); els.iclock.set(pad8(clockStr), 0, true);
     if (!aircraft) {

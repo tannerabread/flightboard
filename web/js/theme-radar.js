@@ -117,7 +117,7 @@
 
     /* ---- aircraft panel ---- */
     var rp = els.rp = E('div', 'rp', layer);
-    abs('cap', rp, 'CLOSEST AIRCRAFT');
+    els.header = abs('cap', rp);
     var fb = els.flightbox = abs('flightbox', rp); E('span', '', fb);
     els.cs = abs('cs', rp); els.sub = abs('sub', rp);
     [['ALTITUDE', 560, 162, 'alt'], ['SPEED', 790, 162, 'spd'], ['HEADING', 560, 214, 'hdg'], ['FROM HOME', 790, 214, 'dist']].forEach(function (s) {
@@ -129,7 +129,7 @@
     els.mapl = abs('sl mapl', rp, 'ROUTE');
     var msvg = S('svg', { 'class': 'map', viewBox: '0 0 440 196' }, rp);
     map = FB.map.create(msvg);
-    E('div', 'nrule', rp); abs('nl', rp, 'NEXT CLOSEST');
+    E('div', 'nrule', rp); els.nextLabel = abs('nl', rp);
     els.next = [0, 1].map(function (i) {
       var c = ['c1', 'c2', 'c3'].map(function (c) { return abs('nr ' + c + ' r' + (i + 1), rp); });
       return c;
@@ -180,7 +180,7 @@
     for (var id in markers) if (!seen[id]) { markers[id].g.remove(); delete markers[id]; }
     // keep the highlighted aircraft on top; hide the text of other aircraft whose label would collide
     var placed = [];
-    all.forEach(function (p) {   // the closest comes first, so it always keeps its label
+    all.forEach(function (p) {   // the featured plane comes first, so it always keeps its label
       var mk = markers[String(p[0].id)], hide = false;
       for (var i = 0; i < placed.length && !hide; i++) hide = overlap(mk.box, placed[i]);
       mk.t1.style.display = mk.t2.style.display = hide ? 'none' : '';
@@ -191,6 +191,8 @@
 
   T.render = function (m) {
     var aircraft = m.mode === 'aircraft';
+    setText(els.header, m.selected ? 'SELECTED' : 'CLOSEST AIRCRAFT');
+    setText(els.nextLabel, m.selected ? 'OTHER AIRCRAFT' : 'NEXT CLOSEST');
     els.rp.hidden = !aircraft; els.ml.hidden = aircraft;
     setText(els.clock, clockStr); els.clock.hidden = !aircraft;   // message screens show the big clock
     var range = pickRange(m);
