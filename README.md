@@ -87,7 +87,7 @@ Seven **views**, in swipe order; every view exists in all four **themes** (mock-
 6. **Space station**: live position on a world map, distance from home, the next passes.
 7. **Cube corner**: Rubik's cube Beginner / OLL / PLL algorithm pages (tabs in the header; data in `web/js/cube-data.js`).
 
-Themes: **splitflap** (airport flap board), **card** (modern card), **radar** (scope) and **ace** (Flying Ace: cream and sky-blue comic panels; speed in mph).
+Themes: **splitflap** (airport flap board), **card** (modern card), **radar** (scope) and **ace** (default, Flying Ace: cream and sky-blue comic panels; speed in mph).
 
 Navigation: **swipe left/right** (or arrow keys) changes the view; the small button in the bottom-right corner (or the `t` key) cycles the theme.
 Dots show the view for a moment after a change. Both choices, the mile selector and the cube page are remembered in `localStorage`.
