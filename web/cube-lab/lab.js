@@ -49,7 +49,7 @@ const caseLabel = c => c.stage === 'Beginner' ? 'Step ' + (BEGINNER_LESSONS.find
 const cube = new Cube();
 const S = {
   set: '2look-oll', current: null, tokens: [], step: 0, base: null, chunks: [], pop: null,
-  free: false, history: [], scramble: [], lastCase: null,
+  free: false, history: [], scramble: [], userFrom: 0, lastCase: null,
   playing: false, busy: false, epoch: 0, speed: 1, visual: 'both',
 };
 const diagrams = new Map();
@@ -67,7 +67,7 @@ function loadCase(id) {
   if (!c) return;
   stopPlayback();
   S.current = c; S.lastCase = c.id; S.free = false;
-  S.tokens = parseAlgorithm(c.alg); S.step = 0; S.pop = null; S.history = []; S.scramble = [];
+  S.tokens = parseAlgorithm(c.alg); S.step = 0; S.pop = null; S.history = []; S.scramble = []; S.userFrom = 0;
   S.chunks = chunkAlgorithm(S.tokens);
   store('set', S.set); store('case', c.id);
   moveMap.resetTracking();
@@ -96,7 +96,7 @@ function restart() {
 /* Free play: any move from the pad, undo, reset to solved, or a 22-move scramble (starts solved, like Cube Lab). */
 function enterFree(reset) {
   stopPlayback();
-  S.free = true; S.current = null; S.tokens = []; S.chunks = []; S.step = 0; S.history = []; S.scramble = [];
+  S.free = true; S.current = null; S.tokens = []; S.chunks = []; S.step = 0; S.history = []; S.scramble = []; S.userFrom = 0;
   if (reset) { cube.reset(); moveMap.resetTracking(); }
   S.base = cube.getState();
   renderer.setCube(cube); renderer.resetView();
@@ -106,7 +106,7 @@ function scramble() {
   enterFree(true);
   const moves = randomScramble();
   cube.applyAlgorithm(moves);
-  S.history = [...moves]; S.scramble = [...moves];
+  S.history = [...moves]; S.scramble = [...moves]; S.userFrom = moves.length;
   renderer.draw(); renderFree(); renderAll();
 }
 async function manualMove(token) {
@@ -127,7 +127,7 @@ async function undoMove() {
   const completed = await renderer.turn(invertAlgorithm([S.history[S.history.length - 1]])[0], 250 / S.speed);
   if (epoch !== S.epoch) return;
   S.busy = false;
-  if (completed !== false) S.history.pop();
+  if (completed !== false) { S.history.pop(); S.userFrom = Math.min(S.userFrom, S.history.length); }
   renderFree(); renderAll();
 }
 async function advance(back = false) {
@@ -269,7 +269,7 @@ function renderProgress() {
 function renderFree() {
   ui.list.parentNode.hidden = S.free; ui.card.hidden = S.free; ui.free.hidden = !S.free;
   if (!S.free) return;
-  const own = S.scramble.length && S.scramble.every((m, i) => S.history[i] === m) ? S.history.slice(S.scramble.length) : S.history;
+  const own = S.history.slice(S.userFrom);
   const solved = cube.isSolved();
   ui.freeTitle.textContent = S.scramble.length ? 'Scrambled cube' : 'Free play';
   ui.freeState.textContent = solved ? 'SOLVED' : own.length + (own.length === 1 ? ' MOVE' : ' MOVES');
@@ -320,8 +320,8 @@ function button(parent, cls, label, onTap) {
   return b;
 }
 function build() {
-  root = E('div', 'cublab');
-  const left = E('section', 'lab-vis', root);
+  const el = E('div', 'cublab');
+  const left = E('section', 'lab-vis', el);
   const top = E('div', 'lab-top', left);
   ui.seg = FB.vx.segment(top, 'lab-seg', [{ v: '3d', label: '3D' }, { v: 'flat', label: 'FLAT' }, { v: 'both', label: 'BOTH' }], S.visual, setVisual);
   ui.scr = button(top, 'lab-act lab-scramble', 'Scramble the cube with 22 random moves', scramble); ui.scr.textContent = 'SCRAMBLE';
@@ -340,7 +340,7 @@ function build() {
   ui.speed = button(xport, 'lab-btn lab-speed', 'Playback speed', () => {
     S.speed = SPEEDS[(SPEEDS.indexOf(S.speed) + 1) % SPEEDS.length]; store('speed', S.speed); renderTransport();
   });
-  const right = E('section', 'lab-alg', root);
+  const right = E('section', 'lab-alg', el);
   const sets = E('div', 'lab-sets', right);
   ui.setBtns = new Map();
   for (const set of SETS) {
@@ -355,6 +355,7 @@ function build() {
   ui.list.addEventListener('click', e => { const b = e.target.closest('[data-case]'); if (b) loadCase(b.dataset.case); });
   ui.pop = E('div', 'lab-pop', right); ui.pop.hidden = true;
   const card = ui.card = E('div', 'lab-card', right);
+  card.setAttribute('data-tap', '');                // scrollable: horizontal drags here must not flip views
   const head = E('div', 'lab-chead', card);
   ui.title = E('b', 'lab-ctitle', head);
   ui.where = E('span', 'lab-where', head);
@@ -371,6 +372,7 @@ function build() {
 
   const free = ui.free = E('div', 'lab-free', right);
   free.hidden = true;
+  free.setAttribute('data-tap', '');
   const fh = E('div', 'lab-chead', free);
   ui.freeTitle = E('b', 'lab-ctitle', fh);
   ui.freeState = E('span', 'lab-where', fh);
@@ -404,6 +406,7 @@ function build() {
   });
   // The stage is scaled by a CSS transform, which ResizeObserver does not see.
   window.addEventListener('resize', resize);
+  return el;
 }
 
 /* Move the Lab into `parent` (a theme's LAB host). Safe to call on every show. */
@@ -412,15 +415,27 @@ export function attach(parent) {
     const speed = Number(recall('speed')), visual = recall('visual');
     if (SPEEDS.includes(speed)) S.speed = speed;
     if (['3d', 'flat', 'both'].includes(visual)) S.visual = visual;
-    build();
-    const set = recall('set'), id = recall('case');
-    if (SETS.some(x => x.id === set)) S.set = set;
-    const cases = casesForSet(S.set);
-    renderSets(); renderList();
-    loadCase((cases.find(c => c.id === id) || cases[0]).id);
-    setVisual(S.visual);
+    let el = null;
+    try {
+      el = build();
+      initState();
+    } catch (e) {                 // leave nothing half-built behind; the caller shows its error panel
+      window.removeEventListener('resize', resize);
+      if (renderer) renderer.destroy();
+      renderer = null; moveMap = null;
+      throw e;
+    }
+    root = el;
   }
   for (const child of [...parent.children]) if (child !== root) child.remove();
   if (root.parentNode !== parent) parent.appendChild(root);
   resize();
+}
+function initState() {
+  const set = recall('set'), id = recall('case');
+  if (SETS.some(x => x.id === set)) S.set = set;
+  const cases = casesForSet(S.set);
+  renderSets(); renderList();
+  loadCase((cases.find(c => c.id === id) || cases[0]).id);
+  setVisual(S.visual);
 }
