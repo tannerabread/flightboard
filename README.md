@@ -21,7 +21,7 @@ Data sources:
 Port precedence: `--port`, then the `PORT` env var, then `port` in the config.
 A missing config file means all defaults (location by IP).
 
-Tests: `python3 -m unittest discover -s tests -v`
+Tests: `python3 -m unittest discover -s tests -v`, plus `node --test tests/cube-lab/*.test.mjs` for the vendored Cube Lab modules (any recent Node; no packages to install)
 
 ## Config keys
 
@@ -85,7 +85,7 @@ Seven **views**, in swipe order; every view exists in all four **themes** (mock-
 4. **Special visitor**: the latest rare, military or helicopter visitor of today with fact tiles, or "no special visitors yet today".
 5. **Follow a flight**: type a flight number on the on-screen keypad; progress, stage, estimated landing and a route map. Stop with "Stop following".
 6. **Space station**: live position on a world map, distance from home, the next passes.
-7. **Cube corner**: Rubik's cube Beginner / OLL / PLL algorithm pages (tabs in the header; data in `web/js/cube-data.js`).
+7. **Cube corner**: Rubik's cube pages, chosen with the tabs in the header. BEGINNER, OLL and PLL are the quick-reference pages (data in `web/js/cube-data.js`). **LAB** is a trainer built from [Cube Lab](CREDITS.md): a 3D cube you can drag and pinch (or an unfolded flat map, or both) that plays an algorithm move by move, a set picker (beginner method, 2-look OLL and PLL, full OLL and PLL, F2L) with a case list, each algorithm split into named pattern blocks (tap a block name for what it is, tap a move to jump to it), and a **Scramble** button that starts from solved and applies 22 random moves, followed by a move pad with undo. It loads on first use from `web/cube-lab/`; the last set, case and view are remembered in `localStorage` (`flightboard.cubelab.*`).
 
 Themes: **splitflap** (airport flap board), **card** (modern card), **radar** (scope) and **ace** (default, Flying Ace: cream and sky-blue comic panels; speed in mph).
 
