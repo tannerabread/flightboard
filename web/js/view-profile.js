@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var FB = window.FB, E = FB.el, V = FB.vx;
-  var W = 700, H = 480, PX0 = 84, PX1 = 664, PY0 = 12, PY1 = 438, MAXALT = 45000;
+  var W = 700, H = 480, PX0 = 84, PX1 = 664, PY0 = 12, PY1 = 438, MAXALT = 45000, MIDALT = 25000;
   var RANGES = [{ v: 10, label: '10' }, { v: 25, label: '25' }, { v: 50, label: '50' }];
 
   V.define('profile', 'SKY PROFILE', function (sh, theme) {
@@ -21,7 +21,11 @@
     });
 
     function X(off, range) { return PX0 + (off / range + 1) / 2 * (PX1 - PX0); }
-    function Y(alt) { return PY1 - Math.max(0, Math.min(MAXALT, alt)) / MAXALT * (PY1 - PY0); }
+    /* piecewise linear: 0-25,000 ft gets the lower half of the plot, 25,000-45,000 ft the upper half */
+    function Y(alt) {
+      var a = Math.max(0, Math.min(MAXALT, alt)), f = a <= MIDALT ? a / MIDALT * 0.5 : 0.5 + (a - MIDALT) / (MAXALT - MIDALT) * 0.5;
+      return PY1 - f * (PY1 - PY0);
+    }
 
     function draw(items, range) {
       var h = [];
@@ -29,7 +33,7 @@
         h.push('<rect x="0" y="' + (PY1 - 6) + '" width="' + W + '" height="' + (H - PY1 + 6) + '" fill="#7fb850"/>');
         h.push('<path d="M' + PX0 + ',' + Y(40000) + ' h' + (PX1 - PX0) + '" class="pf-cruise"/>');
       }
-      [10000, 20000, 30000, 40000].forEach(function (a) {
+      [10000, 20000, 30000, 35000, 40000].forEach(function (a) {
         h.push('<line class="pf-grid" x1="' + PX0 + '" x2="' + PX1 + '" y1="' + V.r1(Y(a)) + '" y2="' + V.r1(Y(a)) + '"/>');
         h.push('<text class="pf-yl" x="' + (PX0 - 8) + '" y="' + V.r1(Y(a) + 4) + '">' + (a / 1000) + ',000 ft</text>');
       });
