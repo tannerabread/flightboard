@@ -66,7 +66,7 @@
         FB.setText(seen, 'Seen ' + ago(m.now, l.seen_at) + (l.type_code ? ' · ' + l.type_code : ''));
         var same = (v.counts || []).filter(function (c) { return c.type_code === l.type_code; })[0];
         FB.setText(tcount, same ? same.count : 1); FB.setText(tlabel, 'of this type · ' + (v.total || 1) + ' in all');
-        if (theme !== 'radar') FB.silhouette(sil, l.category || 'other');
+        if (theme !== 'radar') FB.silhouette(sil, l.category || 'other', l.type_code);
         else FB.setHero(sil, { type_code: l.type_code, type_desc: l.type_desc, wtc: l.wtc, emitter: l.emitter, category: l.category, heading_deg: l.heading_deg }, [560, 188], { line: 2 });
         FB.setText(capL, l.category === 'heli' ? 'HELICOPTER' : (l.tier === 'military' ? 'MILITARY' : 'AIRCRAFT'));
         capR.setText(FB.upper(nm));
