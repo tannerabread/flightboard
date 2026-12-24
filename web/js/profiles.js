@@ -19,15 +19,25 @@
   function tail(fin, flash) {
     return path('fin', fin, true) + path('body', flash);
   }
-  function cabin(y, doors, pitch) {
+  // Positions run tail to nose. Upper decks can extend beyond their doors.
+  function cabin(y, doors, pitch, options) {
+    options = options || {};
+    var scale = options.scale || 1, hatches = options.hatches || [];
+    var span = options.span || [doors[0], doors[doors.length - 1]];
     var art = '', x;
-    doors.forEach(function (door, i) {
-      art += '<rect x="' + (door - 4) + '" y="' + (y - 6) + '" width="8" height="17" rx="2" fill="none" stroke="var(--s-pylon)" stroke-width="1.3"/>';
-      if (!i) return;
-      for (x = doors[i - 1] + 10; x <= door - 9; x += pitch) {
-        art += '<rect class="s-dark" x="' + (x - 1.6) + '" y="' + (y - 2.4) + '" width="3.2" height="4.8" rx="1.4"/>';
-      }
-    });
+    function exit(center, width, height, top) {
+      art += '<rect x="' + (center - width * scale / 2) + '" y="' + (y - top * scale) +
+        '" width="' + (width * scale) + '" height="' + (height * scale) +
+        '" rx="' + (2 * scale) + '" fill="none" stroke="var(--s-pylon)" stroke-width="1.3"/>';
+    }
+    doors.forEach(function (d) { exit(d, 8, 17, 6); });
+    hatches.forEach(function (h) { exit(h, 6, 9, 4); });
+    function nearDoor(d) { return Math.abs(x - d) < 4 * scale + 3; }
+    function nearHatch(h) { return Math.abs(x - h) < 3 * scale + 3; }
+    for (x = span[0]; x <= span[1]; x += pitch) {
+      if (doors.some(nearDoor) || hatches.some(nearHatch)) continue;
+      art += '<rect class="s-dark" x="' + (x - 1.6) + '" y="' + (y - 2.4) + '" width="3.2" height="4.8" rx="1.4"/>';
+    }
     return art;
   }
   function engine(x, y, scale) {
@@ -46,57 +56,69 @@
     return path('body', body, true) + path('wing', shade) + path('fin2', ribbon) + path('dark', glass);
   }
 
-  function boeing737(stretch, max) {
+  function boeing737(stretch, max, hatches, midExit) {
     return tail('M52 55L24 5H40L88 43L120 52Z', 'M38 15L72 43L53 35Z') +
       jet('M17 52L85 49H345Q363 49 375 61Q397 67 397 73Q397 83 351 85H126Q81 85 17 57Z',
         'M41 65Q95 79 145 79H351L390 78Q379 85 351 85H126Q86 85 41 65Z',
         'M47 55Q87 70 139 70H367Q354 73 315 73H136Q82 73 47 55Z',
         'M352 56H358V62H352ZM360 56H365L373 62H360Z') +
-      cabin(63, stretch ? [85, 153, 203, 340] : [94, 192, 340], stretch ? 6 : 7) +
+      cabin(63, midExit ? [89, 145, 340] : [stretch ? 89 : 94, 340], stretch ? 6 : 7, { hatches: hatches }) +
       path('stab', 'M16 67L55 57H82L37 68Z', true) +
       path('pylon', 'M198 78H244L262 92H218Z', true) + engine(231, 94, max ? 1.06 : 0.87) +
       wing('M158 78H232L128 94H111Z', 'M111 94L98 72H105L128 94Z', 'M129 90L211 81L128 94H111Z') +
       (max ? path('fin', 'M111 92L103 105L125 93Z') : '');
   }
-  add('B737 B738 B73H', boeing737(false, false));
-  add('B739', boeing737(true, false));
-  add('B37M B38M', boeing737(false, true));
-  add('B39M B3XM', boeing737(true, true));
+  add('B737', boeing737(false, false, [192]));
+  add('B738 B73H', boeing737(false, false, [188, 200]));
+  add('B739', boeing737(true, false, [188, 200]));
+  add('B37M B38M', boeing737(false, true, [188, 200]));
+  // Show the optional aft mid-cabin exit active on the MAX 10 only.
+  add('B39M', boeing737(true, true, [188, 200]));
+  add('B3XM', boeing737(true, true, [188, 200], true));
 
-  function airbus(long, neo) {
+  function airbus(long, neo, hatches) {
+    var doors = long ? (neo ? [86, 146, 336] : [86, 146, 244, 336]) : [91, 336];
     return tail('M52 52L21 3H40L94 50Z', 'M35 11L71 40L54 34Z') +
       jet('M15 50L84 45H342Q363 45 377 59C404 65 404 84 367 85H120Q81 85 15 55Z',
         'M48 67Q92 78 147 78H371L392 75Q388 85 367 85H120Q87 85 48 67Z',
         'M61 52Q80 68 144 68H360L341 71H131Q78 71 61 52Z',
         'M350 54L357 53L358 60L350 61ZM359 53H366L375 60H360Z') +
-      cabin(60, long ? [81, 146, 244, 336] : [91, 195, 336], long ? 6 : 7.5) +
+      cabin(60, doors, long ? 6 : 7.5, { hatches: hatches }) +
       path('stab', 'M16 66L51 54H77L34 67Z', true) +
       path('pylon', 'M192 78H246L260 94H224Z', true) + engine(226, 94, neo ? 1.13 : 1) +
       wing('M152 76H234L125 93H109Z', neo ? 'M109 93L95 71H102L125 93Z' : 'M108 88L122 92L110 98Z', 'M109 93L217 79L125 93Z');
   }
-  add('A319 A320', airbus(false, false));
+  add('A319', airbus(false, false, [195]));
+  add('A320', airbus(false, false, [189, 201]));
   add('A321', airbus(true, false));
-  add('A19N A20N', airbus(false, true));
-  add('A21N', airbus(true, true));
+  add('A19N', airbus(false, true, [195]));
+  add('A20N', airbus(false, true, [189, 201]));
+  add('A21N', airbus(true, true, [189, 201]));
 
-  add('E170 E75L E75S E175 E190 E195',
-    tail('M55 54L27 3H43L96 51Z', 'M41 13L79 44L56 35Z') +
-    jet('M20 51L93 47H332Q353 47 373 61C393 67 398 72 396 76Q390 84 353 84H117Q82 84 20 55Z',
-      'M53 68Q97 79 145 78H359L391 77Q385 84 353 84H117Q86 84 53 68Z',
-      'M59 53Q93 68 140 68H339L324 71H137Q91 71 59 53Z',
-      'M342 55L352 54L353 61L342 62ZM354 54L361 55L371 62L355 61Z') +
-    cabin(61, [94, 326], 10) + path('stab', 'M19 65L56 54H81L35 67Z', true) +
-    path('pylon', 'M211 77H247L263 93H224Z', true) + engine(228, 94, 1.08) +
-    wing('M169 75H240L147 95H132Z', 'M132 95L120 70H126L147 95Z', 'M132 95L223 79L147 95Z'));
+  function embraer(long) {
+    return tail('M55 54L27 3H43L96 51Z', 'M41 13L79 44L56 35Z') +
+      jet('M20 51L93 47H332Q353 47 373 61C393 67 398 72 396 76Q390 84 353 84H117Q82 84 20 55Z',
+        'M53 68Q97 79 145 78H359L391 77Q385 84 353 84H117Q86 84 53 68Z',
+        'M59 53Q93 68 140 68H339L324 71H137Q91 71 59 53Z',
+        'M342 55L352 54L353 61L342 62ZM354 54L361 55L371 62L355 61Z') +
+      cabin(61, [94, 326], long ? 8 : 10, { hatches: long ? [206] : [] }) + path('stab', 'M19 65L56 54H81L35 67Z', true) +
+      path('pylon', 'M211 77H247L263 93H224Z', true) + engine(228, 94, 1.08) +
+      wing('M169 75H240L147 95H132Z', 'M132 95L120 70H126L147 95Z', 'M132 95L223 79L147 95Z');
+  }
+  add('E170 E75L E75S E175', embraer(false));
+  add('E190 E195', embraer(true));
 
-  add('CRJ7 CRJ9 CRJX',
-    tail('M49 65L25 12H45L96 59Z', 'M39 21L72 53L53 42Z') +
-    path('stab', 'M14 15L27 8H69L46 14Z', true) +
-    jet('M20 56L114 53H342Q354 53 372 64Q395 72 397 78Q394 83 360 83H125Q82 83 20 60Z',
-      'M69 73L143 79H391L359 83H125Q97 83 69 73Z',
-      'M73 62L147 71H333L316 73H140Z', 'M342 59H351L353 65H342ZM353 59H358L370 65H355Z') +
-    cabin(65, [127, 222, 331], 8) + engine(75, 58, 0.91) +
-    wing('M139 77H213L118 97H101Z', 'M101 97L94 81H99L118 97Z', 'M101 97L197 81L118 97Z'));
+  function crj(hatches) {
+    return tail('M49 65L25 12H45L96 59Z', 'M39 21L72 53L53 42Z') +
+      path('stab', 'M14 15L27 8H69L46 14Z', true) +
+      jet('M20 56L114 53H342Q354 53 372 64Q395 72 397 78Q394 83 360 83H125Q82 83 20 60Z',
+        'M69 73L143 79H391L359 83H125Q97 83 69 73Z',
+        'M73 62L147 71H333L316 73H140Z', 'M342 59H351L353 65H342ZM353 59H358L370 65H355Z') +
+      cabin(65, [331], 8, { span: [127, 331], hatches: hatches }) + engine(75, 58, 0.91) +
+      wing('M139 77H213L118 97H101Z', 'M101 97L94 81H99L118 97Z', 'M101 97L197 81L118 97Z');
+  }
+  add('CRJ7', crj([191]));
+  add('CRJ9 CRJX', crj([185, 197]));
 
   function fourEngines() {
     return path('pylon', 'M152 75L192 77L201 93H173ZM214 78H252L263 96H232Z', true) +
@@ -108,7 +130,8 @@
       'M54 67Q94 75 139 75H366L393 71Q388 82 359 82H113Q86 82 54 67Z',
       'M53 51Q85 65 136 65H382L368 68H131Q83 68 53 51Z',
       'M349 40H358L359 46H349ZM360 40H367L374 47L361 46Z') +
-    cabin(58, [90, 157, 226, 293, 359], 5.5) + cabin(42, [275, 337], 6) +
+    cabin(58, [90, 157, 226, 293, 359], 5.5, { scale: 0.75 }) +
+    cabin(42, [305], 6, { scale: 0.75, span: [275, 341] }) +
     path('stab', 'M15 59L48 50H73L34 61Z', true) + fourEngines() +
     wing('M149 72H240L106 89H92Z', 'M92 89L86 75H91L106 89Z', 'M92 89L226 74L106 89Z'));
 
@@ -118,7 +141,8 @@
       'M57 69Q95 78 153 78H366L391 74Q382 84 356 84H123Q88 84 57 69Z',
       'M52 53Q81 69 132 69H375L362 72H132Q87 72 52 53Z',
       'M353 49H362L363 55H353ZM364 49L371 50L377 56L365 55Z') +
-    cabin(46, [105, 192, 266, 335], 6) + cabin(62, [88, 153, 221, 287, 345], 6) +
+    cabin(46, [130, 221, 310], 6, { scale: 0.75, span: [100, 340] }) +
+    cabin(62, [88, 153, 221, 287, 345], 6, { scale: 0.75 }) +
     path('stab', 'M15 59L49 45H76L34 60Z', true) + fourEngines() +
     wing('M147 74H240L112 93H99Z', 'M99 86L114 92L100 98Z', 'M99 93L223 77L112 93Z'));
 
@@ -151,35 +175,45 @@
     '<circle class="s-prop" cx="41" cy="50" r="26"/>' + path('dark', 'M20 34L65 61L62 66L17 39Z') +
     '<circle class="s-body" cx="41" cy="50" r="5"/>'));
 
-  add('B752 B753',
-    tail('M53 56L29 6H44L87 47L108 54Z', 'M42 15L73 42L55 35Z') +
-    jet('M17 54L98 51H341Q360 51 375 65Q396 72 396 77Q393 83 355 83H124Q78 83 17 58Z',
-      'M51 70Q89 78 133 78H352L392 79Q382 83 355 83H124Q87 83 51 70Z',
-      'M54 58Q92 69 139 69H368L351 72H137Q90 72 54 58Z',
-      'M349 59H355L356 65H349ZM357 59H363L372 65H358Z') +
-    cabin(64, [86, 149, 249, 337], 6.5) + path('stab', 'M16 68L55 59H79L35 69Z', true) +
-    path('pylon', 'M202 77H244L257 93H219Z', true) + engine(227, 95, 0.91) +
-    wing('M162 77H231L140 94H122Z', 'M122 94Q116 93 108 67H114L129 86L140 94Z', 'M122 94L219 80L140 94Z'));
+  function boeing757(stretch) {
+    return tail('M53 56L29 6H44L87 47L108 54Z', 'M42 15L73 42L55 35Z') +
+      jet('M17 54L98 51H341Q360 51 375 65Q396 72 396 77Q393 83 355 83H124Q78 83 17 58Z',
+        'M51 70Q89 78 133 78H352L392 79Q382 83 355 83H124Q87 83 51 70Z',
+        'M54 58Q92 69 139 69H368L351 72H137Q90 72 54 58Z',
+        'M349 59H355L356 65H349ZM357 59H363L372 65H358Z') +
+      cabin(64, [90, 149, 249, 337], 6.5, { hatches: stretch ? [198] : [] }) + path('stab', 'M16 68L55 59H79L35 69Z', true) +
+      path('pylon', 'M202 77H244L257 93H219Z', true) + engine(227, 95, 0.91) +
+      wing('M162 77H231L140 94H122Z', 'M122 94Q116 93 108 67H114L129 86L140 94Z', 'M122 94L219 80L140 94Z');
+  }
+  add('B752', boeing757(false));
+  add('B753', boeing757(true));
 
-  add('B762 B763 B764',
-    tail('M49 50L24 5H43L93 45L111 48Z', 'M40 14L78 40L56 33Z') +
-    jet('M17 49L96 44H335Q356 44 374 60C385 64 396 70 396 74Q394 83 354 84H119Q75 84 17 54Z',
-      'M50 69Q91 77 135 77H358L392 76Q386 83 354 84H119Q84 84 50 69Z',
-      'M49 54Q87 66 140 66H372L351 69H137Q91 69 49 54Z',
-      'M345 53H352L353 60H345ZM354 53H361L372 60H355Z') +
-    cabin(59, [89, 143, 253, 332], 6) + path('stab', 'M16 63L53 54H81L37 65Z', true) +
-    path('pylon', 'M194 75H247L264 91H219Z', true) + engine(228, 93, 1.04) +
-    wing('M147 75H231L119 92H99Z', 'M99 92L91 90L112 87L119 92Z', 'M99 92L218 78L119 92Z'));
+  function boeing767(doors, hatches) {
+    return tail('M49 50L24 5H43L93 45L111 48Z', 'M40 14L78 40L56 33Z') +
+      jet('M17 49L96 44H335Q356 44 374 60C385 64 396 70 396 74Q394 83 354 84H119Q75 84 17 54Z',
+        'M50 69Q91 77 135 77H358L392 76Q386 83 354 84H119Q84 84 50 69Z',
+        'M49 54Q87 66 140 66H372L351 69H137Q91 69 49 54Z',
+        'M345 53H352L353 60H345ZM354 53H361L372 60H355Z') +
+      cabin(59, doors, 6, { hatches: hatches, scale: 0.875 }) + path('stab', 'M16 63L53 54H81L37 65Z', true) +
+      path('pylon', 'M194 75H247L264 91H219Z', true) + engine(228, 93, 1.04) +
+      wing('M147 75H231L119 92H99Z', 'M99 92L91 90L112 87L119 92Z', 'M99 92L218 78L119 92Z');
+  }
+  add('B762', boeing767([89, 332], [195]));
+  add('B763', boeing767([89, 332], [189, 201]));
+  add('B764', boeing767([89, 143, 253, 332]));
 
-  add('B772 B773 B77L B77W B778 B779',
-    tail('M54 48L23 5H44L98 43L120 47Z', 'M43 15L82 39L59 32Z') +
-    jet('M16 49L105 43H338Q357 43 376 58C386 62 396 68 396 72Q395 81 353 82H123Q79 82 16 52Z',
-      'M53 67Q95 75 143 75H361L393 74Q383 81 353 82H123Q90 82 53 67Z',
-      'M46 53Q91 65 145 65H376L354 68H140Q88 68 46 53Z',
-      'M349 51H355V58H348ZM357 51H364L374 58H357Z') +
-    cabin(58, [84, 142, 213, 273, 336], 5.5) + path('stab', 'M16 61L59 53H83L35 63Z', true) +
-    path('pylon', 'M192 73H247L269 90H216Z', true) + engine(224, 90, 1.31) +
-    wing('M152 73H234L112 91H96Z', 'M96 91L71 85L88 86L112 91Z', 'M96 91L220 76L112 91Z'));
+  function boeing777(doors) {
+    return tail('M54 48L23 5H44L98 43L120 47Z', 'M43 15L82 39L59 32Z') +
+      jet('M16 49L105 43H338Q357 43 376 58C386 62 396 68 396 72Q395 81 353 82H123Q79 82 16 52Z',
+        'M53 67Q95 75 143 75H361L393 74Q383 81 353 82H123Q90 82 53 67Z',
+        'M46 53Q91 65 145 65H376L354 68H140Q88 68 46 53Z',
+        'M349 51H355V58H348ZM357 51H364L374 58H357Z') +
+      cabin(58, doors, 5.5, { scale: 0.75 }) + path('stab', 'M16 61L59 53H83L35 63Z', true) +
+      path('pylon', 'M192 73H247L269 90H216Z', true) + engine(224, 90, 1.31) +
+      wing('M152 73H234L112 91H96Z', 'M96 91L71 85L88 86L112 91Z', 'M96 91L220 76L112 91Z');
+  }
+  add('B772 B77L B778', boeing777([90, 147, 256, 336]));
+  add('B773 B77W B779', boeing777([90, 142, 213, 273, 336]));
 
   add('B788 B789 B78X',
     tail('M52 48L26 5H42Q87 43 110 45Z', 'M42 15Q62 34 80 40L57 33Z') +
@@ -187,7 +221,7 @@
       'M56 68Q95 76 143 76H353L393 75Q385 82 350 82H126Q89 82 56 68Z',
       'M47 52Q86 65 142 65H377Q365 68 338 68H142Q87 68 47 52Z',
       'M345 53Q350 50 357 51L356 58L344 60ZM359 51Q369 54 375 60L358 58Z') +
-    cabin(58, [87, 153, 253, 333], 6) + path('stab', 'M16 62L55 52H84L35 64Z', true) +
+    cabin(58, [87, 153, 253, 333], 6, { scale: 0.75 }) + path('stab', 'M16 62L55 52H84L35 64Z', true) +
     path('pylon', 'M197 73H248L264 89H218Z', true) + engine(227, 92, 1.17) +
     path('eng', 'M232 80L220 82L228 85L219 88L228 91L218 94L228 97L220 100L232 103Z', true) +
     wing('M150 73H237Q149 91 108 87L94 83Z', 'M94 83Q80 79 69 69Q93 80 115 84L108 87Z', 'M94 83Q126 87 220 76Q142 91 108 87Z'));
@@ -200,7 +234,7 @@
         'M347 53L356 51L357 58L348 60ZM358 51H365L374 58H359Z') +
       (neo ? path('dark', 'M343 55Q345 49 361 49Q369 50 377 59L348 62Q341 62 343 55Z') +
         path('glass', 'M347 54L355 52L356 58L347 59ZM358 52H364L372 57L359 58Z') : '') +
-      cabin(58, [85, 147, 252, 332], 6) + path('stab', 'M16 63L55 52H82L34 65Z', true) +
+      cabin(58, [85, 147, 252, 332], 6, { scale: 0.75 }) + path('stab', 'M16 63L55 52H82L34 65Z', true) +
       path('pylon', 'M195 74H248L261 92H217Z', true) + engine(226, 92, neo ? 1.19 : 1.04) +
       wing('M147 74H232L114 91H98Z', neo ? 'M98 91Q86 88 74 68Q95 84 114 91Z' : 'M98 91L91 74H97L114 91Z', 'M98 91L215 77L114 91Z');
   }
@@ -214,7 +248,7 @@
       'M49 52Q89 64 145 64H377Q363 67 340 67H139Q89 67 49 52Z',
       'M341 55Q344 48 359 49Q369 50 379 60Q364 58 349 62Q339 63 341 55Z') +
     path('glass', 'M345 54L354 52L355 58L345 59ZM357 52H363L373 57L358 58Z') +
-    cabin(57, [85, 148, 256, 330], 5.5) + path('stab', 'M16 61L54 51H83L36 63Z', true) +
+    cabin(57, [85, 148, 256, 330], 5.5, { scale: 0.75 }) + path('stab', 'M16 61L54 51H83L36 63Z', true) +
     path('pylon', 'M194 73H246L264 90H220Z', true) + engine(225, 91, 1.22) +
     wing('M145 73H235Q145 89 107 89L94 86Z', 'M94 86Q82 82 74 61Q88 78 109 85L107 89Z', 'M94 86Q133 85 218 76Q145 89 107 89Z'));
 
@@ -225,7 +259,7 @@
       'M53 70Q94 77 139 77H367L393 76Q386 84 354 84H119Q88 84 53 70Z',
       'M52 55Q89 67 140 67H374L357 70H133Q87 70 52 55Z',
       'M345 53H351L352 60H345ZM353 53H360L370 60H354Z') +
-    cabin(60, [91, 150, 251, 333], 6) + path('stab', 'M16 63L52 54H77L36 65Z', true) +
+    cabin(60, [91, 150, 251, 333], 6, { scale: 0.75 }) + path('stab', 'M16 63L52 54H77L36 65Z', true) +
     path('pylon', 'M190 76H239L255 93H214Z', true) + engine(222, 94, 0.99) +
     wing('M141 76H223L114 93H98Z', 'M98 93L90 74H96L114 93L94 101Z', 'M98 93L209 79L114 93Z'));
 
