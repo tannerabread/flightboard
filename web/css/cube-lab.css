@@ -1,0 +1,9 @@
+/* Cube Corner LAB page (web/cube-lab/lab.js). Colours come from the theme variables set on .vw in views.css. */
+.cu-labhost { position: absolute; left: 16px; top: 74px; width: 992px; height: 474px; }
+.cu-laberr { position: static; padding: 24px; font-size: 18px; }
+.lab { position: absolute; left: 0; top: 0; width: 992px; height: 474px; display: flex; gap: 14px; color: var(--fg); }
+.lab-vis { flex: none; width: 500px; display: flex; flex-direction: column; gap: 8px; }
+.lab-alg { flex: 1; min-width: 0; }
+.lab-stage { flex: 1; position: relative; background: var(--panel); border: var(--bw) solid var(--edge); border-radius: var(--rad); overflow: hidden; }
+.th-ace .lab-stage { box-shadow: 5px 5px 0 #1b1b1b; }
+.lab-ph { padding: 20px; color: var(--soft); }

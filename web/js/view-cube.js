@@ -1,14 +1,16 @@
-/* Cube corner: three pages in one view (BEGINNER, OLL, PLL), data in cube-data.js.
-   Pages are chosen with the tabs in the header; a horizontal swipe still changes the view. */
+/* Cube corner: four pages in one view (BEGINNER, OLL, PLL, LAB), data in cube-data.js.
+   Pages are chosen with the tabs in the header; a horizontal swipe still changes the view.
+   LAB is the Cube Lab trainer (web/cube-lab/lab.js), loaded on first use and built once: its DOM is moved
+   into whichever theme is showing, so the cube, case and scramble survive tab, view and theme changes. */
 (function () {
   'use strict';
   var FB = window.FB, E = FB.el, V = FB.vx, D = FB.cubeData;
-  var PAGES = [{ v: 'beginner', label: 'BEGINNER' }, { v: 'oll', label: 'OLL' }, { v: 'pll', label: 'PLL' }];
+  var PAGES = [{ v: 'beginner', label: 'BEGINNER' }, { v: 'oll', label: 'OLL' }, { v: 'pll', label: 'PLL' }, { v: 'lab', label: 'LAB' }];
   /* the active tab already names the page, so the title stays short and leaves room for the tabs */
-  var TITLES = { beginner: 'CUBE CORNER', oll: 'CUBE CORNER', pll: 'CUBE CORNER' };
+  var TITLES = { beginner: 'CUBE CORNER', oll: 'CUBE CORNER', pll: 'CUBE CORNER', lab: 'CUBE CORNER' };
   var BARS = { G: '#5bb974', O: '#f0923e', B: '#5b8def', R: '#e05a4f' };
   var page = 'beginner';
-  try { var p0 = localStorage.getItem('flightboard.cubepage'); if (p0 === 'oll' || p0 === 'pll') page = p0; } catch (e) { /* ignore */ }
+  try { var p0 = localStorage.getItem('flightboard.cubepage'); if (p0 === 'oll' || p0 === 'pll' || p0 === 'lab') page = p0; } catch (e) { /* ignore */ }
 
   /* ---- algorithm rows ---- */
   function algRow(parent, parts, cls) {
@@ -163,22 +165,41 @@
     });
   }
 
+  /* ---- LAB: lazy-loaded ES module (this file is a classic script, so dynamic import()) ---- */
+  var labLoad = null;
+  function loadLab() {
+    if (!labLoad) {
+      labLoad = import(new URL('cube-lab/lab.js', document.baseURI).href);
+      labLoad.catch(function (e) { labLoad = null; if (window.console) console.error(e); });
+    }
+    return labLoad;
+  }
+
   V.define('cube', 'CUBE CORNER', function (sh, theme) {
     var body = sh.body, host = E('div', 'cu-host', body);
+    var labHost = E('div', 'cu-labhost', body);
+    labHost.hidden = true;
     var tabs = V.segment(body, 'cu-tabs', PAGES, page, function (v) { setPage(v, true); });
     var shown = null;
     function refit() {
       requestAnimationFrame(function () { if (page === 'beginner') fitBeginner(host); });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (page === 'beginner') fitBeginner(host); });
     }   // page this theme's copy last drew; `page` is shared by all four themes
+    function attachLab() {          // the Lab is one shared DOM tree; move it here (it is not rebuilt)
+      loadLab().then(function (m) { if (page === 'lab') m.attach(labHost); }, function () {
+        if (page === 'lab') { labHost.textContent = ''; E('div', 'cu-laberr vw-panel', labHost, 'Cube Lab could not be loaded.'); }
+      });
+    }
     function setPage(v, save) {
       page = shown = v; tabs.set(v); sh.title(TITLES[v]);
       host.className = 'cu-host p-' + v; host.textContent = '';
-      (v === 'beginner' ? beginner : v === 'oll' ? oll : pll)(host);
+      host.hidden = v === 'lab'; labHost.hidden = v !== 'lab';
+      if (v === 'lab') attachLab();
+      else (v === 'beginner' ? beginner : v === 'oll' ? oll : pll)(host);
       if (v === 'beginner') refit();
       if (save) { try { localStorage.setItem('flightboard.cubepage', v); } catch (e) { /* private mode */ } }
     }
     setPage(page, false);
-    return { render: function () { if (FB.cubePage !== page) { FB.cubePage = page; } }, show: function () { if (shown !== page) setPage(page, false); else { tabs.set(page); if (page === 'beginner') refit(); } } };
+    return { render: function () { if (FB.cubePage !== page) { FB.cubePage = page; } }, show: function () { if (shown !== page) setPage(page, false); else { tabs.set(page); if (page === 'beginner') refit(); if (page === 'lab') attachLab(); } } };
   });
 })();
