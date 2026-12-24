@@ -37,3 +37,6 @@ check('E295 MD80 MD81 MD82 MD83 MD88 B722', [2, 2]);
 check('B712', [1, 2]);
 check('E145', [1, 1]);
 check('A342 A343 DC10', [4, 0]);
+check('AT43 AT45 DH8A DH8B DH8C SF34 E120 CRJ1 CRJ2 E135 F70', [1, 1]);
+check('F100', [1, 2]);
+check('B461 B462 B463 AR85 RJ70 RJ85 RJ1H', [2, 0]);
