@@ -4,7 +4,8 @@
   'use strict';
   var FB = window.FB, E = FB.el, V = FB.vx, D = FB.cubeData;
   var PAGES = [{ v: 'beginner', label: 'BEGINNER' }, { v: 'oll', label: 'OLL' }, { v: 'pll', label: 'PLL' }];
-  var TITLES = { beginner: 'CUBE CORNER · BEGINNER METHOD', oll: 'CUBE CORNER · 2-LOOK OLL', pll: 'CUBE CORNER · 2-LOOK PLL' };
+  /* the active tab already names the page, so the title stays short and leaves room for the tabs */
+  var TITLES = { beginner: 'CUBE CORNER', oll: 'CUBE CORNER', pll: 'CUBE CORNER' };
   var BARS = { G: '#5bb974', O: '#f0923e', B: '#5b8def', R: '#e05a4f' };
   var page = 'beginner';
   try { var p0 = localStorage.getItem('flightboard.cubepage'); if (p0 === 'oll' || p0 === 'pll') page = p0; } catch (e) { /* ignore */ }

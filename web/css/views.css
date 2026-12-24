@@ -406,9 +406,10 @@
 .th-card { --chip-a: #22d3ee; --chip-b: #a78bfa; --chip-g: #5a6aa5; --cu-n: #2a3566; --cu-e: #1b244f; --cu-bg: #0a0f2a; --cu-ink: #fff; }
 .th-rd { --chip-a: #5dff9d; --chip-b: #ffb347; --chip-g: #1f7a48; --cu-n: #0b2d18; --cu-e: #08200f; --cu-bg: #031009; --cu-ink: #5dff9d; }
 .th-ace { --chip-a: #d8362b; --chip-b: #4a7fb5; --chip-g: #1b1b1b; --cu-n: #cfc7ad; --cu-e: #e4dcc3; --cu-bg: #fbf3dc; --cu-ink: #1b1b1b; }
-.cu-tabs { left: 548px; top: 12px; height: 44px; }
-.th-sf .cu-tabs { left: 440px; top: 20px; } .th-ace .cu-tabs { top: 12px; left: 560px; }
-.th-ace .cu-tabs { height: 46px; }
+/* Four tabs sit right after the short "CUBE CORNER" title, well clear of the clock at the right edge
+   (title ends by x~190-300 and the clock starts past x~850, even in a wider fallback font). */
+.cu-tabs { left: 260px; top: 12px; height: 44px; }
+.th-sf .cu-tabs { left: 270px; top: 20px; } .th-rd .cu-tabs { left: 320px; } .th-ace .cu-tabs { top: 12px; left: 340px; height: 46px; }
 .cu-host { position: absolute; left: 16px; top: 74px; width: 992px; }
 .cu-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; font: bold 18px/28px var(--mono); position: relative; white-space: nowrap; color: var(--cu-ink); min-height: 28px; }
 .cu-t { white-space: pre; }
@@ -498,7 +499,6 @@
 .cu-cas:not(polygon) { fill: none; }
 
 .th-ace .view-cube .vw-title { font-size: 24px; line-height: 30px; }
-.th-ace .cu-tabs { left: 640px; }
 
 .fw-route.mism .fw-code, .fw-route.mism .fw-arrow, .fw-route.mism .fw-city, .fw-route.mism .fw-bar, .fw-route.mism .fw-pct { display: none; }
 .fw-route.mism .fw-flown { left: 18px !important; top: 56px !important; font-size: 22px; line-height: 30px; white-space: normal; width: 500px; color: #fbbf24; }
