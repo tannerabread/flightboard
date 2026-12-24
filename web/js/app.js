@@ -24,7 +24,11 @@
   var selection = null;
 
   function liveAircraft(id) {
-    return model.all.find(function (a) { return a && a.id === id; });
+    for (var i = 0; i < model.all.length; i++) {
+      var a = model.all[i];
+      if (a && a.id === id) return a;
+    }
+    return null;
   }
 
   FB.selectAircraft = function (id) {
@@ -36,10 +40,10 @@
   // Only the first page substitutes its featured plane. Other views still see true proximity order.
   function firstPageModel(plane) {
     var others = [model.closest].concat(model.others).filter(function (a) { return a && a.id !== plane.id; });
-    return Object.assign({}, model, {
+    return {
       selected: true, mode: 'aircraft', closest: plane, others: others.slice(0, 6),
       rangeMi: Math.max(model.rangeMi, selection.range)
-    });
+    };
   }
 
   function applyState(s) {
@@ -212,7 +216,10 @@
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
   // Once a drag starts it cannot turn back into a tap, even if it ends where it began.
-  function moved(e) { return Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8; }
+  function moved(e) {
+    var dx = e.clientX - down.x, dy = e.clientY - down.y;
+    return dx * dx + dy * dy > 8 * 8;
+  }
   stage.addEventListener('pointermove', function (e) {
     if (down && down.id === e.pointerId && down.aircraft && moved(e)) down.aircraft = null;
   });
