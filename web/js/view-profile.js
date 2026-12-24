@@ -47,7 +47,7 @@
       var hx = V.r1(X(0, range));
       if (theme === 'ace') h.push('<g transform="translate(' + hx + ' ' + PY1 + ')"><path d="M-14,-14 L0,-30 L14,-14 Z" fill="#b32a21" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/><rect x="-10" y="-14" width="20" height="14" fill="#d8362b" stroke="#1b1b1b" stroke-width="3"/><path d="M-3,0 L-3,-7 Q0,-11 3,-7 L3,0 Z" fill="#1b1b1b"/></g>');
       else h.push('<path class="pf-house" d="M' + (hx - 9) + ',' + PY1 + ' L' + (hx - 9) + ',' + (PY1 - 10) + ' L' + hx + ',' + (PY1 - 19) + ' L' + (hx + 9) + ',' + (PY1 - 10) + ' L' + (hx + 9) + ',' + PY1 + '"/>');
-      var planes = [], texts = [], placed = [], pts = [];
+      var planes = [], texts = [], placed = [], leads = [], pts = [];
       items.forEach(function (d) {
         if (d.bearing === null || d.distance === null || FB.num(d.raw.altitude_ft) === null) { pts.push(null); return; }
         var off = d.distance * Math.sin(d.bearing * Math.PI / 180);
@@ -66,23 +66,43 @@
         near ? planes.push(g) : planes.unshift(g);
         var arrow = d.vertical === 'climbing' ? ' ↑' : d.vertical === 'descending' ? ' ↓' : '';
         var name = FB.upper(V.label(d)), at = FB.fmt.alt(alt) + ' ft' + arrow;
-        var w = Math.max(name.length * 7.6, at.length * 6.8) + 4, chosen = null;
-        [y - (near ? 38 : 28), y + 34].forEach(function (ty) {   // above the plane, else below it
+        var w = Math.max(name.length * 7.6, at.length * 6.8) + 4, chosen = null, hw = near ? 32 : 28, up = near ? 50 : 40;
+        /* candidate boxes: above, below, left, right, then the four diagonals; nearby first, then about twice as far */
+        var cands = [];
+        [0, 1].forEach(function (k) {
+          var dx = k * 30, dy = k * 30;
+          cands.push({ bx: x - w / 2, by: y - up - dy, a: 'middle', plain: !k });
+          cands.push({ bx: x - w / 2, by: y + 22 + dy, a: 'middle', plain: !k });
+          cands.push({ bx: x - hw - 6 - dx - w, by: y - 15, a: 'end' });
+          cands.push({ bx: x + hw + 6 + dx, by: y - 15, a: 'start' });
+          cands.push({ bx: x + hw + dx, by: y - 36 - dy, a: 'start' });
+          cands.push({ bx: x - hw - dx - w, by: y - 36 - dy, a: 'end' });
+          cands.push({ bx: x + hw + dx, by: y + 6 + dy, a: 'start' });
+          cands.push({ bx: x - hw - dx - w, by: y + 6 + dy, a: 'end' });
+        });
+        cands.forEach(function (c) {
           if (chosen) return;
-          var box = { x0: x - w / 2, y0: ty - 12, w: w, h: 30 };
+          var box = { x0: c.bx, y0: c.by, w: w, h: 30 };
           var clash = box.x0 < PX0 - 4 || box.x0 + w > W || box.y0 < 0 || box.y0 + 30 > PY1 + 4;
           for (var j = 0; j < placed.length && !clash; j++) clash = V.overlap(box, placed[j]);
           for (var k = 0; k < bodies.length && !clash; k++) if (k !== i && bodies[k]) clash = V.overlap(box, bodies[k]);
-          if (!clash) chosen = ty;
+          if (!clash) chosen = c;
         });
-        if (chosen === null && near) chosen = y - 38;
-        if (chosen !== null) {
-          placed.push({ x0: x - w / 2, y0: chosen - 12, w: w, h: 30 });
-          texts.push(V.flightGroup(d, '<text class="pf-lbl' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen) + '">' + V.esc(name) + '</text>' +
-            '<text class="pf-alt' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen + 14) + '">' + V.esc(at) + '</text>'));
+        if (!chosen && near) chosen = { bx: x - w / 2, by: y - 50, a: 'middle', plain: true };
+        if (chosen) {
+          var tx = chosen.a === 'middle' ? chosen.bx + w / 2 : chosen.a === 'start' ? chosen.bx : chosen.bx + w, ty = chosen.by + 12;
+          placed.push({ x0: chosen.bx, y0: chosen.by, w: w, h: 30 });
+          if (!chosen.plain) {   // thin leader from the plane's edge to the nearest point of the label box
+            var px = Math.max(chosen.bx, Math.min(chosen.bx + w, x)), py = Math.max(chosen.by + 2, Math.min(chosen.by + 28, y));
+            var ddx = px - x, ddy = py - y, dd = Math.sqrt(ddx * ddx + ddy * ddy), r = near ? 26 : 20;
+            if (dd > r + 4) leads.push(V.flightGroup(d, '<line class="pf-lead" x1="' + V.r1(x + ddx / dd * r) + '" y1="' + V.r1(y + ddy / dd * r) +
+              '" x2="' + V.r1(px - ddx / dd * 2) + '" y2="' + V.r1(py - ddy / dd * 2) + '"/>'));
+          }
+          texts.push(V.flightGroup(d, '<text class="pf-lbl' + (near ? ' hi' : '') + '" text-anchor="' + chosen.a + '" x="' + V.r1(tx) + '" y="' + V.r1(ty) + '">' + V.esc(name) + '</text>' +
+            '<text class="pf-alt' + (near ? ' hi' : '') + '" text-anchor="' + chosen.a + '" x="' + V.r1(tx) + '" y="' + V.r1(ty + 14) + '">' + V.esc(at) + '</text>'));
         }
       });
-      svg.innerHTML = h.join('') + planes.join('') + texts.join('');
+      svg.innerHTML = h.join('') + planes.join('') + leads.join('') + texts.join('');
     }
 
     function names(note, list) {

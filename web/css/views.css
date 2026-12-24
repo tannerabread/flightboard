@@ -152,9 +152,14 @@
 .pf-plane { --pl-fill: #fff; --pl-line: #0b1230; }
 .pf-plane.hi { --pl-fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
 .pf-halo { fill: none; stroke: var(--accent); stroke-width: 1.5; }
-.pf-lbl { font: bold 13px var(--sans); fill: var(--fg); text-anchor: middle; }
-.pf-alt { font: 11.5px var(--mono); fill: var(--soft); text-anchor: middle; }
+.pf-lbl { font: bold 13px var(--sans); fill: var(--fg); }
+.pf-alt { font: 11.5px var(--mono); fill: var(--soft); }
 .pf-lbl.hi { fill: var(--accent); font-size: 16px; } .pf-alt.hi { fill: var(--accent); font-size: 13px; }
+.pf-lead { stroke: var(--dim); stroke-width: 1; fill: none; }
+.th-sf .pf-lead { stroke: #8c8372; stroke-dasharray: 2 2; }
+.th-card .pf-lead { stroke: #a78bfa; opacity: .8; }
+.th-rd .pf-lead { stroke: #1f7a48; stroke-width: 1.2; }
+.th-ace .pf-lead { stroke: #1b1b1b; stroke-width: 1.5; }
 .th-sf .pf-plot { background: #050505; border-width: 0; }
 .th-sf .pf-plane { --pl-fill: #f4efe1; --pl-line: #050505; } .th-sf .pf-lbl { fill: #f4efe1; font-family: var(--mono); } .th-sf .pf-lbl.hi, .th-sf .pf-alt.hi { fill: #ffb627; }
 .th-sf .pf-alt { fill: #8c8372; }
