@@ -15,8 +15,8 @@
       var p = E('div', 'pf-stat vw-panel s-' + b[1], body);
       p.style.top = (84 + i * 108) + 'px';
       V.el(p, 'pf-cap vw-cap', b[0], 14, 14);
-      var note = V.el(p, 'pf-note', '', null, 14); note.style.right = '14px';
-      var big = V.el(p, 'pf-big', '', 14, 40);
+      var note = V.el(p, 'pf-note', '', 14, 33);
+      var big = V.el(p, 'pf-big', '', 14, 54);
       return { note: note, big: big };
     });
 

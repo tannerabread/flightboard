@@ -184,7 +184,7 @@
 .pf-stat { left: 750px; width: 254px; height: 100px; }
 .th-ace .pf-plot { box-shadow: 5px 5px 0 #1b1b1b; }
 .pf-cap { position: absolute; }
-.pf-note { position: absolute; font-size: 12px; letter-spacing: 1px; color: var(--soft); line-height: 1; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.pf-note { position: absolute; font-size: 12px; letter-spacing: 1px; color: var(--soft); line-height: 14px; height: 14px; max-width: 226px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-big { font: bold 34px/1 var(--vfont, var(--sans)); color: var(--accent); max-width: 230px; overflow: hidden; }
 .th-rd .pf-stat { border-left: 4px solid #5dff9d; }
 .th-rd .pf-big { text-shadow: 0 0 8px rgba(93,255,157,.5); }
