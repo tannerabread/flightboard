@@ -29,6 +29,13 @@
     sh.clockEl = E('div', 'vw-clock', root);
     sh.body = E('div', 'vw-body', root);
     if (theme === 'radar') E('div', 'vw-scan', root);
+    sh.body.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var id = e.target.getAttribute('data-aircraft-id');
+      if (!id || !FB.selectAircraft || (FB.takeover && FB.takeover.visible())) return;
+      e.preventDefault();
+      FB.selectAircraft(id);
+    });
     sh.title = function (t) { FB.setText(sh.titleEl, t); };
     sh.sub = function (t) { FB.setText(sh.subEl, t); };
     sh.clock = function (t) { FB.setText(sh.clockEl, t); };
@@ -84,6 +91,27 @@
 
   function overlap(a, b) { return a.x0 < b.x0 + b.w && b.x0 < a.x0 + a.w && a.y0 < b.y0 + b.h && b.y0 < a.y0 + a.h; }
 
+  // Use the same stable id for the row, aircraft and its separately layered label.
+  function flightTarget(el, d) {
+    if (!d || !d.id) {
+      ['data-aircraft-id', 'role', 'tabindex', 'aria-label'].forEach(function (key) { el.removeAttribute(key); });
+      return;
+    }
+    el.setAttribute('data-aircraft-id', d.id);
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', 'Show ' + label(d));
+  }
+  function flightGroup(d, content, x, y) {
+    if (!d.id) return content;
+    var attrs = ' data-aircraft-id="' + esc(d.id) + '"';
+    if (x !== undefined) {
+      attrs += ' role="button" tabindex="0" aria-label="Show ' + esc(label(d)) + '"';
+      content = '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="16" fill="transparent"/>' + content;
+    }
+    return '<g' + attrs + '>' + content + '</g>';
+  }
+
   /* Nice ring step for a map of this many miles */
   function ringStep(range) {
     var steps = [1, 2, 5, 10, 20, 25, 50, 100];
@@ -127,6 +155,7 @@
         ? '<circle class="' + cls + '" cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(4.5 * s) + '"/>'
         : theme !== 'radar' ? '<g transform="translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + r1(d.headingDeg - 90) + ') scale(' + s + ')"><path class="' + cls + '" d="' + FB.topIcon(d.category) + '"/></g>'
         : '<g class="' + cls + '" transform="translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + r1(d.headingDeg) + ')">' + FB.planeMarkup(d.raw, s * 1.1) + '</g>';
+      g = flightGroup(d, g, x, y);
       (hi ? planes.push(g) : planes.unshift(g));
       if (opts.labels !== false) {
         var t = FB.upper(label(d)), tw = t.length * 7.4 + 4, onRight = x < c + R * 0.35, lx = onRight ? x + 15 * s : x - 15 * s;
@@ -135,7 +164,7 @@
         for (var j = 0; j < placed.length && !clash; j++) clash = overlap(box, placed[j]);
         if (!clash || hi) {
           placed.push(box);
-          texts.push('<text class="mp-lbl' + (hi ? ' hi' : '') + '" x="' + r1(lx) + '" y="' + r1(y + 4) + '" text-anchor="' + (onRight ? 'start' : 'end') + '">' + esc(t) + '</text>');
+          texts.push(flightGroup(d, '<text class="mp-lbl' + (hi ? ' hi' : '') + '" x="' + r1(lx) + '" y="' + r1(y + 4) + '" text-anchor="' + (onRight ? 'start' : 'end') + '">' + esc(t) + '</text>'));
         }
       }
     });
@@ -151,5 +180,6 @@
   }
 
   FB.vx = { define: define, shell: shell, segment: segment, el: el, cell: cell, planeMap: planeMap, inRange: inRange,
+            flightTarget: flightTarget, flightGroup: flightGroup,
             label: label, routeText: routeText, esc: esc, r1: r1, overlap: overlap };
 })();

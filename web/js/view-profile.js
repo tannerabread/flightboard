@@ -58,6 +58,7 @@
         /* the tar1090 top-down shape turned to face east (90) or west (270) along the direction of travel */
         var g = '<g transform="translate(' + V.r1(x) + ' ' + V.r1(y) + ')">' + (near ? '<circle class="pf-halo" r="25"/>' : '') +
           '<g class="pf-plane' + (near ? ' hi' : '') + '" transform="rotate(' + (left ? 270 : 90) + ')">' + FB.planeMarkup(d.raw, (near ? 1.9 : 1.55), { line: 1.2 }) + '</g></g>';
+        g = V.flightGroup(d, g, x, y);
         near ? planes.push(g) : planes.unshift(g);
         var arrow = d.vertical === 'climbing' ? ' ↑' : d.vertical === 'descending' ? ' ↓' : '';
         var name = FB.upper(V.label(d)), at = FB.fmt.alt(alt) + ' ft' + arrow;
@@ -73,15 +74,19 @@
         if (chosen === null && near) chosen = y - 38;
         if (chosen !== null) {
           placed.push({ x0: x - w / 2, y0: chosen - 12, w: w, h: 30 });
-          texts.push('<text class="pf-lbl' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen) + '">' + V.esc(name) + '</text>' +
-            '<text class="pf-alt' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen + 14) + '">' + V.esc(at) + '</text>');
+          texts.push(V.flightGroup(d, '<text class="pf-lbl' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen) + '">' + V.esc(name) + '</text>' +
+            '<text class="pf-alt' + (near ? ' hi' : '') + '" x="' + V.r1(x) + '" y="' + V.r1(chosen + 14) + '">' + V.esc(at) + '</text>'));
         }
       });
       svg.innerHTML = h.join('') + planes.join('') + texts.join('');
     }
 
-    function names(list, n) {
-      return list.slice(0, n).map(function (d) { return FB.upper(V.label(d)); }).join(' · ');
+    function names(note, list) {
+      note.textContent = '';
+      list.slice(0, 2).forEach(function (d, i) {
+        if (i) note.appendChild(document.createTextNode(' · '));
+        V.flightTarget(E('span', '', note, FB.upper(V.label(d))), d);
+      });
     }
 
     return {
@@ -94,10 +99,12 @@
         var up = items.filter(function (d) { return d.vertical === 'climbing'; }), dn = items.filter(function (d) { return d.vertical === 'descending'; });
         var hi = byAlt[0], lo = byAlt[byAlt.length - 1];
         function alt(d) { return d ? FB.fmt.alt(d.raw.altitude_ft) + ' ft' : '—'; }
+        V.flightTarget(boxes[0].big.parentNode, hi);
+        V.flightTarget(boxes[1].big.parentNode, lo);
         FB.setText(boxes[0].big, alt(hi)); FB.setText(boxes[0].note, hi ? FB.upper(V.label(hi)) : '');
         FB.setText(boxes[1].big, alt(lo)); FB.setText(boxes[1].note, lo ? FB.upper(V.label(lo)) : '');
-        FB.setText(boxes[2].big, up.length + ' ↑'); FB.setText(boxes[2].note, names(up, 2));
-        FB.setText(boxes[3].big, dn.length + ' ↓'); FB.setText(boxes[3].note, names(dn, 2));
+        FB.setText(boxes[2].big, up.length + ' ↑'); names(boxes[2].note, up);
+        FB.setText(boxes[3].big, dn.length + ' ↓'); names(boxes[3].note, dn);
         var sig = range + '|' + items.map(function (d) { return [d.id, d.raw.altitude_ft, d.distance, d.bearing, d.headingDeg, d.vertical, d.flight, d.callsign].join(','); }).join(';');
         if (sig !== last) { last = sig; draw(items, range); }
       }

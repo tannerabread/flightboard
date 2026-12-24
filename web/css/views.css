@@ -527,3 +527,6 @@
 .th-rd .tk-obj { --pl-fill: #ffb347; --pl-line: #04170c; }
 .th-ace .tk-obj { --pl-fill: #d8362b; --pl-line: #1b1b1b; }
 g.tk-obj { fill: none; stroke: none; }
+
+body.mouse-active .vw [data-aircraft-id], body.mouse-active .vw [data-aircraft-id] * { cursor: pointer; }
+.vw [data-aircraft-id]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

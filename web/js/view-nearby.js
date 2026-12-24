@@ -69,6 +69,7 @@
 
     function makeRow(d, i) {
       var r = E('div', 'nb-row' + (i === 0 ? ' hi' : ''), list);
+      V.flightTarget(r, d);
       var alt = d.alt === null ? '' : d.alt + ' ft', away = d.dist === null ? '' : d.dist + ' mi' + (d.compass ? ' ' + d.compass : '');
       if (sf) {
         var type = d.typeCode || '';
