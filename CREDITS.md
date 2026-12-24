@@ -32,6 +32,18 @@ The other shapes in that file carry no credit comment of their own; they are cov
 **Mictronics** aircraft database and ICAO Doc 8643. That repository states **no license**; the content is factual ICAO type data.
 Fetched 2026-12-22.
 
+## Cube trainer: Cube Lab
+
+`web/cube-lab/` (`cube.js`, `training.js`, `f2l-patterns.js`, `last-layer.js`, `beginner.js`, `permutation.js`, `move-map.js`) is the
+cube model, 3D canvas renderer, case/pattern data, flat move map and algorithm chunker from **Cube Lab**, a standalone cube-trainer
+web app supplied by the project owner. The modules are copied unchanged; the file `web/cube-lab/lab.js` and `web/css/cube-lab.css`
+are the flightboard integration. Its tests are in `tests/cube-lab/` (`node --test tests/cube-lab/*.test.mjs`).
+
+Cube Lab's own README lists these references: J Perm's beginner and OLL/PLL guides, CubeSkills' F2L sheet and glossary,
+JH Cubing's trigger-based beginner guide, Rubik's official guide, relevant Ruwix steps, and the WCA notation. The algorithms are
+functional move sequences; the explanatory and coaching text is original to Cube Lab. F2L numbers follow the CubeSkills sheet's
+reading order and are not universal IDs. No license file came with the download, so none is included here.
+
 ## Other data
 
 See the README: adsb.fi, adsbdb, wheretheiss.at, ipwho.is, and Natural Earth (public domain) for `web/land.json`.
