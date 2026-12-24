@@ -2210,5 +2210,279 @@
   add('P28T', ga6Piper(false, false));
   add('P28U', ga6Piper(false, true));
 
+  // Hornet: slender pointed nose, forward bubble canopy, LERX line to the wing,
+  // intake below and behind the cockpit, mid-fuselage fins canted outward.
+  add('F18H',
+    path('stab', 'M88 60L64 14H92L132 58Z', true) +
+    path('dark', 'M18 66L56 62V80L22 78Z') +
+    path('stab', 'M24 86L66 74H110L62 88Z', true) +
+    tail('M110 60L94 6H126L170 58Z', 'M110 16H122L142 42L112 34Z') +
+    jet('M32 66L120 60L210 58L256 54L264 52Q282 42 306 47L322 54L398 76L378 79L300 80L256 84L230 90H112L36 82Z',
+      'M40 80H232L300 80L378 79L256 84L230 90H112Z', 'M112 63L240 59L222 64H114Z',
+      'M268 52Q284 42 304 48L296 53Z') +
+    path('glass', 'M272 51Q285 44 301 48L294 52Z') +
+    path('dark', 'M366 70L398 76L372 77Z') +
+    path('wing', 'M170 63L262 54L292 54L206 70Z', true) +
+    path('fin2', 'M200 62L292 54L288 56L206 66Z') +
+    path('wing', 'M118 72L214 68L168 86H112Z', true) +
+    path('eng', 'M186 66L252 62L266 66V84L250 88L210 90H186Z', true) +
+    path('dark', 'M246 64L262 63L266 66V84L256 87Z') +
+    path('pylon', 'M122 86H190L186 90H126Z'));
+
+  // Super Hornet: larger and longer, big caret intake and a longer LERX.
+  add('F18S',
+    path('stab', 'M84 58L56 8H90L132 56Z', true) +
+    path('dark', 'M12 66L52 62V84L16 80Z') +
+    path('stab', 'M14 88L60 75H108L56 90Z', true) +
+    tail('M104 58L86 2H126L174 56Z', 'M106 14H120L144 42L108 32Z') +
+    jet('M20 64L110 56L200 54L252 50L258 48Q278 36 306 42L330 52L400 76L380 80L300 82L264 88L238 96H100L24 84Z',
+      'M30 82H240L300 82L380 80L264 88L238 96H100Z', 'M104 62L238 57L220 63H106Z',
+      'M262 48Q280 38 304 43L294 50Z') +
+    path('glass', 'M267 47Q281 40 301 44L292 49Z') +
+    path('dark', 'M366 69L400 76L372 78Z') +
+    path('wing', 'M140 62L258 51L296 52L180 76Z', true) +
+    path('fin2', 'M190 60L296 52L290 55L196 66Z') +
+    path('wing', 'M104 72L206 68L156 90H98Z', true) +
+    path('eng', 'M192 62H270V90L238 96H192Z', true) +
+    path('dark', 'M248 64L270 62V90L256 94Z') +
+    path('body', 'M192 62H270L268 66H194Z') +
+    path('pylon', 'M110 90H190L186 94H114Z'));
+
+  // Raptor: chined wedge nose, frameless teardrop canopy, trapezoid intake, huge aft fins.
+  add('F22',
+    path('stab', 'M30 60L40 12H74L108 58Z', true) +
+    path('stab', 'M10 80L58 66H118L66 82Z', true) +
+    path('dark', 'M14 62H36V80H16Z') +
+    tail('M44 60L58 4H94L130 58Z', 'M66 16H82L98 42L70 34Z') +
+    jet('M24 62L86 60L200 56L232 53L316 54L396 76L380 78L300 82L252 84L226 92H96L28 82Z',
+      'M30 80H228L252 84L300 82L380 78L226 92H96Z', 'M90 62L226 58L212 62H92Z',
+      'M300 54L396 76L330 62Z') +
+    line('stab', 'M316 54L300 82', 1.2) +
+    path('wing', 'M108 70L232 62L248 66L204 90H98Z', true) +
+    path('dark', 'M222 58L252 58L262 68V84L230 90L222 80Z') +
+    path('body', 'M222 58H252L254 61H224Z') +
+    path('glass', 'M256 54Q272 43 296 43Q308 47 314 54Z'));
+
+  // F-35: short, deep fuselage, framed canopy, DSI bump, round nozzle, short fins.
+  add('F35 VF35',
+    '<ellipse class="s-eng" cx="46" cy="74" rx="11" ry="14"/><ellipse class="s-dark" cx="44" cy="74" rx="7" ry="10"/>' +
+    path('stab', 'M62 58L56 28H84L112 56Z', true) +
+    path('stab', 'M24 88L66 76H112L66 90Z', true) +
+    tail('M74 58L68 22H100L132 56Z', 'M80 30H92L106 44L82 40Z') +
+    jet('M42 64L116 56L210 54L240 48Q268 34 296 42L318 54L384 76L350 82L262 88L234 98H104L46 86Z',
+      'M48 84H236L262 88L350 82L234 98H104Z', 'M110 60L226 56L212 61H114Z',
+      'M246 52L240 48Q268 36 296 43L286 52Z') +
+    path('glass', 'M246 50Q268 40 292 44L284 51Z') +
+    line('body', 'M268 40L266 52', 1.6) +
+    path('wing', 'M100 72L214 66L188 92H94Z', true) +
+    path('body', 'M228 60L262 57Q276 66 272 78L256 88L230 90Z', true) +
+    path('dark', 'M256 60Q272 68 268 80L258 86L254 70Z'));
+
+  // A-10: small forward bubble canopy, round engine pods on pylons above the
+  // rear fuselage, tailplane with end-plate fins, nose gun and thick straight wing.
+  add('A10',
+    path('stab', 'M16 54L26 50H84L78 60H22Z', true) +
+    path('stab', 'M42 52L38 22H68L76 52Z', true) +
+    path('fin', 'M30 58L26 16H60L72 58Z', true) + path('body', 'M36 26H50L58 46L38 40Z') +
+    jet('M44 60L150 55L250 52L284 50L322 52L352 60L394 70V78L352 82L260 86L150 84L44 70Z',
+      'M50 72L150 82L260 86L352 82L394 78L260 83L150 80Z', 'M100 59L250 55L236 59H104Z',
+      'M298 52Q310 41 326 44L336 54Z') +
+    path('glass', 'M301 51Q311 44 324 46L331 52Z') +
+    path('dark', 'M366 76H404V81H370Z') +
+    path('pylon', 'M110 52H196L190 62H116Z', true) +
+    path('stab', 'M98 28Q140 20 206 24Q222 28 224 40Q222 52 206 54Q140 58 98 52Q90 40 98 28Z', true) +
+    path('eng', 'M86 32Q130 26 196 30Q214 32 216 45Q214 58 196 60Q130 64 86 58Q78 46 86 32Z', true) +
+    path('body', 'M96 34Q140 30 196 33L200 38Q140 36 96 40Z') +
+    path('dark', 'M210 34Q220 45 210 57L202 57Q210 45 202 34Z') + path('dark', 'M82 34Q76 46 82 58L90 58Q84 46 90 34Z') +
+    path('wing', 'M146 70L264 68L272 82L142 84Z', true) +
+    path('stab', 'M142 82L272 82L268 86H144Z') +
+    path('pylon', 'M176 84H240Q252 92 238 97H182Q166 92 176 84Z', true));
+
+  // B-1B: blended body thickest at mid, dorsal spine, swept wing and nacelles
+  // attached under the wing roots with front intakes and rear exhausts.
+  add('B1',
+    path('stab', 'M12 66L40 58H102L56 70Z', true) +
+    tail('M46 56L28 6H64L108 50Z', 'M50 16H62L86 40L54 32Z') +
+    jet('M22 62L110 54L200 47L292 50L330 56L398 77L330 84L260 90L190 93L110 88L26 71Z',
+      'M30 72L120 88L190 93L260 90L330 84L398 77L330 82L190 90L110 84Z', 'M44 60L110 54L200 47L292 50L200 52L110 58Z',
+      'M312 54L326 55L340 62L318 60Z') +
+    path('wing', 'M232 64L262 66L124 80L84 82Z', true) +
+    path('stab', 'M84 82L124 80L240 66L120 82Z') +
+    path('eng', 'M122 82L248 80L258 90L250 102H128L120 92Z', true) +
+    path('dark', 'M244 82L252 84L258 90L252 100L246 102Z') + path('dark', 'M120 86L128 84V100H122L118 92Z') +
+    line('pylon', 'M126 91H250', 1.2));
+
+  // B-2: flying wing in profile, thin lens, cockpit hump and zigzag trailing edge.
+  add('B2',
+    path('dark', 'M24 74L40 70L46 74L60 69L68 73L82 68L92 72L108 66L112 72L36 78Z') +
+    jet('M24 74L110 66L200 60L256 56Q280 46 306 52L340 62L396 76L330 84L200 86L110 82Z',
+      'M40 80L200 86L330 84L396 76L340 82L200 83L110 81Z', 'M112 68L200 63L260 60L206 66Z',
+      'M262 54L286 47L306 53L296 58Z') +
+    path('glass', 'M268 53L286 49L300 54L292 57Z') +
+    path('eng', 'M170 62L214 56L246 58L214 64L180 66Z', true) +
+    path('dark', 'M214 57L244 58L228 61ZM180 63L208 59L190 66Z') +
+    path('wing', 'M84 76L200 68L250 72L140 82L112 80Z', true) +
+    path('stab', 'M112 80L246 72L140 82Z') +
+    path('dark', 'M52 71L110 67L108 70L56 74Z'));
+
+  // Hawk / T-45: short rounded nose, tandem canopies, side intake beside the rear seat.
+  add('HAWK',
+    path('stab', 'M18 84L60 74H102L56 86Z', true) +
+    path('dark', 'M22 66L50 64L52 80L24 78Z') +
+    tail('M62 64L44 12H78L120 58Z', 'M58 22H72L92 44L62 34Z') +
+    jet('M30 68L130 62L196 58L226 52Q240 42 262 40Q290 38 306 48L340 57L376 65Q392 70 392 74Q390 79 370 80L258 82L226 88H110L36 80Z',
+      'M38 80H228L258 82L360 80L226 88H110Z', 'M112 66L226 62L212 66H116Z',
+      'M234 55Q244 42 262 42L266 55ZM270 47Q290 43 306 52L296 56L270 56Z') +
+    path('glass', 'M238 54Q246 45 260 44L263 54ZM274 49Q290 46 302 53L294 55L274 55Z') +
+    path('eng', 'M202 60L240 58L246 70L238 78L206 76Z', true) +
+    path('dark', 'M232 59L240 58L246 70L238 77Z') +
+    path('wing', 'M112 78L232 72L168 90H104Z', true) +
+    path('pylon', 'M138 90H200L196 94H142Z') + path('stab', 'M104 90L226 74L168 90Z'));
+
+  // ---- Military transports, 707 derivatives and utility/heavy helicopters ----
+  function mil7hRotor(x, y, blades, half, mastTop) {
+    var art = path('pylon', 'M' + (x - 8) + ' ' + mastTop + 'L' + (x - 3) + ' ' + (y + 4) +
+      'H' + (x + 3) + 'L' + (x + 8) + ' ' + mastTop + 'Z', true) +
+      path('dark', 'M' + (x - half) + ' ' + y + 'H' + (x + half) + 'L' + (x + half - 5) + ' ' + (y + 5) +
+        'H' + (x - half + 5) + 'Z');
+    if (blades > 2) {
+      // Second blade pair seen foreshortened, drooping from a wide hub.
+      art += path('dark', 'M' + (x - 72) + ' ' + (y + 10) + 'L' + (x - 18) + ' ' + (y + 3) + 'H' + (x + 18) +
+        'L' + (x + 72) + ' ' + (y + 10) + 'L' + (x + 68) + ' ' + (y + 13) + 'L' + (x + 16) + ' ' + (y + 7) +
+        'H' + (x - 16) + 'L' + (x - 68) + ' ' + (y + 13) + 'Z') +
+        '<rect class="s-body" x="' + (x - 14) + '" y="' + (y - 3) + '" width="28" height="12" rx="4"/>';
+    } else {
+      art += line('strut', 'M' + (x - 46) + ' ' + (y + 12) + 'H' + (x + 46), 2.5) +
+        '<rect class="s-body" x="' + (x - 9) + '" y="' + (y - 2) + '" width="18" height="9" rx="3"/>';
+    }
+    return art;
+  }
+  // Symmetric cross-tube arcs about center c, skid tube at the bottom with an upturned front.
+  function mil7hSkids(c, d, top, bottom) {
+    return line('skid', 'M' + (c - d) + ' ' + top + 'Q' + (c - d - 1) + ' ' + (bottom - 8) + ' ' + (c - d - 9) + ' ' + (bottom - 1) +
+      'M' + (c + d) + ' ' + top + 'Q' + (c + d + 1) + ' ' + (bottom - 8) + ' ' + (c + d + 9) + ' ' + (bottom - 1) +
+      'M' + (c - d - 50) + ' ' + bottom + 'H' + (c + d + 50) + 'Q' + (c + d + 60) + ' ' + bottom + ' ' + (c + d + 66) + ' ' + (bottom - 9), 5);
+  }
+
+  // 707 airframe shared by the E-3, E-6 and RC/NC-135 drawings.
+  function mil7h707(body, shade, ribbon, glass) {
+    return tail('M45 58L22 4H38L99 56Z', 'M36 15L72 42L51 34Z') +
+      jet(body, shade, ribbon, glass) +
+      path('stab', 'M20 65L54 55H77L40 67Z', true);
+  }
+  function mil7hStrake() {
+    return path('wing', 'M157 76H236L113 92H95Z', true) + path('stab', 'M97 91L208 78L117 91Z');
+  }
+
+  add('E3TF E3CF',
+    mil7h707('M19 55L88 51H336Q362 51 376 62Q398 70 398 76Q396 84 360 84H114Q77 84 19 59Z',
+      'M72 75L153 80H385L360 84H114Z', 'M57 60L134 69H373L356 72H135Z',
+      'M340 57H351V63H340ZM354 57H360L373 65H355Z') +
+    cabin(63, [96, 330], 15, { scale: 0.9, span: [150, 300] }) +
+    // Rotodome on twin struts above the rear fuselage.
+    line('strut', 'M128 51L142 33M216 51L200 33', 6) +
+    path('fin2', 'M120 51H224L218 54H126Z') +
+    '<ellipse class="p s-body" cx="171" cy="23" rx="64" ry="10"/>' +
+    path('stab', 'M110 23Q171 31 232 23Q208 33 171 33Q134 33 110 23Z') +
+    path('dark', 'M152 16H190V19H152Z') +
+    mil7hStrake() + fourEngines());
+
+  add('E6',
+    mil7h707('M19 55L88 51H336Q362 51 378 64Q401 70 400 77Q397 84 360 84H114Q77 84 19 59Z',
+      'M72 75L153 80H386L360 84H114Z', 'M57 60L134 69H373L356 72H135Z',
+      'M340 57H351V63H340ZM354 57H360L374 65H355Z') +
+    cabin(63, [96, 330], 14, { scale: 0.9, span: [140, 300] }) +
+    // VLF antenna blades and a belly fairing for the trailing-wire reel.
+    path('stab', 'M126 51L132 42H158L156 51Z', true) + path('stab', 'M206 84L214 91H252L256 84Z', true) +
+    mil7hStrake() + '<ellipse class="p s-eng" cx="101" cy="92" rx="17" ry="5.5"/>' +
+    path('pylon', 'M152 75L192 77L201 93H173ZM214 78H252L263 96H232Z', true) +
+    engine(169, 91, 0.97) + engine(229, 96, 1.08));
+
+  add('R135 C135',
+    mil7h707('M19 55L88 51H316Q346 51 366 56Q403 62 403 74Q401 90 362 88L340 84H114Q77 84 19 59Z',
+      'M72 75L153 80H340L362 88H342L114 84Z', 'M57 60L134 69H345L330 72H135Z',
+      'M336 57H350V63H336ZM352 57H358L368 64H352Z') +
+    cabin(63, [96], 14, { scale: 0.9, span: [150, 290] }) +
+    // Cheek fairings, antenna blade and in-flight refueling receptacle hump.
+    path('stab', 'M246 66Q290 62 340 66Q358 70 354 79Q350 82 340 82H252Q244 78 246 66Z', true) +
+    path('dark', 'M262 70H334L338 74H262Z') +
+    path('stab', 'M290 51L296 42H312L316 51Z', true) +
+    path('stab', 'M170 84L176 91H208L210 84Z', true) +
+    mil7hStrake() + fourEngines());
+
+  add('C27J G222', tail('M72 60L40 6H66L124 52Z', 'M56 16L88 44L64 38Z') +
+    path('stab', 'M24 52L60 46H104L68 58Z', true) +
+    jet('M24 66L120 50H316Q352 50 372 64Q390 74 387 88Q383 98 350 98H176Q150 98 130 92L24 70Z',
+      'M138 90L184 98H350Q383 98 387 88L388 82L342 94H190Z', 'M64 66L128 58H318L338 66H132Z',
+      'M338 56H356Q372 60 376 70H344Z') +
+    // Rear loading ramp seam and paratroop door.
+    path('dark', 'M30 70L130 90H138L40 66Z') + cabin(78, [232], 10, { span: [232, 232] }) +
+    path('stab', 'M166 90H290Q298 100 284 106H186Q166 102 166 90Z', true) +
+    path('wing', 'M164 50L176 38H262L278 49Z', true) +
+    path('pylon', 'M236 49H280L276 54H240Z') + nacelle(288, 55, 1.0));
+
+  // CH-53 family: heavy body with side sponsons, canted tail pylon and probe.
+  add('H53 H53S',
+    line('strut', 'M236 98L234 104M340 92L342 106', 5) + wheel(234, 106) + group(342, 108, 0.8, wheel(0, 0)) +
+    tail('M88 60L58 14H80L124 48Z', 'M70 25L98 45L80 40Z') +
+    path('body', 'M98 52L150 46H252L296 42Q330 44 346 62L372 70L378 80L346 92H138L100 72L74 58Z', true) +
+    path('stab', 'M98 62L124 52H158L132 66Z', true) +
+    path('eng', 'M224 42L240 31H292L308 42Z', true) +
+    path('dark', 'M286 34H298L306 41H288ZM148 46L152 38H180L184 48Z') +
+    path('stab', 'M178 74H294L304 90Q292 101 270 101H198Q178 97 176 86Z', true) +
+    path('dark', 'M300 48L328 50Q340 56 346 62H304ZM212 58H224V68H212ZM234 58H246V68H234ZM256 56H268V68H256Z') +
+    path('fin2', 'M80 64L140 80H342L350 86H138L90 70Z') +
+    line('strut', 'M330 50L394 36', 4) +
+    '<circle class="s-prop" cx="54" cy="26" r="18"/>' + path('dark', 'M42 14L68 38L65 41L39 17Z') +
+    '<circle class="s-body" cx="54" cy="26" r="4"/>' + mil7hRotor(207, 12, 6, 186, 42));
+
+  // Dauphin: sleek body with Fenestron and sponsons for the retractable gear.
+  add('AS65 S65C', heliFrame(
+    tail('M46 54L28 6H46L82 46Z', 'M38 17L60 42L46 36Z') +
+    path('body', 'M56 40L162 42L192 31H262Q300 31 330 56Q374 76 346 91Q330 97 300 96H200L148 70L56 58Z', true) +
+    path('wing', 'M142 45L170 28H250L274 38Z', true) +
+    path('dark', 'M154 40L172 31H196L186 38ZM232 31H250L258 36H234ZM194 54H214V70H194ZM220 52H240V70H220Z') +
+    path('glass', 'M266 40Q300 44 320 62L284 62ZM246 50H262L282 70H246Z') +
+    path('fin2', 'M64 52L156 56L200 78H340L330 86L196 84L150 62Z') +
+    path('stab', 'M158 74Q200 70 262 78L274 94H204Q160 92 158 74Z', true) +
+    path('dark', 'M198 78H258L264 88H202Z') +
+    path('stab', 'M82 58L102 48H142L128 60Z', true) + heliFan(1)));
+
+  function mil7hHuey(y4) {
+    var nose = y4 ? 394 : 350;
+    var body = y4 ?
+      'M148 54Q170 46 198 44H262Q318 46 350 62L' + nose + ' 80Q390 90 378 92H196Q168 92 146 80Z' :
+      'M148 54Q170 46 198 44H264Q310 44 336 60Q358 78 348 92H196Q168 92 146 80Z';
+    return group(34, 22, 0.82, mil7hSkids(250, 70, 88, 111) +
+      path('body', 'M158 56L44 46L38 54L158 74Z', true) +
+      tail('M70 52L44 6H62L90 48Z', 'M54 18L78 44L60 38Z') +
+      path('body', body, true) +
+      (y4 ? path('wing', 'M352 62L394 80Q390 90 378 92H330Q352 84 352 62Z', true) +
+        path('dark', 'M364 74L384 82L372 88Z') : '') +
+      path('stab', 'M96 54L118 46H148L132 58Z', true) +
+      path('wing', y4 ? 'M158 46L184 24H268L292 42Z' : 'M168 45L192 32H252L272 43Z', true) +
+      (y4 ? path('dark', 'M196 28H226V34H196ZM262 28L280 40H262Z') : '') +
+      path('dark', 'M176 52H202V72H176ZM208 52H234V72H208Z') +
+      path('glass', y4 ? 'M300 52Q330 58 350 72L306 74Z' : 'M304 50Q330 56 342 76H306Z') +
+      path('fin2', 'M70 52L150 62L196 84H' + (nose - 24) + 'L' + (nose - 30) + ' 90H196L146 68Z') +
+      heliRotor(32, 28, y4 ? 4 : 2) + mil7hRotor(212, 8, y4 ? 4 : 2, 190, y4 ? 40 : 44));
+  }
+  add('UH1', mil7hHuey(false));
+  add('UH1Y', mil7hHuey(true));
+
+  // HueyCobra: very narrow slab body, stepped tandem canopies, stub wings with pod, chin turret.
+  add('HUCO', group(30, 24, 0.85, mil7hSkids(240, 62, 76, 102) +
+    path('body', 'M30 52L150 52Q160 42 190 40H226L236 52H296L304 58H322Q352 60 376 70Q368 78 346 78H176Q158 74 148 66L30 56Z', true) +
+    path('dark', 'M196 43H222V50H196ZM152 53L162 45L166 53Z') +
+    tail('M56 52L30 6H48L82 50Z', 'M41 16L64 42L48 36Z') +
+    path('stab', 'M92 54L110 48H136L122 56Z', true) +
+    path('fin2', 'M40 53L148 57L176 72H334L330 75H174L146 61Z') +
+    path('glass', 'M246 52L256 36H286L298 52Z') + path('glass', 'M306 58L318 47H338L352 61Z') +
+    line('strut', 'M226 70V76M262 70V76', 3) +
+    path('wing', 'M200 64L246 60H282L270 70H206Z', true) +
+    path('eng', 'M204 75H284L291 80L284 85H204Z', true) +
+    path('dark', 'M340 77H368L372 87H344Z') + line('strut', 'M368 85L394 88', 3) +
+    heliRotor(26, 26, 2) + mil7hRotor(238, 6, 2, 186, 52)));
+
   FB.sideProfile = function (code) { return profiles[code] || null; };
 })();
