@@ -55,7 +55,14 @@
 .th-rd .sl { font-size: 12px; letter-spacing: 2px; color: var(--g2); }
 .th-rd .sv { width: 224px; height: 32px; overflow: hidden; }
 .th-rd .sv span { display: inline-block; font: bold 30px/32px var(--mono); color: var(--g1); white-space: nowrap; }
-.th-rd .hero { position: absolute; left: 560px; top: 272px; width: 358px; height: 108px; --pl-fill: #07210f; --pl-line: #5dff9d; }
+.th-rd .rd-profile {
+  position: absolute; left: 560px; top: 269px; width: 440px; height: 108px;
+  --s-body: #082b18; --s-line: var(--g1); --s-sw: 1.5;
+  --s-wing: #165635; --s-stab: #208650; --s-fin: var(--grid); --s-fin2: var(--g2);
+  --s-eng: #0d4627; --s-pylon: var(--g2); --s-win: var(--g1); --s-acc: var(--g2);
+  --s-dark: var(--g1); --s-glass: var(--g3); --s-prop: rgba(93,255,157,.25);
+  --s-skid: var(--g2); --s-wheel: var(--g1);
+}
 .th-rd .mapl { left: 560px; top: 378px; }
 .th-rd svg.map { position: absolute; left: 560px; top: 394px; width: 440px; height: 196px; }
 .th-rd .map .m-land { fill: #06200f; stroke: #2fbf6a; stroke-width: 1.4; }
