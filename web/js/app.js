@@ -21,6 +21,26 @@
      reconnecting: server reported an error, or we can't reach the server */
   var model = { mode: 'starting', message: null, closest: null, others: [], all: [], allRange: 25, rangeMi: 25, reconnecting: false, now: null, visitor: null, follow: null, iss: null, alert: null, skew: 0 };
   var lastGoodAt = 0;
+  var selection = null;
+
+  function liveAircraft(id) {
+    return model.all.find(function (a) { return a && a.id === id; });
+  }
+
+  FB.selectAircraft = function (id) {
+    if (!id || !liveAircraft(id)) return;
+    selection = { id: id, range: Math.max(rangeMi, model.allRange) };
+    showView(FB.viewOrder.indexOf('closest'), { persist: true, flash: true });
+  };
+
+  // Only the first page substitutes its featured plane. Other views still see true proximity order.
+  function firstPageModel(plane) {
+    var others = [model.closest].concat(model.others).filter(function (a) { return a && a.id !== plane.id; });
+    return Object.assign({}, model, {
+      selected: true, mode: 'aircraft', closest: plane, others: others.slice(0, 6),
+      rangeMi: Math.max(model.rangeMi, selection.range)
+    });
+  }
 
   function applyState(s) {
     if (!s || typeof s !== 'object') return failed();
@@ -52,7 +72,7 @@
 
   function failed() {
     model.reconnecting = true;
-    if (model.mode === 'aircraft' && Date.now() - lastGoodAt > KEEP_STALE_MS) {
+    if ((model.mode === 'aircraft' || model.all.length) && Date.now() - lastGoodAt > KEEP_STALE_MS) {
       model.mode = 'error'; model.closest = null; model.others = []; model.all = [];
     }
     if (model.mode === 'error' || model.mode === 'starting') {
@@ -73,7 +93,7 @@
     render();
     pollNow();
   };
-  function wantsAll() { var v = FB.viewOrder[viewIdx]; return v === 'nearby' || v === 'profile'; }
+  function wantsAll() { var v = FB.viewOrder[viewIdx]; return !!selection || v === 'nearby' || v === 'profile'; }
 
   /* ---- following a flight: the keypad view calls these; the next poll carries the result ---- */
   FB.followApi = {
@@ -124,7 +144,10 @@
 
   function render() {
     stage.classList.toggle('reconnecting', !!model.reconnecting);
-    if (active && active.render) active.render(model);
+    var plane = selection && liveAircraft(selection.id);
+    if (!plane) selection = null;
+    var selected = plane && FB.viewOrder[viewIdx] === 'closest';
+    if (active && active.render) active.render(selected ? firstPageModel(plane) : model);
     if (FB.takeover) FB.takeover.update(model);
   }
 
@@ -183,13 +206,23 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (FB.takeover && FB.takeover.visible()) return;   // a takeover owns the screen until it is tapped away
     if (e.target.closest && e.target.closest('button, [data-tap]')) return;   // taps belong to the view
-    down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
+    var target = e.target.closest && e.target.closest('[data-aircraft-id]');
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(),
+      aircraft: target && target.getAttribute('data-aircraft-id') };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  // Once a drag starts it cannot turn back into a tap, even if it ends where it began.
+  function moved(e) { return Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8; }
+  stage.addEventListener('pointermove', function (e) {
+    if (down && down.id === e.pointerId && down.aircraft && moved(e)) down.aircraft = null;
   });
   stage.addEventListener('pointerup', function (e) {
     if (!down || down.id !== e.pointerId) return;
     var dx = e.clientX - down.x, dy = e.clientY - down.y;
+    var tap = down.aircraft && !moved(e) && Date.now() - down.t < 500 ? down.aircraft : null;
     down = null;
+    if (FB.takeover && FB.takeover.visible()) return;
+    if (tap) return FB.selectAircraft(tap);
     var scale = Math.min(window.innerWidth / 1024, window.innerHeight / 600);
     var swipeMin = 45 * Math.max(scale, 0.5);
     if (Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(dy) * 1.3) stepView(dx < 0 ? 1 : -1);
@@ -220,11 +253,16 @@
     inflight = true;
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timeout = setTimeout(function () { if (ctl) ctl.abort(); }, FETCH_TIMEOUT_MS);
-    fetch('api/state' + (wantsAll() ? '?range=' + rangeMi : ''), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    var range = wantsAll() ? Math.max(rangeMi, selection ? selection.range : 0) : 0;
+    fetch('api/state' + (range ? '?range=' + range : ''), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (s) { clearTimeout(timeout); return { ok: true, s: s }; },
             function () { clearTimeout(timeout); return { ok: false }; })
-      .then(function (res) { safely(res.ok ? applyState : failed, res.s); })
+      .then(function (res) {
+        // A narrower request started before the tap cannot tell us the plane disappeared.
+        if (res.ok && selection && range < selection.range) return;
+        safely(res.ok ? applyState : failed, res.s);
+      })
       .then(function () { inflight = false; pollTimer = setTimeout(pollLoop, POLL_MS); });   // always, even if a render threw
   }
   var pollTimer = 0, polling = false, inflight = false;
