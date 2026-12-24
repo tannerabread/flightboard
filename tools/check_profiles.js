@@ -32,3 +32,8 @@ check('A321 B752 B764 B772 B77L B788 B789 B78X A332 A333 A338 A339 A359 A35K MD1
 check('B773 B77W', [5, 0]);
 check('B744 B748', [1, 0], [5, 0]);
 check('A388', [3, 0], [5, 0]);
+check('BCS1 BCS3 E290', [2, 1]);
+check('E295 MD80 MD81 MD82 MD83 MD88 B722', [2, 2]);
+check('B712', [1, 2]);
+check('E145', [1, 1]);
+check('A342 A343 DC10', [4, 0]);

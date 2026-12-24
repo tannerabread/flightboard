@@ -344,9 +344,12 @@
     ovalWindows(148, 6, 21, 4.7) + engine(78, 54, 1.28) +
     path('wing', 'M171 85H249L196 103H153Z', true) + path('stab', 'M153 103L231 89L196 103Z'));
 
-  function rotors(x, y) {
+  function mainRotor() {
     return path('pylon', 'M212 35L220 9H229L234 35Z', true) +
-      path('dark', 'M56 6H216L224 2L233 6H396L391 11H61Z') +
+      path('dark', 'M56 6H216L224 2L233 6H396L391 11H61Z');
+  }
+  function rotors(x, y) {
+    return mainRotor() +
       group(x, y, 1, '<circle class="s-prop" r="25"/>' +
         path('dark', 'M-20 -16L22 11L19 16L-23 -11Z') + '<circle class="s-body" r="5"/>');
   }
@@ -368,6 +371,342 @@
     path('stab', 'M162 89L209 80H235L224 97H188Z', true) +
     path('stab', 'M22 23L45 16H86L61 23Z', true) + rotors(44, 33)));
 
+  function skids() {
+    return line('skid', 'M186 87L177 108M273 89L283 108M148 109H305Q316 109 325 100', 5);
+  }
+  add('EC35', group(41, 22, 0.79, skids() + mainRotor() +
+    tail('M58 69L27 20H57L93 62L74 85Z', 'M46 26L74 48L57 42Z') +
+    path('body', 'M56 42L163 48L196 31H260C323 32 357 96 301 96H203L154 69L60 60Z', true) +
+    path('wing', 'M159 47L179 31L240 25L267 39L193 43Z', true) +
+    path('dark', 'M180 39L191 31H208L201 37ZM201 50H222V70L201 67ZM229 46H256V73H229ZM263 45H278Q310 52 318 74H263Z') +
+    path('glass', 'M280 49Q302 55 312 70L295 66Z') +
+    path('fin2', 'M73 49L160 56Q195 79 319 81Q227 96 157 61Z') +
+    path('stab', 'M95 62L111 54H146L137 62Z', true) +
+    // Enclosed tail fan rather than a separate two-blade rotor.
+    '<circle class="p s-fin" cx="55" cy="58" r="24"/><circle class="s-dark" cx="55" cy="58" r="18"/>' +
+    line('strut', 'M39 58H71M55 42V74M44 47L66 69M44 69L66 47', 3) +
+    '<circle class="s-body" cx="55" cy="58" r="6"/>'));
+
+  add('AS50 AS55', group(42, 21, 0.8, skids() +
+    tail('M47 57L29 18H44L75 51L57 80Z', 'M44 29L62 49L52 46Z') +
+    path('body', 'M44 47L157 46L217 33H260C306 35 345 89 299 93H201Q181 89 152 64L46 56Z', true) +
+    path('wing', 'M143 47L171 31L217 26L252 37L192 42Z', true) +
+    path('dark', 'M152 41L169 31H190L181 39ZM202 52L229 44V68L205 65ZM236 43H256V73H236ZM262 43Q301 49 310 76L267 71Z') +
+    path('fin2', 'M63 51L156 53Q209 81 300 85L247 86L193 78L154 58Z') +
+    path('stab', 'M74 60L95 48H124L109 59Z', true) + rotors(43, 48)));
+
+  add('S76', group(31, 23, 0.84,
+    tail('M48 62L23 16H40L86 56Z', 'M42 28L62 49L48 43Z') +
+    path('body', 'M49 48L151 52Q179 34 250 35Q281 35 318 63Q382 84 317 92H198L142 69L55 58Z', true) +
+    path('wing', 'M145 53L171 30H232L266 42Z', true) +
+    path('dark', 'M161 44L171 33H197L190 41ZM181 56H201V68H181ZM207 54H227V69H207ZM233 52H252V69H233ZM259 48H281L286 68H259ZM286 49L312 65L292 68Z') +
+    path('fin2', 'M87 56L155 60Q204 78 340 75L319 81H199L149 65Z') +
+    path('stab', 'M176 89L238 83H267L251 94H200Z', true) + rotors(40, 34)));
+
+  add('H60', group(36, 22, 0.78,
+    line('strut', 'M106 58L91 92M274 74L285 101', 5) + wheel(92, 91) + wheel(285, 101) +
+    tail('M48 50L25 13H41L90 54Z', 'M43 25L67 45L51 38Z') +
+    path('body', 'M40 44L163 41L198 35H285L316 61L343 70L329 88H186L132 65L43 55Z', true) +
+    path('wing', 'M130 44L164 26H252L279 39L212 51Z', true) +
+    path('dark', 'M136 40L156 30H189L180 42ZM223 32H250L263 39H223ZM191 54H211V70H191ZM219 54H239V70H219ZM259 45H282V70H259ZM288 45L309 63L290 69Z') +
+    path('fin2', 'M65 49L146 52L190 76H326L316 81H184L143 57Z') +
+    path('stab', 'M24 61L52 49H103L82 61Z', true) + rotors(36, 26)));
+
+  // The Chinook's aft rotor sits higher so the disks can overlap.
+  add('H47', group(43, 8, 0.88,
+    line('strut', 'M119 84L114 102M260 87L263 102', 5) + wheel(114, 104) + wheel(263, 104) +
+    path('body', 'M88 43L119 38H264Q304 38 315 79L305 91H129L87 69Z', true) +
+    tail('M87 56L91 15H115L155 48Z', 'M100 21L126 44L108 38Z') +
+    path('wing', 'M229 43L253 28H277L287 42Z', true) +
+    path('pylon', 'M97 18V7H106V18ZM260 30V20H269V30Z', true) +
+    path('dark', 'M7 4H200L194 9H12ZM164 17H365L359 22H170Z') +
+    path('eng', 'M79 42L102 35L147 38L150 52H92Z', true) +
+    path('dark', 'M78 41L99 39L91 50L76 48ZM257 48H275L279 65H257ZM280 48L293 51L306 71L285 65Z') +
+    path('fin2', 'M95 61L148 72H306L292 77H146Z') +
+    path('stab', 'M102 72L150 78H275L260 88H137Z', true) +
+    '<g transform="translate(0 1)">' + ovalWindows(151, 5, 21, 5.8) + '</g>'));
+
+  function citationJet(windows) {
+    return tTail() +
+      jet('M23 55L136 41H275Q293 42 327 64Q369 68 394 84Q386 93 333 94H175Q122 94 23 59Z',
+        'M98 79L194 87H389L333 94H175Z', 'M84 63Q179 81 359 74Q193 94 84 63Z',
+        'M270 50H288L292 64H270ZM293 51L318 64H297Z') +
+      ovalWindows(246 - (windows - 1) * 19, windows, 19, 4.7) + engine(76, 51, 1.25) +
+      path('wing', 'M161 84H240L193 101H145Z', true) + path('stab', 'M145 101L226 87L193 101Z');
+  }
+  add('C525 C25M', citationJet(4));
+  add('C25A', citationJet(5));
+  add('C25B C25C', citationJet(6));
+
+  add('C68A',
+    tail('M55 54L21 4H44L105 49Z', 'M39 14L76 42L54 32Z') +
+    path('stab', 'M23 26L42 17H88L58 26Z', true) +
+    jet('M17 51L129 39H300Q316 40 341 60Q391 71 397 82Q384 92 343 92H157Q99 92 17 57Z',
+      'M79 76Q144 86 221 86H390L345 92H157Z', 'M96 64Q192 83 365 73L328 80H183Z',
+      'M291 48L305 49L309 62H291ZM310 49L333 62H314Z') +
+    ovalWindows(145, 7, 20, 5.8) + engine(75, 47, 1.29) +
+    wing('M158 83H237L157 102H124Z', 'M124 102L114 87H123L151 102Z', 'M131 102L222 86L157 102Z'));
+
+  add('CL30 CL35', tTail() +
+    jet('M17 55L122 40H294Q315 40 344 64Q405 78 393 87Q383 93 343 93H163Q110 93 17 60Z',
+      'M83 77L176 86H393L347 93H163Z', 'M93 65Q171 78 367 73Q187 92 93 65Z',
+      'M289 49L304 48L309 63H289ZM309 49L319 51L336 64H314Z') +
+    ovalWindows(149, 6, 22, 5.6) + engine(72, 48, 1.48) +
+    wing('M148 81H229L113 102H90Z', 'M90 102L78 71H86L113 102Z', 'M90 102L212 85L113 102Z'));
+
+  // Falcon trijets have a dorsal intake feeding the center engine.
+  function falcon(long) {
+    return tail('M50 51L20 4H39L100 48Z', 'M38 14L65 34L49 30Z') +
+      path('stab', 'M14 32L39 21H77L48 31Z', true) +
+      path('eng', 'M16 48L75 29Q88 30 87 44L54 59H20Z', true) +
+      '<ellipse class="s-dark" cx="81" cy="37" rx="4" ry="7"/>' +
+      jet('M17 54L117 43H313Q330 44 357 64Q408 78 392 84L360 87H148Q96 87 17 58Z',
+        'M84 73L172 81H395L358 87H148Z', 'M78 60L164 73H363L322 77H165Z',
+        'M305 50H318L321 61H305ZM322 51L332 53L348 63H326Z') +
+      ovalWindows(142, long ? 14 : 12, long ? 10.5 : 12.5, 3.8) + engine(75, 56, 1.14) +
+      wing('M141 80H223L96 101H75Z', long ? 'M75 101L64 79H70L96 101Z' : 'M75 101L69 96L96 101Z', 'M75 101L205 84L96 101Z');
+  }
+  add('F900', falcon(false));
+  add('FA7X FA8X', falcon(true));
+
+  // Fixed-gear singles with streamlined wheel pants.
+  function fairedWheel(x, y) {
+    return wheel(x, y) + group(x, y, 1,
+      path('body', 'M-22 0Q-7 -11 5 -9Q15 -7 13 2L-4 3Z', true) +
+      path('fin2', 'M-15 -2Q-1 -6 10 -4L11 -1Z'));
+  }
+  add('SR20 SR22 S22T', group(58, 6, 0.72,
+    tail('M44 69L21 5H40Q77 53 122 61Z', 'M36 18L72 53L47 41Z') +
+    line('strut', 'M226 93L203 132M315 94L332 132', 6) +
+    jet('M24 64Q143 60 180 43C222 23 267 23 290 46L307 58Q371 58 373 72L371 84Q349 104 239 103Q198 103 161 90L24 72Z',
+      'M79 76Q216 103 364 87Q321 105 224 102L164 90Z',
+      'M43 68Q128 62 236 79Q297 89 365 73Q321 95 226 84Z',
+      'M166 58Q198 37 220 37L208 64Q183 63 166 58ZM228 36Q244 32 263 39L274 63L216 64ZM270 40L301 59L281 62Z') +
+    path('glass', 'M234 39L255 39L231 61H221Z') +
+    path('stab', 'M15 78L52 64H94L51 79Z', true) +
+    wing('M164 90Q231 79 274 90L157 105H119Z', 'M120 105L111 98L145 101Z', 'M151 101L249 91L162 105H129Z') +
+    path('dark', 'M352 67L368 69V76L354 73Z') + propeller(378, 76, 1.16) +
+    fairedWheel(203, 132) + fairedWheel(332, 132)));
+
+  // Cherokee / Archer and conventional-tail Arrow in cruise.
+  function cherokee(arrow) {
+    return group(57, 6, 0.72,
+      tail('M39 71L25 6H48L92 61L136 65Z', 'M39 17L70 55L46 41Z') +
+      (arrow ? '' : line('strut', 'M222 94V132M327 95L331 132', 6)) +
+      jet('M22 62L143 57L188 35Q197 31 211 31H262L301 56L359 60Q378 63 371 85L357 96L303 102H201L22 72Z',
+        'M75 80L214 94L361 91L340 99L300 102H201Z',
+        'M41 66L219 73L367 69L340 77H219Z',
+        'M160 58L191 40H202V61ZM209 39H256L265 61H209ZM264 40L294 57L273 60Z') +
+      path('stab', 'M15 82L32 70L94 69L66 82Z', true) +
+      path('wing', 'M168 92Q204 84 266 90L203 108H124Z', true) +
+      path('stab', 'M124 108L175 95H192L158 108Z') +
+      path('dark', 'M351 66H367V74L353 73ZM310 85H336L330 89H311Z') +
+      propeller(377, 76, 1.12) + (arrow ? '' : fairedWheel(222, 132) + fairedWheel(331, 132)));
+  }
+  add('PA28 P28A P28B', cherokee(false));
+  add('P28R P28S', cherokee(true));
+
+  add('C182', group(58, 6, 0.72,
+    tail('M47 61L20 5H45L95 55Z', 'M39 17L71 49L49 38Z') +
+    line('strut', 'M239 95L222 132M333 97L340 132', 6) +
+    jet('M25 57L147 51L195 31H274L311 53L364 59Q378 67 370 89L343 101L229 104L180 89L25 68Z',
+      'M72 74L226 94L359 92L343 101L229 104L180 89Z',
+      'M33 62L215 72L362 70L316 78H218Z',
+      'M159 54L196 39L208 40V61ZM216 39H267L278 65H216ZM275 39L303 56L286 62Z') +
+    path('stab', 'M15 73L43 59H94L60 73Z', true) +
+    line('strut', 'M266 99L188 37', 5) +
+    path('wing', 'M143 30L276 27Q310 28 288 39L158 41Z', true) +
+    path('stab', 'M152 33L276 30L193 36Z') +
+    path('dark', 'M354 65H369V74H356ZM308 88L327 85L322 92H308Z') +
+    propeller(378, 76, 1.16) + fairedWheel(222, 132) + fairedWheel(340, 132)));
+
+  // Caravan: unfaired wheels, belly cargo pod and braced high wing.
+  add('C208', group(40, 2, 0.81,
+    tail('M47 55L21 5H42L90 46L127 49Z', 'M40 17L76 46L51 35Z') +
+    line('strut', 'M211 79L194 119M308 81L316 119', 6) +
+    jet('M23 48L113 42L151 33H269L302 52L366 59L373 75L345 84L285 91H157L23 57Z',
+      'M80 70L155 83L344 81L283 91H157Z', 'M43 54L147 67H363L328 73H156Z',
+      'M121 48H139V61H121ZM146 45H164V61H146ZM171 45H189V61H171ZM196 45H214V61H196ZM221 45H239V61H221ZM247 43H267L274 61H247ZM274 44L296 55L281 60Z') +
+    path('stab', 'M16 63L51 50H90L52 63Z', true) +
+    path('wing', 'M108 80L288 88L269 104H159Z', true) +
+    path('stab', 'M143 92H272L263 100H165Z') +
+    line('strut', 'M244 90L179 35', 5) +
+    path('wing', 'M127 31L251 30Q269 32 253 39L148 41Z', true) +
+    path('dark', 'M313 72L338 71L331 78L312 77ZM351 77H369L356 81Z') +
+    propeller(377, 68, 0.93) + wheel(194, 119) + wheel(316, 119)));
+
+  add('DA40', group(49, 6, 0.77,
+    tail('M44 69L25 7H49L84 60L122 65Z', 'M44 20L67 54L49 42Z') +
+    path('stab', 'M16 13L29 5H83L60 13Z', true) +
+    line('strut', 'M225 90L203 121M305 88L326 121', 5) +
+    jet('M35 62Q143 64 174 50C226 21 268 24 307 55L360 59Q382 64 369 82Q326 96 238 96Q207 96 169 83L35 70Z',
+      'M91 73Q234 97 365 81Q322 96 238 96L170 83Z',
+      'M63 66Q145 66 229 80L353 71Q273 91 213 82Z',
+      'M169 62Q190 42 222 39L208 69ZM230 38Q264 33 301 58Q270 71 216 69Z') +
+    path('glass', 'M235 40L254 41L233 65H220Z') +
+    wing('M172 88Q212 79 268 85L153 102H102Z', 'M102 102L87 84H96L124 102Z', 'M112 100L231 87L153 102Z') +
+    path('dark', 'M351 65L367 66V72H353Z') + propeller(378, 71, 1.05) +
+    fairedWheel(203, 121) + fairedWheel(326, 121)));
+
+  // Pressurized turboprop singles, gear stowed.
+  add('PC12', group(20, 1, 0.91,
+    tail('M44 68L23 6H47L95 55L138 59Z', 'M43 18L77 51L49 38Z') +
+    path('stab', 'M15 14L30 5H85L60 14Z', true) +
+    path('fin', 'M40 66L64 95H77L73 68Z', true) +
+    jet('M22 59L97 52L143 42H259Q276 42 300 60L365 63L374 78L347 88L277 96H163L22 68Z',
+      'M72 77L163 89L347 86L277 96H163Z', 'M39 64L155 77L365 69L326 77L161 82Z',
+      'M250 50H268L273 65H250ZM275 52L294 62L280 65Z') +
+    ovalWindows(128, 6, 20, 6) +
+    path('stab', 'M135 91Q180 82 238 88L220 100H162Z', true) +
+    wing('M161 91Q212 82 245 91L135 110H103Z', 'M103 110L86 87H95L121 110Z', 'M113 107L214 92L135 110Z') +
+    path('dark', 'M306 74L328 71L324 79H305ZM351 80H370L357 85H350Z') + propeller(378, 71, 1)));
+
+  function daher(winglet) {
+    return group(22, 1, 0.9,
+      tail('M51 63L26 5H47L103 54L146 56Z', 'M46 18L83 52L54 39Z') +
+      jet('M21 56L106 49L165 36H252Q273 37 297 56L367 61L373 78Q347 94 255 96H177L21 65Z',
+        'M82 77L178 89L350 85L290 95L176 96Z', 'M47 62Q183 87 361 67L326 77Q162 91 47 62Z',
+        'M143 54Q143 49 149 49H159V65H143ZM171 47H188V65H171ZM200 47H217V65H200ZM232 45H253L261 64H232ZM261 45L289 57L269 63Z') +
+      path('stab', 'M15 75L52 58H103L57 75Z', true) +
+      path('wing', 'M162 90Q202 82 261 88L153 109H114Z', true) +
+      path('stab', 'M119 106L224 92L153 109H118Z') +
+      (winglet ? path('fin', 'M114 109L97 88H105L136 109Z', true) : '') +
+      path('dark', 'M311 73L335 70L331 78L309 80ZM353 79L370 77L360 83H352Z') + propeller(378, 70, 1));
+  }
+  add('TBM7 TBM8', daher(false));
+  add('TBM9', daher(true));
+
+  // Bonanza and twin-engine Baron: shared cabin, distinct empennages and noses.
+  function beechPiston(twin, longCabin, vTail) {
+    return group(42, 3, 0.8,
+      (vTail ? tail('M25 68L15 26H41L104 67Z', 'M34 36L77 60L44 53Z') :
+        tail('M47 67L21 4H44L91 52L142 59Z', 'M40 17L76 51L50 39Z')) +
+      (twin ? nacelle(321, 71, 0.98) : '') +
+      jet(twin ? 'M23 60L126 51L187 32H261Q280 33 305 57Q373 60 387 79Q373 102 259 102H189L23 70Z' :
+        'M23 60L126 51L187 32H261Q280 33 305 57L366 62Q381 79 361 94L263 102H189L23 70Z',
+        'M80 80L195 95L351 92L265 102H189Z', 'M39 65L185 78L361 72L325 80L187 84Z',
+        (longCabin ? 'M137 58L166 48V67H137Z' : '') +
+        'M174 47L189 40H209V67H174ZM217 40H256L265 67H217ZM264 40L298 59L272 65Z') +
+      (vTail ? tail('M23 69L16 32H43L96 70Z', 'M28 42L72 64L36 56Z') :
+        path('stab', 'M15 79L48 62H101L54 79Z', true)) +
+      path('wing', 'M151 91Q220 82 277 90L159 112H106Z', true) +
+      path('stab', 'M110 110L242 92L159 112Z') +
+      (twin ? nacelle(291, 86, 1.02) :
+        path('dark', 'M348 68H367V76H353ZM302 87L326 84L321 91H304Z') + propeller(377, 78, 1.16)));
+  }
+  add('BE33', beechPiston(false, false, false));
+  add('BE35', beechPiston(false, false, true));
+  add('BE36', beechPiston(false, true, false));
+  add('BE55', beechPiston(true, false, false));
+  add('BE58', beechPiston(true, true, false));
+
+
+  // Representative passenger layouts, port side only. The ventral stairs
+  // and tailcone exits of rear-engined jets aren't side doors.
+  function a220(stretch) {
+    return tail('M51 53L24 5H41Q76 41 98 48Z', 'M39 14L74 42L53 33Z') +
+      jet('M15 51L91 46H324Q350 46 370 60Q396 71 395 76Q393 84 352 84H121Q82 84 15 56Z',
+        'M50 69Q98 78 153 78H361L392 77Q385 84 352 84H121Q88 84 50 69Z',
+        'M60 54Q95 68 142 68H353L335 71H132Q95 71 60 54Z',
+        'M340 55Q345 50 358 54L371 62L346 63Q339 62 340 55Z') +
+      path('glass', 'M343 56L351 54L352 61H344ZM353 54L359 56L367 61H354Z') +
+      // Forward and rear doors plus a single overwing hatch.
+      cabin(61, [stretch ? 91 : 99, 328], stretch ? 7 : 8, { hatches: [198] }) +
+      path('stab', 'M15 65L52 54H80L32 67Z', true) +
+      path('pylon', 'M193 76H247L260 91H218Z', true) + engine(221, 92, 1.16) +
+      wing('M155 76H230L121 94H104Z', 'M104 94L92 70H100L121 94Z', 'M104 94L210 80L121 94Z');
+  }
+  add('BCS1', a220(false));
+  add('BCS3', a220(true));
+
+  // A340-200/300: four floor-level doors, no overwing hatches.
+  add('A342 A343',
+    tail('M52 48L23 4H44L96 46Z', 'M40 14L77 39L54 30Z') +
+    jet('M15 48L89 44H339Q360 44 376 59Q395 65 395 72Q395 83 360 83H115Q81 83 15 53Z',
+      'M51 68Q95 76 143 76H364L393 74Q388 83 360 83H115Q84 83 51 68Z',
+      'M55 54Q92 66 143 66H370L352 69H136Q90 69 55 54Z',
+      'M348 54L356 52L357 59L349 60ZM358 52H365L374 59H359Z') +
+    cabin(59, [85, 146, 253, 334], 6, { scale: 0.76 }) +
+    path('stab', 'M16 63L52 52H79L35 65Z', true) +
+    path('pylon', 'M153 78L192 80L206 91H174ZM213 76H249L264 93H232Z', true) +
+    engine(172, 92, 0.78) + engine(231, 95, 0.86) +
+    wing('M145 74H237L110 90H94Z', 'M94 90L86 72H92L110 90Z', 'M94 90L219 77L110 90Z'));
+
+  // Douglas twins: two overwing hatches. The long MD-80 has an aft
+  // galley door on this side as well as the forward boarding door.
+  function douglasTwin(short) {
+    return tail('M42 58L31 9H50L88 53Z', 'M44 18L68 44L49 34Z') +
+      path('stab', 'M15 14L32 6H72L47 14Z', true) +
+      jet('M16 56L86 51H338Q361 51 375 64Q395 70 395 76Q393 84 356 84H119Q76 84 16 62Z',
+        'M62 76Q103 80 160 79H365L392 77Q388 84 356 84H119Q91 84 62 76Z',
+        'M75 63L128 70H365L340 73H125Z',
+        'M346 58H353V65L346 64ZM355 58H362L373 65H355Z') +
+      cabin(64, short ? [332] : [124, 332], short ? 8.5 : 6.5,
+        { span: [124, 332], hatches: [176, 189], scale: 0.92 }) +
+      path('pylon', 'M45 56L94 51L102 65H50Z', true) +
+      (short ? engine(74, 56, 0.97) :
+        path('eng', 'M39 51L101 48Q108 49 103 65L39 62Z', true) +
+        path('body', 'M49 52L97 50V53L49 55Z') +
+        path('dark', 'M37 52H46V62H37ZM49 59L98 61L101 65L49 62ZM103 49C108 50 108 64 103 65C99 64 99 50 103 49Z')) +
+      wing('M133 77H211L117 97H98Z', 'M98 97L106 92L117 97Z', 'M98 97L194 81L117 97Z');
+  }
+  add('B712', douglasTwin(true));
+  add('MD80 MD81 MD82 MD83 MD88', douglasTwin(false));
+
+  // 727-200: second floor-level exit ahead of the two wing hatches.
+  add('B722',
+    tail('M35 59L26 9H45L88 55Z', 'M39 17L62 39L45 33Z') +
+    path('stab', 'M15 13L29 5H67L44 13Z', true) +
+    path('eng', 'M19 53L44 43Q53 33 83 34Q88 39 83 49L57 56H19Z', true) +
+    path('dark', 'M18 52H29V61H18ZM83 35C88 36 88 48 83 49C79 48 79 36 83 35Z') +
+    jet('M26 55L94 50H348Q363 50 376 62Q395 68 395 73Q394 83 352 84H128Q85 84 26 61Z',
+      'M65 74L136 79H362L391 76Q384 84 352 84H128Q92 84 65 74Z',
+      'M77 61L126 70H367L342 73H124Z',
+      'M352 56H358V63H352ZM360 56H366L374 63H360Z') +
+    cabin(64, [236, 339], 6.5, { span: [123, 339], hatches: [172, 185], scale: 0.9 }) +
+    path('eng', 'M48 54L111 52Q118 57 112 69L48 67Z', true) +
+    path('body', 'M55 55L107 54V57L55 58Z') +
+    path('dark', 'M42 56H52V66H42ZM112 53C117 54 117 68 112 69C108 68 108 54 112 53Z') +
+    wing('M135 77H217L104 98H87Z', 'M87 98L96 92L104 98Z', 'M87 98L201 81L104 98Z'));
+
+  // ERJ-145: forward airstair and one overwing exit.
+  add('E145',
+    tail('M47 65L30 11H49L95 57Z', 'M44 21L74 49L54 39Z') +
+    path('stab', 'M15 15L31 7H70L46 15Z', true) +
+    jet('M18 57L109 54H319Q345 54 365 67Q395 76 395 80Q391 85 350 85H131Q88 85 18 61Z',
+      'M73 76L142 81H391L350 85H131Q104 85 73 76Z',
+      'M79 64L142 72H345L326 75H138Z', 'M332 60H342L344 67H332ZM344 60L351 61L362 67H346Z') +
+    cabin(66, [316], 10, { span: [127, 316], hatches: [196] }) +
+    path('pylon', 'M56 58L102 53L112 70H61Z', true) + engine(82, 60, 0.82) +
+    wing('M146 79H222L134 99H114Z', 'M114 99L122 94L134 99Z', 'M114 99L206 83L134 99Z'));
+
+  // E2: end doors, one wing hatch on the -190, two on the -195.
+  function embraerE2(stretch) {
+    return tail('M51 54L26 5H44L96 50Z', 'M40 14L78 44L55 34Z') +
+      jet('M16 52L91 48H332Q355 48 373 62Q395 71 395 76Q390 84 354 84H116Q83 84 16 56Z',
+        'M52 69Q98 78 149 78H361L392 77Q385 84 354 84H116Q85 84 52 69Z',
+        'M61 55Q93 69 143 69H353L330 72H137Q92 72 61 55Z',
+        'M343 56L352 55L354 62L343 63ZM354 55L361 56L371 63L356 62Z') +
+      cabin(62, [stretch ? 87 : 94, 328], stretch ? 7 : 8, { hatches: stretch ? [197, 210] : [204] }) +
+      path('stab', 'M16 66L55 55H81L35 68Z', true) +
+      path('pylon', 'M202 76H252L266 92H224Z', true) + engine(228, 92, 1.18) +
+      wing('M162 76H239Q152 96 111 94L94 91Z', 'M94 91L77 85L112 89L119 94Z', 'M94 91Q151 91 221 80Q139 99 94 91Z');
+  }
+  add('E290', embraerE2(false));
+  add('E295', embraerE2(true));
+
+  // Passenger DC-10: four floor-level doors; plain tips, no MD-11 winglets.
+  add('DC10',
+    tail('M44 51L26 4H46L95 49Z', 'M40 11L67 32L53 28Z') +
+    path('pylon', 'M36 34H79L103 51H45Z', true) + engine(37, 33, 1.02) +
+    jet('M16 49L99 43H334Q357 43 374 58Q395 66 395 73Q394 84 351 84H118Q78 84 16 54Z',
+      'M51 69Q96 77 143 77H365L392 75Q384 84 351 84H118Q86 84 51 69Z',
+      'M52 54Q89 66 139 66H372L351 69H131Q87 69 52 54Z',
+      'M344 51H351L352 59H344ZM353 51H361L372 59H354Z') +
+    cabin(59, [94, 153, 249, 331], 6.5, { scale: 0.82 }) +
+    path('stab', 'M15 64L53 53H80L37 66Z', true) +
+    path('pylon', 'M189 76H239L257 93H213Z', true) + engine(220, 93, 1.05) +
+    wing('M141 75H226L101 95H81Z', 'M81 95L91 89L101 95Z', 'M81 95L210 78L101 95Z'));
 
   FB.sideProfile = function (code) { return profiles[code] || null; };
 })();
