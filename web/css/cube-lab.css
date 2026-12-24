@@ -130,3 +130,28 @@
 .th-sf .cublab .lab-popgo { background: #ffb627; color: #0e0e0e; }
 .th-rd .cublab .lab-popgo { background: rgba(93, 255, 157, .22); color: #5dff9d; box-shadow: inset 0 0 0 1.5px #5dff9d; }
 .th-ace .cublab .lab-popgo { background: #f6c531; color: #1b1b1b; border-radius: 0; }
+
+/* ---- scramble and free play ---- */
+.cublab .lab-act { height: 44px; padding: 0 14px; border: var(--bw) solid var(--edge); border-radius: var(--rad); background: var(--panel); color: var(--accent); font: bold 13px var(--vfont, var(--sans)); letter-spacing: 1px; white-space: nowrap; box-sizing: border-box; }
+.cublab .lab-act:active:not(:disabled) { filter: brightness(1.4); }
+.cublab .lab-act:disabled { opacity: .35; }
+.cublab .lab-scramble { background: var(--accent); border-color: var(--accent); color: #031018; min-width: 132px; }
+.th-sf .cublab .lab-scramble { background: #ffb627; border-color: #ffb627; color: #0e0e0e; }
+.th-rd .cublab .lab-scramble { background: rgba(93, 255, 157, .22); border-color: #5dff9d; color: #5dff9d; }
+.th-ace .cublab .lab-act { border-radius: 0; box-shadow: 3px 3px 0 #1b1b1b; color: #1b1b1b; }
+.th-ace .cublab .lab-scramble { background: #f6c531; border-color: #1b1b1b; }
+.lab-free { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: var(--bw) solid var(--edge); border-radius: var(--rad); padding: 8px 10px; box-sizing: border-box; }
+.th-ace .lab-free { box-shadow: 5px 5px 0 #1b1b1b; margin: 0 5px 5px 0; }
+.lab-where.ok { color: #5bd68a; }
+.th-ace .lab-where.ok { color: #1f7a3a; }
+.lab-seq { font: bold 16px/22px var(--mono); color: var(--fg); word-spacing: 4px; overflow: hidden; }
+.lab-seq.mine { font-size: 15px; line-height: 20px; color: var(--soft); min-height: 20px; max-height: 44px; word-spacing: 3px; font-weight: normal; }
+.lab-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.lab-padcol { display: flex; flex-direction: column; gap: 4px; }
+.cublab .lab-pm { height: 46px; border: var(--bw) solid var(--edge); border-top: 5px solid var(--face); border-radius: calc(var(--rad) * .6); background: var(--panel); color: var(--fg); font: bold 20px var(--mono); box-sizing: border-box; }
+.cublab .lab-pm:active:not(:disabled) { filter: brightness(1.5); }
+.cublab .lab-pm:disabled { opacity: .45; }
+.th-ace .cublab .lab-pm { border-radius: 0; box-shadow: 2px 2px 0 #1b1b1b; }
+.lab-free-pad { flex: none; }
+.lab-acts { display: flex; gap: 6px; margin-top: auto; }
+.lab-acts .lab-act { flex: 1; padding: 0 6px; }

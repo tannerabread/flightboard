@@ -5,8 +5,8 @@
    Pointer input: the 3D canvas and the flat map sit inside [data-tap], so app.js's swipe-to-change-view handler
    leaves them alone. The stage is scaled with a CSS transform, but both Cube Lab hit tests (canvas drag, SVG tap)
    work in getBoundingClientRect() space, which is the scaled space, so they stay aligned at any scale. */
-import { Cube, CubeRenderer, parseAlgorithm, invertAlgorithm, moveInfo, caseSVG } from './cube.js';
-import { BY_ID, casesForSet, groupFor, setupFor, targetMessage, chunkAlgorithm } from './training.js';
+import { Cube, CubeRenderer, COLORS, parseAlgorithm, invertAlgorithm, moveInfo, caseSVG } from './cube.js';
+import { BY_ID, casesForSet, groupFor, setupFor, targetMessage, chunkAlgorithm, randomScramble } from './training.js';
 import { PATTERNS } from './f2l-patterns.js';
 import { BEGINNER_LESSONS } from './beginner.js';
 import { MoveMap } from './move-map.js';
@@ -49,6 +49,7 @@ const caseLabel = c => c.stage === 'Beginner' ? 'Step ' + (BEGINNER_LESSONS.find
 const cube = new Cube();
 const S = {
   set: '2look-oll', current: null, tokens: [], step: 0, base: null, chunks: [], pop: null,
+  free: false, history: [], scramble: [], lastCase: null,
   playing: false, busy: false, epoch: 0, speed: 1, visual: 'both',
 };
 const diagrams = new Map();
@@ -65,7 +66,8 @@ function loadCase(id) {
   const c = BY_ID.get(id);
   if (!c) return;
   stopPlayback();
-  S.current = c; S.tokens = parseAlgorithm(c.alg); S.step = 0; S.pop = null;
+  S.current = c; S.lastCase = c.id; S.free = false;
+  S.tokens = parseAlgorithm(c.alg); S.step = 0; S.pop = null; S.history = []; S.scramble = [];
   S.chunks = chunkAlgorithm(S.tokens);
   store('set', S.set); store('case', c.id);
   moveMap.resetTracking();
@@ -73,22 +75,63 @@ function loadCase(id) {
   renderer.setCube(cube); renderer.resetView();
   renderCase();
   renderAll();
+  renderSets();
+  renderFree();
 }
 function selectSet(id) {
   S.set = id; renderSets(); renderList();
   loadCase(casesForSet(id)[0].id);
 }
 function jumpTo(step) {
+  if (S.free) return;
   stopPlayback();
   cube.setState(S.base); cube.applyAlgorithm(S.tokens.slice(0, step));
   renderer.setCube(cube); S.step = step; renderAll();
 }
 function restart() {
-  if (!S.base) return;
+  if (!S.base || S.free) return;
   stopPlayback(); cube.setState(S.base); renderer.setCube(cube); S.step = 0; renderAll();
 }
+
+/* Free play: any move from the pad, undo, reset to solved, or a 22-move scramble (starts solved, like Cube Lab). */
+function enterFree(reset) {
+  stopPlayback();
+  S.free = true; S.current = null; S.tokens = []; S.chunks = []; S.step = 0; S.history = []; S.scramble = [];
+  if (reset) { cube.reset(); moveMap.resetTracking(); }
+  S.base = cube.getState();
+  renderer.setCube(cube); renderer.resetView();
+  closePop(); markCase(); renderSets(); renderFree(); renderAll();
+}
+function scramble() {
+  enterFree(true);
+  const moves = randomScramble();
+  cube.applyAlgorithm(moves);
+  S.history = [...moves]; S.scramble = [...moves];
+  renderer.draw(); renderFree(); renderAll();
+}
+async function manualMove(token) {
+  if (S.busy) return;
+  if (!S.free) enterFree(false);
+  const epoch = S.epoch;
+  S.busy = true; renderAll(); renderFree();
+  const completed = await renderer.turn(token, 270 / S.speed);
+  if (epoch !== S.epoch) return;
+  S.busy = false;
+  if (completed !== false) S.history.push(token);
+  renderFree(); renderAll();
+}
+async function undoMove() {
+  if (S.busy || !S.free || !S.history.length) return;
+  const epoch = S.epoch;
+  S.busy = true; renderAll(); renderFree();
+  const completed = await renderer.turn(invertAlgorithm([S.history[S.history.length - 1]])[0], 250 / S.speed);
+  if (epoch !== S.epoch) return;
+  S.busy = false;
+  if (completed !== false) S.history.pop();
+  renderFree(); renderAll();
+}
 async function advance(back = false) {
-  if (S.busy || (!back && S.step >= S.tokens.length) || (back && S.step === 0)) return;
+  if (S.busy || S.free || (!back && S.step >= S.tokens.length) || (back && S.step === 0)) return;
   const epoch = S.epoch;
   S.busy = true; renderAll();
   const token = back ? invertAlgorithm([S.tokens[S.step - 1]])[0] : S.tokens[S.step];
@@ -99,7 +142,7 @@ async function advance(back = false) {
   renderAll();
 }
 async function play() {
-  if (!S.tokens.length) return;
+  if (S.free || !S.tokens.length) return;
   if (S.playing) { stopPlayback(); return; }
   if (S.busy) stopPlayback();
   if (S.step >= S.tokens.length) restart();
@@ -117,20 +160,20 @@ async function play() {
 /* ---- rendering --------------------------------------------------------------- */
 function syncMoveMap() {
   moveMap.setContext({
-    state: cube.getState(), nextToken: S.tokens[S.step] || null,
-    nextLabel: S.step < S.tokens.length ? 'Next move' : 'Sequence complete',
-    busy: S.busy, sequence: S.tokens, step: S.step, free: false,
+    state: cube.getState(), nextToken: S.free ? null : S.tokens[S.step] || null,
+    nextLabel: S.free ? 'Explore a turn' : S.step < S.tokens.length ? 'Next move' : 'Sequence complete',
+    busy: S.busy, sequence: S.tokens, step: S.step, free: S.free,
   });
 }
 function renderTransport() {
-  const none = !S.tokens.length;
+  const none = S.free || !S.tokens.length;
   ui.play.innerHTML = icon(S.playing ? 'pause' : 'play');
   ui.play.setAttribute('aria-label', S.playing ? 'Pause' : 'Play algorithm');
   ui.play.disabled = none;
   ui.back.disabled = none || S.step === 0 || S.busy;
   ui.next.disabled = none || S.step >= S.tokens.length || S.busy;
   ui.restart.disabled = none;
-  ui.pos.textContent = S.step + ' / ' + S.tokens.length;
+  ui.pos.textContent = S.free ? 'FREE PLAY' : S.step + ' / ' + S.tokens.length;
   ui.speed.textContent = S.speed + '×';
 }
 function renderAll() {
@@ -146,7 +189,7 @@ function diagram(c, size) {
   return diagrams.get(key);
 }
 function renderSets() {
-  for (const [id, b] of ui.setBtns) b.classList.toggle('on', id === S.set);
+  for (const [id, b] of ui.setBtns) b.classList.toggle('on', !S.free && id === S.set);
 }
 function renderList() {
   ui.list.textContent = '';
@@ -211,7 +254,7 @@ function renderCase() {
   closePop();
 }
 function renderProgress() {
-  if (!S.current) return;
+  if (S.free || !S.current) return;
   const n = S.tokens.length;
   ui.chunks.querySelectorAll('.lab-mv').forEach(b => {
     const i = Number(b.dataset.step);               // 1-based move number
@@ -222,6 +265,20 @@ function renderProgress() {
   ui.where.textContent = 'MOVE ' + S.step + ' / ' + n;
   ui.what.textContent = S.step === n && n ? targetMessage(S.current, S.set)
     : S.step ? moveInfo(S.tokens[S.step - 1]) : 'Tap a move to jump to it, or press play.';
+}
+function renderFree() {
+  ui.list.parentNode.hidden = S.free; ui.card.hidden = S.free; ui.free.hidden = !S.free;
+  if (!S.free) return;
+  const own = S.scramble.length && S.scramble.every((m, i) => S.history[i] === m) ? S.history.slice(S.scramble.length) : S.history;
+  const solved = cube.isSolved();
+  ui.freeTitle.textContent = S.scramble.length ? 'Scrambled cube' : 'Free play';
+  ui.freeState.textContent = solved ? 'SOLVED' : own.length + (own.length === 1 ? ' MOVE' : ' MOVES');
+  ui.freeState.classList.toggle('ok', solved);
+  ui.scrambleBox.hidden = !S.scramble.length;
+  ui.scrambleSeq.textContent = S.scramble.map(pretty).join(' ');
+  ui.mine.textContent = own.length ? own.slice(-24).map(pretty).join(' ') : (S.scramble.length ? 'Turn a face below, or tap a sticker in the flat map to follow it.' : 'Solved cube. Turn any face below.');
+  ui.undo.disabled = S.busy || !S.history.length;
+  ui.freeBtns.querySelectorAll('.lab-pad button').forEach(b => { b.disabled = S.busy; });
 }
 function showPop(start) {
   const chunk = S.chunks.find(c => c.start === start);
@@ -267,6 +324,7 @@ function build() {
   const left = E('section', 'lab-vis', root);
   const top = E('div', 'lab-top', left);
   ui.seg = FB.vx.segment(top, 'lab-seg', [{ v: '3d', label: '3D' }, { v: 'flat', label: 'FLAT' }, { v: 'both', label: 'BOTH' }], S.visual, setVisual);
+  ui.scr = button(top, 'lab-act lab-scramble', 'Scramble the cube with 22 random moves', scramble); ui.scr.textContent = 'SCRAMBLE';
   ui.stage = E('div', 'lab-stage', left);
   ui.stage.setAttribute('data-tap', '');            // touches in here belong to the Lab, not to swipe-to-change-view
   const wrap3d = E('div', 'lab-3d', ui.stage);
@@ -296,7 +354,7 @@ function build() {
   ui.list.setAttribute('data-tap', '');             // a scrollable list: dragging it scrolls instead of swiping views
   ui.list.addEventListener('click', e => { const b = e.target.closest('[data-case]'); if (b) loadCase(b.dataset.case); });
   ui.pop = E('div', 'lab-pop', right); ui.pop.hidden = true;
-  const card = E('div', 'lab-card', right);
+  const card = ui.card = E('div', 'lab-card', right);
   const head = E('div', 'lab-chead', card);
   ui.title = E('b', 'lab-ctitle', head);
   ui.where = E('span', 'lab-where', head);
@@ -310,6 +368,33 @@ function build() {
   ui.what = E('div', 'lab-what', card);
   E('div', 'lab-look', card, 'WHAT TO LOOK FOR');
   ui.recog = E('div', 'lab-recog', card);
+
+  const free = ui.free = E('div', 'lab-free', right);
+  free.hidden = true;
+  const fh = E('div', 'lab-chead', free);
+  ui.freeTitle = E('b', 'lab-ctitle', fh);
+  ui.freeState = E('span', 'lab-where', fh);
+  ui.scrambleBox = E('div', 'lab-scr', free);
+  E('div', 'lab-look', ui.scrambleBox, '22-MOVE SCRAMBLE (STARTED FROM SOLVED)');
+  ui.scrambleSeq = E('div', 'lab-seq', ui.scrambleBox);
+  E('div', 'lab-look', free, 'YOUR MOVES');
+  ui.mine = E('div', 'lab-seq mine', free);
+  ui.freeBtns = E('div', 'lab-free-pad', free);
+  const padWrap = E('div', 'lab-pad', ui.freeBtns);
+  for (const face of ['U', 'R', 'F', 'D', 'L', 'B']) {
+    const col = E('div', 'lab-padcol', padWrap);
+    col.style.setProperty('--face', COLORS[face]);
+    for (const suffix of ['', "'", '2']) {
+      const token = face + suffix;
+      const b = E('button', 'lab-pm', col, pretty(token)); b.type = 'button';
+      b.setAttribute('aria-label', moveInfo(token));
+      b.addEventListener('click', () => manualMove(token));
+    }
+  }
+  const acts = E('div', 'lab-acts', free);
+  ui.undo = button(acts, 'lab-act', 'Undo the last move', undoMove); ui.undo.textContent = 'UNDO';
+  button(acts, 'lab-act', 'Reset to a solved cube', () => enterFree(true)).textContent = 'SOLVED CUBE';
+  ui.back2 = button(acts, 'lab-act', 'Back to the case list', () => loadCase(S.lastCase)); ui.back2.textContent = 'BACK TO CASES';
 
   moveMap = new MoveMap(flat, { onTrackChange: index => renderer && renderer.setTrackedSticker(index) });
   renderer = new CubeRenderer(ui.canvas, cube, {
