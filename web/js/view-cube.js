@@ -166,7 +166,7 @@
   }
 
   /* ---- LAB: lazy-loaded ES module (this file is a classic script, so dynamic import()) ---- */
-  var labLoad = null;
+  var labLoad = null, labOwner = null;   // labOwner: the theme copy's host that asked for the Lab last
   function loadLab() {
     if (!labLoad) {
       labLoad = import(new URL('cube-lab/lab.js', document.baseURI).href);
@@ -186,8 +186,11 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (page === 'beginner') fitBeginner(host); });
     }   // page this theme's copy last drew; `page` is shared by all four themes
     function attachLab() {          // the Lab is one shared DOM tree; move it here (it is not rebuilt)
-      loadLab().then(function (m) { if (page === 'lab') m.attach(labHost); }, function () {
-        if (page === 'lab') { labHost.textContent = ''; E('div', 'cu-laberr vw-panel', labHost, 'Cube Lab could not be loaded.'); }
+      labOwner = labHost;           // several theme copies may have an import pending: only the latest caller attaches
+      function mine() { return page === 'lab' && labOwner === labHost; }
+      loadLab().then(function (m) { if (mine()) m.attach(labHost); }).catch(function (e) {
+        if (window.console) console.error(e);
+        if (mine()) { labHost.textContent = ''; E('div', 'cu-laberr vw-panel', labHost, 'Cube Lab could not be loaded.'); }
       });
     }
     function setPage(v, save) {
