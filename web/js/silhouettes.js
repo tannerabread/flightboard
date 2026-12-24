@@ -140,13 +140,15 @@
 
   FB.topIcon = function (category) { return TOP[TOP_FOR[category] || 'jet']; };
 
-  /* Fill an existing <svg class="sil"> with the silhouette for a category. */
-  FB.silhouette = function (svg, category) {
-    if (svg._cat === category) return;
+  /* Fill an existing <svg class="sil"> with a type profile or category fallback. */
+  FB.silhouette = function (svg, category, typeCode) {
+    if (svg._cat === category && svg._typeCode === typeCode) return;
     svg._cat = category;
+    svg._typeCode = typeCode;
     svg.setAttribute('viewBox', '8 0 398 120');
     svg.setAttribute('class', 'sil ' + (svg.getAttribute('data-cls') || ''));
-    svg.innerHTML = SIDE[category] || SIDE.other;
+    var profile = typeCode && FB.sideProfile && FB.sideProfile(typeCode);
+    svg.innerHTML = profile || SIDE[category] || SIDE.other;
   };
 
   FB.silhouetteSvg = function (parent, cls) {

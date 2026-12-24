@@ -190,7 +190,7 @@
     fitText(els.dist, d.distance === null ? '\u2014' : d.distance.toFixed(1), 40, 22);
     setText(els.distUnit, d.compass ? 'MI ' + d.compass : 'MI AWAY');   // which way to look, like the other themes
 
-    FB.silhouette(els.sil, d.category);
+    FB.silhouette(els.sil, d.category, d.typeCode);
     var tn = d.typeName ? FB.upper(d.typeName) + '!' : 'LOOK! A PLANE!';
     if (setText(els.bubble, tn)) fitBubble();
   };

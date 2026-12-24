@@ -235,7 +235,7 @@
       r.c.set(od && od.distInt !== null ? od.distInt + ' MI' : '', dl + 80);
     });
 
-    FB.silhouette(els.sil, d.category);
+    FB.silhouette(els.sil, d.category, d.typeCode);
     fitBox(els.tn, FB.upper(d.typeLabel || 'UNKNOWN TYPE'), 20, 11);
     setText(els.ts, FB.upper(d.categoryLabel));
 

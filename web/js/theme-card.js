@@ -109,7 +109,7 @@
       els.route.classList.toggle('tight', rt.o.code.length > 3 || rt.d.code.length > 3);
     }
 
-    FB.silhouette(els.sil, d.category);
+    FB.silhouette(els.sil, d.category, d.typeCode);
     setText(els.type, FB.upper(d.typeLabel || 'Unknown type'));
 
     fitBox(els.altVal, d.alt || '—', 36, 22);
