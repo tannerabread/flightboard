@@ -314,7 +314,7 @@
   themeBtn.addEventListener('click', stepTheme);
   var startTheme = FB.order.indexOf(params.get('theme') || recall('theme'));
   var startView = FB.viewOrder.indexOf(params.get('view') || recall('view'));
-  themeIdx = startTheme < 0 ? 0 : startTheme;
+  themeIdx = startTheme < 0 ? FB.order.indexOf('ace') : startTheme;
   viewIdx = startView < 0 ? 0 : startView;
   /* a view failing to start must not stop the data loop (nobody is there to reload the page) */
   try { show({ flash: true }); } catch (e) { if (window.console) console.error(e); }
